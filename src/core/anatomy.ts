@@ -364,7 +364,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     const base = measured ? measured.trunkSection(r, hipY, shoulderY, neckBaseY)
       : proceduralTrunk(r, h, (r.y - torsoBottomY) / (torsoTopY - torsoBottomY),
         1 - smoothstep(torsoBottomY, hipY + h * 0.045, r.y), params);
-    return build.trunk(base, (r.y - hipY) / (shoulderY - hipY), h, Math.max(0, chestShape - 0.18));
+    return build.trunk(base, (r.y - hipY) / (shoulderY - hipY), h, Math.max(0, chestShape - 0.18), shoulderY);
   });
 
   const torsoCage = torsoRings;

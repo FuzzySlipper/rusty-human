@@ -1,7 +1,7 @@
 import { Vector3, type BufferGeometry } from 'three';
 import type { Anatomy } from '../anatomy';
 import type { BoneId, Side } from '../rig/bones';
-import { MeshBuilder, smoothstep, type WeightEntry } from './geometry';
+import { MeshBuilder, gaussian, smoothstep, type WeightEntry } from './geometry';
 import { fairSocket } from './loft-fairing';
 import { torsoWeightsWithShoulders } from '../rig/weights';
 import { contourRadiusRatio, interpolate, patchDepth, sectionAt } from '../recipes/measured';
@@ -124,6 +124,11 @@ export function joinLimb(
       const inv = 1 - t;
       const p = a.multiplyScalar(inv ** 3).addScaledVector(c1, 3 * inv * inv * t)
         .addScaledVector(c2, 3 * inv * t * t).addScaledVector(b, t ** 3);
+      if (arm && anatomy.build.heroic > 0) {
+        const anterior = Math.max(0, Math.cos(limbIndices[i] * 2 * Math.PI / sides));
+        const cap = Math.sin(Math.PI * t) * anatomy.height * anatomy.build.heroic ** 2;
+        p.z += cap * anterior * (0.011 * gaussian(t - 0.68, 0.17) - 0.006 * gaussian(t - 0.24, 0.127));
+      }
       if (arm && anatomy.measured && outer > 0) {
         const basis = anatomy.measured, pivot = anatomy.arms[side].shoulder, marker = basis.recipe.landmarksMm.shoulder;
         const top = patchDepth(basis.recipe.shoulderPatch, marker[0] + sign * (p.x - pivot.x) / basis.unit,
@@ -170,7 +175,7 @@ export function joinLimb(
       const b = torso.indices[i + 1]; torso.indices[i + 1] = torso.indices[i + 2]; torso.indices[i + 2] = b;
     }
   }
-  if (arm) fairSocket(torso, opening, transitionStart, edge, limb, limbIndices, direction);
+  if (arm) fairSocket(torso, opening, transitionStart, edge, limb, limbIndices, direction, Math.max(anatomy.build.heroic, anatomy.build.curves));
   return { sourcePart: 'body.torso', targetPart: `body.${region}.${side}`, sourceIndices: edge, targetIndices: limbIndices };
 }
 

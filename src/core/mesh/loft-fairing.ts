@@ -53,7 +53,7 @@ export function softenRim(mesh: MeshBuilder, start: number, rows: number, sides:
  * pinned leaves a pointed acromion or a ridge across the upper thigh. Use
  * both triangle fans there and share the fitted ring with the selectable limb. */
 export function fairSocket(mesh: MeshBuilder, opening: number[], start: number, edge: number[],
-  limb: MeshBuilder, limbIndices: number[], axis: Vector3) {
+  limb: MeshBuilder, limbIndices: number[], axis: Vector3, buildAmount: number) {
   const sides = edge.length, end = mesh.vertexCount;
   const adjacent = new Map<number, Set<number>>();
   const connect = (a: number, b: number) => {
@@ -88,6 +88,11 @@ export function fairSocket(mesh: MeshBuilder, opening: number[], start: number, 
   }
   const coordinates = mesh.positions.concat(limb.positions.slice(sides * 3, sides * 4 * 3));
   const original = coordinates.slice(), edgeSet = new Set(edge);
+  // Let the socket settle along the arm as the cage changes width. Keep
+  // the rim proximal to the first measured cross section between stations.
+  // Neutral recipes retain their original axial stations.
+  const step = limb.positionAt(sides).sub(limb.positionAt(0)).dot(axis);
+  const travel = Math.abs(step) * 0.28 * buildAmount;
   const bottom = Math.min(...opening.map(i => original[i * 3 + 1]));
   const socketHeight = Math.max(...opening.map(i => original[i * 3 + 1])) - bottom;
 
@@ -98,7 +103,8 @@ export function fairSocket(mesh: MeshBuilder, opening: number[], start: number, 
       const fraction = i >= start && i < end ? (i - start) / (end - start) : 0;
       // A light pull toward the conceived outer cap keeps its convex volume.
       const nearAxilla = Math.max(0, 1 - Math.max(0, original[i * 3 + 1] - bottom) / (socketHeight * 0.65));
-      const anchor = i < edge[0] ? 0.055 + 0.33 * nearAxilla : 0.08 * Math.sin(Math.PI * fraction) ** 2;
+      const cap = i >= start && i < end ? Math.max(0, Math.sign(axis.x) * Math.sin(2 * Math.PI * limbIndices[(i - start) % sides] / sides)) : 0;
+      const anchor = i < edge[0] ? 0.055 + 0.33 * nearAxilla : 0.08 * Math.sin(Math.PI * fraction) ** 2 * (1 - buildAmount * (1 - cap));
       for (let k = 0; k < 3; k++) {
         let sum = 0;
         for (const j of links) sum += src[j * 3 + k];
@@ -109,7 +115,8 @@ export function fairSocket(mesh: MeshBuilder, opening: number[], start: number, 
         const at = i * 3;
         const offset = (coordinates[at] - original[at]) * axis.x + (coordinates[at + 1] - original[at + 1]) * axis.y
           + (coordinates[at + 2] - original[at + 2]) * axis.z;
-        coordinates[at] -= offset * axis.x; coordinates[at + 1] -= offset * axis.y; coordinates[at + 2] -= offset * axis.z;
+        const excess = offset - Math.max(-2 * travel, Math.min(travel, offset));
+        coordinates[at] -= excess * axis.x; coordinates[at + 1] -= excess * axis.y; coordinates[at + 2] -= excess * axis.z;
       }
     }
   }

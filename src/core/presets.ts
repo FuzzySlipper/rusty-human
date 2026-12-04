@@ -25,7 +25,7 @@ export const PRESETS: readonly HumanPreset[] = [
   }),
   preset('heroic-masculine', 'Heroic masculine', 'Broad shoulders and a muscular V-taper', '1.86 m · heroic musculature', {
     'frame.basis': 'hm08', 'frame.height': 1.86, 'body.heroicMuscle': 1, 'body.muscle': 0.82, 'body.fat': 0.20,
-    'body.neckGirth': 1.10, 'head.jawWidth': 1.06, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+    'body.waistWidth': 1.16, 'body.shoulderWidth': 0.99, 'body.neckGirth': 1.10, 'head.jawWidth': 1.06, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
   preset('heroic-feminine', 'Heroic feminine', 'Full bust and hips with a defined waist', '1.75 m · heroic hourglass', {
     'frame.basis': 'hm08', 'frame.height': 1.75, 'body.hourglass': 1, 'body.muscle': 0.35,

@@ -3,7 +3,8 @@ import type { Anatomy } from '../anatomy';
 import type { BoneId } from '../rig/bones';
 import { headWeights, torsoWeights, torsoWeightsWithShoulders } from '../rig/weights';
 import { fairMeasuredRings, softenRim } from './loft-fairing';
-import { buildArm, buildLeg } from './limbs';
+import { refineAnteriorTorso } from './torso-detail';
+import { buildArm, buildLeg, fitOuterThigh } from './limbs';
 import { hipOpenings, joinLimb, loopLengths, shoulderHole, type BodySeam } from './junctions';
 import {
   buildVerticalLoftWithBones,
@@ -97,7 +98,7 @@ export function buildTorso(
     const collarRows = rings.length - top - 1;
     softenRim(torso, (top + 1) * sides, collarRows, sides, r => smoothRange(r, 0, collarRows - 1));
   }
-  const cageIndexCount = torso.indices.length;
+  const coarseCageEnd = torso.indices.length;
   const hips = hipOpenings(torso, anatomy, sides);
   const limbs: Record<string, MeshBuilder> = {};
   const seams: BodySeam[] = [];
@@ -111,7 +112,9 @@ export function buildTorso(
       seams.push(seam);
     }
   }
+  const cageIndexCount = refineAnteriorTorso(torso, anatomy, sides, coarseCageEnd, boneIndex);
   for (const mesh of [torso, limbs['body.leg.L'], limbs['body.leg.R']]) shapePelvis(mesh, anatomy);
+  for (const side of ['L', 'R'] as const) fitOuterThigh(limbs[`body.leg.${side}`], anatomy, side);
   return { torso, limbs, seams, cageIndexCount };
 }
 

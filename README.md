@@ -8,6 +8,8 @@ A strict TypeScript factory for editable, rigged Three.js humans. The studio ope
 
 Choose **Heroic masculine** or **Heroic feminine** in the studio, then use **Body → Shape** to edit the build. **Heroic musculature** widens the shoulder frame and adds volume to the deltoids, biceps, triceps, chest and lats. **Hourglass** rounds the bust, narrows the waist and adds volume through the hips, glutes and upper thighs. Both sliders run from 0 to 100% and can be combined on either anatomical basis. **Frame → Upper body** brings the shoulders through the hips into view. [Muscular build](shots/body-builds/heroic-masculine.png) · [Hourglass build](shots/body-builds/heroic-feminine.png) · [Blended build](shots/body-builds/mixed.png) · [Jaw and ear close-up](shots/head-details/jaw-and-ear.png)
 
+**Compare reference proportions** under the shape sliders measures the current build against the warrior or dancer. The warrior supplied shoulder breadth and anterior muscle relief. The dancer supplied waist, bust, outer-hip and thigh proportions. `pnpm recipe:heroic` runs the same comparison on both presets. [Measurements and comparison views](docs/heroic-calibration.md)
+
 Recipes store the controls as numbers from 0 to 1. Omitted values default to zero. The fitted shirt, sleeves and trousers follow the shaped skin on the same rig.
 
 ```ts

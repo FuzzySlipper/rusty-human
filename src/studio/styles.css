@@ -528,6 +528,12 @@ select.bone-select {
 }
 .ghost-button:hover { color: var(--text); border-color: #4a535e; }
 .pose-note { font-size: 8.5px; line-height: 1.45; color: var(--muted-2); margin-top: 9px; }
+.heroic-comparison { margin: 8px 0 14px; color: var(--muted); font-size: 10px; }
+.heroic-comparison summary { cursor: pointer; }
+.heroic-comparison [aria-live] { margin-top: 7px; }
+.heroic-comparison table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.heroic-comparison th, .heroic-comparison td { padding: 4px 3px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+.heroic-comparison th:first-child, .heroic-comparison td:first-child { text-align: left; }
 .pose-measurement { display: block; white-space: pre-line; font: 10px/1.5 var(--mono); color: var(--muted); margin: 8px 0; }
 
 /* ── 3D handles ──────────────────────────────────────────────────────────── */

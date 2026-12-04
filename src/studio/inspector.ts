@@ -1,3 +1,4 @@
+import { HeroicComparisonControl } from './heroic-comparison';
 import {
   PARAMS,
   PARAM_GROUPS,
@@ -99,6 +100,7 @@ export class Inspector {
   private readonly tabButtons = new Map<InspectorTab, HTMLButtonElement>();
   private poseSliders: Array<{ axis: 0 | 1 | 2; input: HTMLInputElement; valueEl: HTMLElement }> = [];
   private boneSelect: HTMLSelectElement | null = null;
+  private reference?: HeroicComparisonControl;
   private hoveredRow: ParamId | null = null;
 
   constructor(
@@ -256,6 +258,8 @@ export class Inspector {
     presetButtons.forEach((button) => button.classList.toggle('is-active', button.dataset.pose === this.activePose));
   }
 
+  clearBuildComparison(): void { this.reference?.clear(); }
+
   refreshAll(): void {
     this.render();
   }
@@ -268,6 +272,8 @@ export class Inspector {
   }
 
   private render(): void {
+    this.reference?.clear();
+    this.reference = undefined;
     this.bodyEl.innerHTML = '';
     this.rows.clear();
     for (const [id, button] of this.tabButtons) button.classList.toggle('is-active', id === this.activeTab);
@@ -308,6 +314,10 @@ export class Inspector {
           content.appendChild(element('div', 'section-label', currentSection));
         }
         content.appendChild(this.createParamRow(def));
+        if (def.id === 'body.hourglass') {
+          this.reference = new HeroicComparisonControl(this.options.getHuman);
+          content.appendChild(this.reference.element);
+        }
       }
       this.bodyEl.appendChild(groupEl);
     }

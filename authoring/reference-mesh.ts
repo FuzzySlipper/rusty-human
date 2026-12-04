@@ -1,12 +1,7 @@
 import { Box3, BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 
-export type Triangle = [number, number, number];
-
-/** Authoring coordinates are millimetres, +Y up, +Z forward. */
-export interface SurfaceMesh {
-  points: Vector3[];
-  faces: Triangle[];
-}
+import { type SurfaceMesh, type Triangle } from '../src/core/mesh/sections';
+export { surfaceFromMeshes, type SurfaceMesh, type Triangle } from '../src/core/mesh/sections';
 
 export interface ReferenceMesh extends SurfaceMesh {
   markers: Map<string, Vector3>;

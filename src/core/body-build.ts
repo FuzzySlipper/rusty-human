@@ -1,4 +1,5 @@
 import type { TorsoRing } from './anatomy';
+import { heroicReferences, warriorFrontRelief, warriorPanelWidth } from './recipes/heroic';
 import type { HumanParams } from './params';
 import { gaussian, smoothstep, superellipse } from './mesh/geometry';
 
@@ -67,11 +68,15 @@ export class BodyBuild {
   readonly muscle: number;
   readonly curves: number;
   readonly shoulderSpan: number;
+  readonly heroic: number;
+  private readonly definition: number;
 
   constructor(params: HumanParams) {
-    this.muscle = params['body.heroicMuscle'] + 0.36 * Math.max(0, (params['body.muscle'] - 0.42) / 0.58);
+    this.heroic = params['body.heroicMuscle'];
+    this.definition = this.heroic ** 2 * (1 - 0.60 * Math.max(0, params['body.fat'] - 0.30));
+    this.muscle = this.heroic + 0.36 * Math.max(0, (params['body.muscle'] - 0.42) / 0.58);
     this.curves = params['body.hourglass'];
-    this.shoulderSpan = 1 + 0.16 * this.muscle - 0.025 * this.curves * Math.max(0, 1 - this.muscle);
+    this.shoulderSpan = 1 + 0.16 * this.muscle - 0.050 * this.heroic ** 2 * (1 - this.curves) - 0.025 * this.curves * Math.max(0, 1 - this.muscle);
   }
 
   /** Multipliers in an arm or leg cross section. The angle is measured from
@@ -83,7 +88,13 @@ export class BodyBuild {
       const biceps = gaussian(t - 0.53, 0.19) * (0.14 + 0.40 * Math.max(0, front));
       const triceps = gaussian(t - 0.45, 0.23) * (0.05 + 0.32 * Math.max(0, -front));
       const forearm = gaussian(t - 1.27, 0.20) * (0.14 + 0.08 * (outer + 1) / 2);
-      return 1 + this.muscle * (cap + biceps + triceps + forearm) * (1 - smoothstep(1.6, 1.9, t));
+      // The deltoid inserts above the biceps belly. A shallow taper between
+      // them keeps the upper arm readable at the upper end of the slider.
+      const heads = gaussian(t - 0.18, 0.12) * (0.08 + 0.11 * Math.max(0, outer))
+        - gaussian(t - 0.35, 0.105) * (0.095 + 0.12 * Math.max(0, outer))
+        + gaussian(t - 0.57, 0.14) * 0.09 * Math.max(0, front);
+      const axilla = 0.24 * gaussian(t - 0.23, 0.155) * smoothstep(0, 0.84, -outer);
+      return 1 + this.definition * (heads - axilla) + this.muscle * (cap + biceps + triceps + forearm) * (1 - smoothstep(1.6, 1.9, t));
     }
     const thigh = smoothstep(0.20, 0.52, t) * gaussian(t - 0.48, 0.26), calf = gaussian(t - 1.31, 0.17);
     return 1 + this.muscle * (thigh * (0.13 + 0.12 * Math.max(0, front)) + calf * 0.14) * (1 - smoothstep(1.55, 1.8, t));
@@ -92,11 +103,14 @@ export class BodyBuild {
   /** One spatial deformation spans the pelvis, glutes and outer thighs after
    * their sockets are joined. It fades out before the knee and upper ribcage. */
   pelvis(t: number) {
-    const spread = t < -0.04 ? 0.35 : 0.20;
-    const fullness = gaussian(t + 0.04, spread) * smoothstep(-0.85, -0.64, t) * (1 - smoothstep(0.38, 0.60, t));
-    return { width: 1 + fullness * (0.19 * this.curves - 0.028 * this.muscle),
-      front: 1 + fullness * (0.025 * this.curves + 0.012 * this.muscle),
-      back: 1 + fullness * (0.25 * this.curves + 0.08 * this.muscle) };
+    const fade = smoothstep(-0.85, -0.64, t) * (1 - smoothstep(0.38, 0.60, t));
+    const seat = gaussian(t + 0.12, t < -0.12 ? 0.36 : 0.20) * fade * this.curves;
+    // Keep the dancer's lateral upper thigh independent of the longer
+    // posterior glute curve. A single radius overfills the femur section.
+    const hip = gaussian(t + 0.12, t < -0.12 ? 0.22 : 0.20) * fade * this.curves;
+    const muscle = gaussian(t + 0.04, t < -0.04 ? 0.35 : 0.20) * fade * this.muscle;
+    return { width: 1 + 0.218 * hip - 0.028 * muscle, front: 1 + 0.025 * seat + 0.012 * muscle,
+      back: 1 + 0.155 * seat + 0.08 * muscle };
   }
 
   pelvisPoint(x: number, y: number, z: number, hipY: number, span: number, height: number) {
@@ -115,25 +129,45 @@ export class BodyBuild {
 
   /** t runs from the hip joint to the shoulder joint. Width changes follow
    * the ribcage and pelvis. Paired anterior volumes blend into the sternum. */
-  trunk(ring: TorsoRing, t: number, h: number, chestContour: number): TorsoRing {
+  trunk(ring: TorsoRing, t: number, h: number, chestContour: number, shoulderY: number): TorsoRing {
     const m = this.muscle, c = this.curves;
     const collar = 1 - smoothstep(0.99, 1.13, t);
     const waist = gaussian(t - 0.40, 0.16);
     const chest = gaussian(t - 0.84, 0.22) * collar;
-    const width = 1 + m * (0.25 * chest - 0.045 * waist)
-      + c * (0.095 * chest / (1 + 2 * m) - 0.17 * waist);
+    const lowerWaist = gaussian(t - 0.306, 0.123);
+    const lowerRibs = gaussian(t - 0.63, 0.155) * (1 - smoothstep(0.70, 0.81, t));
+    const obliques = gaussian(t - 0.42, 0.205) * (1 - smoothstep(0.65, 0.825, t));
+    const width = 1 + m * (0.25 * chest - 0.045 * waist) + this.heroic * 0.105 * obliques
+      + c * (0.09 * chest / (1 + 2 * m) - 0.143 * lowerWaist + 0.145 * lowerRibs / (1 + m));
+    const source = heroicReferences.warrior.ratios;
+    const refWaist = shoulderY * source.waistPerSupport, v = (t - 0.43) / 0.57;
+    const panel = warriorPanelWidth(refWaist, shoulderY * source.shoulderPerSupport, v);
     const outline = (angle: number) => {
       const base = ring.outline!(angle);
       const x = Math.sin(angle), cos = Math.cos(angle), front = Math.max(0, cos);
-      const depth = 1 + m * (0.09 * chest - 0.04 * waist) - c * 0.10 * waist;
+      const depth = 1 + m * (0.09 * chest - 0.04 * waist) + 0.055 * this.heroic * obliques - c * 0.075 * lowerWaist;
       const paired = (center: number, spread: number) => gaussian(x - center, spread) + gaussian(x + center, spread);
-      const level = t - (0.72 + 0.065 * x * x);
-      const bust = paired(0.55, 0.30) * gaussian(level, 0.109 + 0.046 * smoothstep(-0.10, 0.15, level));
-      const pec = paired(0.47, 0.34) * gaussian(t - (0.80 + 0.07 * x * x), 0.145);
-      const z = base.z * depth + h * front * (bust * (0.041 * c + 0.022 * chestContour) + 0.026 * m * pec);
+      const lateral = Math.abs(x);
+      const lowerPole = 0.643 + 0.045 * lateral - 0.145 * gaussian(lateral - 0.54, 0.31);
+      const bust = paired(0.575, 0.30) * gaussian(t - (0.658 + 0.048 * lateral), 0.15)
+        * smoothstep(lowerPole - 0.031, lowerPole + 0.109, t);
+      const contour = paired(0.55, 0.30) * gaussian(t - (0.725 + 0.025 * x * x), 0.105);
+      const pecBase = gaussian(t - (0.80 + 0.07 * x * x), 0.145);
+      const insertion = 0.725 + 0.09 * lateral - 0.065 * gaussian(lateral - 0.42, 0.28);
+      const pecShelf = smoothstep(insertion - 0.065, insertion + 0.070, t) * (1 - smoothstep(0.83, 1.07, t));
+      const pec = paired(0.47, 0.34) * (pecBase + this.heroic * (pecShelf - pecBase));
+      const detail = this.definition && front > 0 ? refWaist * this.definition * warriorFrontRelief(Math.abs(base.x * width) / panel, v)
+        * smoothstep(0.08, 0.65, front) : 0;
+      const flank = h * c * 0.010 * gaussian(t - 0.40, 0.19) * Math.max(0, -cos);
+      const sternum = gaussian(x, 0.15) * gaussian(t - 0.68, 0.12);
+      const clavicle = gaussian(t - (0.99 + 0.052 * lateral), 0.029) * gaussian(lateral - 0.48, 0.30);
+      const z = base.z * depth - flank + detail + h * front * (bust * 0.035 * c + 0.022 * chestContour * contour
+        + 0.026 * m * pec - c * 0.010 * sternum + 0.004 * this.definition * clavicle);
+      const lateralBust = h * 0.011 * c * x ** 3 * smoothstep(-0.55, 0.22, cos) * gaussian(t - 0.655, 0.105)
+        * (1 - smoothstep(0.675, 0.84, t));
       const fullness = c * bust * front;
-      return { x: base.x * width + h * 0.021 * fullness * x,
-        y: (base.y ?? 0) - h * 0.007 * fullness, z };
+      return { x: base.x * width + lateralBust + h * 0.029 * fullness * x,
+        y: (base.y ?? 0) - h * 0.009 * fullness, z };
     };
     return { ...ring, halfWidth: ring.halfWidth * width, frontDepth: outline(0).z, backDepth: -outline(Math.PI).z, outline };
   }

@@ -33,6 +33,8 @@ export { makePalette, tintRatio } from './palette';
 export { exportGLB } from './export';
 export { inspectHuman, seatedSupport } from './inspection';
 export { inspectHand } from './hand-inspection';
+export { compareHeroicBuild, type HeroicComparison } from './heroic-inspection';
+export type { HeroicSubject } from './heroic-profile';
 export { inspectBodyBuild } from './build-inspection';
 export { inspectAnkle } from './ankle-inspection';
 export { inspectFistSilhouette } from './hand-silhouette';

@@ -278,6 +278,7 @@ function applyWireframe(): void {
 }
 
 function onHumanChanged(): void {
+  inspector.clearBuildComparison();
   frameSubject();
   if (seatedPose) scene.setSeatGuide(seatedSupport(human));
   scene.setQualityShadows(human.quality);

@@ -1,20 +1,9 @@
-import { Vector3, type Mesh } from 'three';
+import { Vector3 } from 'three';
 import { createHuman, type HumanModel } from '../src/core/human';
 import { limbAxis, type MeasuredRecipe } from '../src/core/recipes/measured';
 import { centralContour, depthAtX, radiusAlong, sliceMesh } from './cross-sections';
-import type { ReferenceMesh, SurfaceMesh, Triangle } from './reference-mesh';
+import { surfaceFromMeshes, type ReferenceMesh, type SurfaceMesh } from './reference-mesh';
 import { extremityErrors } from './compare-extremities';
-
-function builtSkin(meshes: Mesh[]): SurfaceMesh {
-  const points: Vector3[] = [], faces: Triangle[] = [];
-  for (const mesh of meshes) {
-    const offset = points.length, geo = mesh.geometry, pos = geo.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) points.push(mesh.getVertexPosition(i, new Vector3()).applyMatrix4(mesh.matrixWorld).multiplyScalar(1000));
-    const index = geo.index!;
-    for (let i = 0; i < index.count; i += 3) faces.push([index.getX(i) + offset, index.getX(i + 1) + offset, index.getX(i + 2) + offset]);
-  }
-  return { points, faces };
-}
 
 class Errors {
   private values: (number | null)[] = [];
@@ -34,7 +23,7 @@ class Errors {
 
 function modelErrors(source: ReferenceMesh, recipe: MeasuredRecipe, human: HumanModel) {
   human.root.updateMatrixWorld(true);
-  const shape = builtSkin(Object.entries(human.meshes).filter(([id]) => id.startsWith('body.')).map(([, mesh]) => mesh));
+  const shape = surfaceFromMeshes(Object.entries(human.meshes).filter(([id]) => id.startsWith('body.')).map(([, mesh]) => mesh));
   const regions = { head: new Errors(), trunk: new Errors(), arm: new Errors(), leg: new Errors(), hand: new Errors(), foot: new Errors() };
   for (const region of ['head', 'trunk'] as const) {
     const rows = recipe[region], errors = regions[region];
@@ -76,7 +65,7 @@ function modelErrors(source: ReferenceMesh, recipe: MeasuredRecipe, human: Human
       .map(key => new Vector3(...recipe.landmarksMm[key]));
     const { arms: { L: arm }, legs: { L: leg } } = human.anatomy;
     const generated = (isArm ? [arm.shoulder,arm.elbow,arm.wrist] : [leg.hip,leg.knee,leg.ankle]).map(p => p.clone().multiplyScalar(1000));
-    const surface = builtSkin(isArm ? [human.meshes['body.arm.L']] : [human.meshes['body.leg.L'], human.meshes['body.foot.L']]);
+    const surface = surfaceFromMeshes(isArm ? [human.meshes['body.arm.L']] : [human.meshes['body.leg.L'], human.meshes['body.foot.L']]);
     for (let i = 1; i < rows.length; i++) {
       const t = (rows[i].t + rows[i - 1].t) / 2;
       const cut = (mesh: SurfaceMesh, markers: Vector3[]) => {
@@ -91,7 +80,7 @@ function modelErrors(source: ReferenceMesh, recipe: MeasuredRecipe, human: Human
     }
   }
   for (const region of ['hand', 'foot'] as const) {
-    const surface = builtSkin([human.meshes[`body.${region}.L`]]);
+    const surface = surfaceFromMeshes([human.meshes[`body.${region}.L`]]);
     for (const distance of extremityErrors(source, region, human, surface)) regions[region].add(distance, 0);
   }
   return regions;

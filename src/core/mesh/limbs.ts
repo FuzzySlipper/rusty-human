@@ -1,11 +1,13 @@
 import { Vector3 } from 'three';
+import { dancerThighRadius } from '../recipes/heroic';
 import type { Anatomy } from '../anatomy';
 import type { Side } from '../rig/bones';
 import type { BoneId } from '../rig/bones';
 import { armWeights, legWeights } from '../rig/weights';
-import { limbAxis, limbRadii, radialAt } from '../recipes/measured';
+import { limbAxis, limbFrame, limbRadii, radialAt } from '../recipes/measured';
 import {
   buildTubeWithBones,
+  smoothstep,
   gaussian,
   hash01,
   type MeshBuilder,
@@ -172,4 +174,30 @@ export function buildLeg(
     },
     boneIndex,
   );
+}
+
+/** Shape the exposed outer quadriceps after the continuous hip displacement.
+ * The first ring stays on its stitched hip socket. Strength fades before the
+ * knee and toward the inner thigh, where the reference is covered. */
+export function fitOuterThigh(mesh: MeshBuilder, anatomy: Anatomy, side: Side) {
+  const amount = anatomy.build.curves ** 2;
+  if (!amount) return;
+  const leg = anatomy.legs[side], axis = leg.thighDirection, { u, v } = limbFrame(axis);
+  const sign = side === 'L' ? 1 : -1, p = new Vector3(), delta = new Vector3();
+  const fit = anatomy.params['body.legGirth'] * (1 + 0.15 * (anatomy.params['body.fat'] - 0.3)
+    + 0.12 * (anatomy.params['body.muscle'] - 0.35) + 0.16 * anatomy.build.heroic);
+  const sides = mesh.tubeGrid!.sides;
+  for (let i = sides; i < mesh.vertexCount; i++) {
+    p.fromArray(mesh.positions, i * 3);
+    delta.copy(p).sub(leg.hip);
+    const along = delta.dot(axis), t = along / leg.thighLength;
+    if (t <= 0.34 || t >= 0.90) continue;
+    delta.addScaledVector(axis, -along);
+    const radius = delta.length(), angle = Math.atan2(sign * delta.dot(u), delta.dot(v)) * 180 / Math.PI;
+    if (angle <= 15 || angle >= 165) continue;
+    const weight = amount * smoothstep(0.34, 0.48, t) * (1 - smoothstep(0.79, 0.90, t))
+      * smoothstep(15, 40, angle) * (1 - smoothstep(140, 165, angle));
+    const target = leg.thighLength * fit * dancerThighRadius(t, angle);
+    p.addScaledVector(delta, weight * (target / radius - 1)).toArray(mesh.positions, i * 3);
+  }
 }
