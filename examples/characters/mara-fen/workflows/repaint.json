@@ -1,0 +1,120 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "device": "auto",
+      "dtype": "default"
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "prompt": "Paint one original, full-length character illustration for a classic party-based fantasy RPG: Mara Fen, a broad-shouldered middle-aged human ferry keeper. Copper-brown skin, cropped dark auburn curls with a single silver streak at the temple, strong cheekbones. A fitted deep indigo quilted work jacket ending at the hips, a short ochre scarf tied at the throat with its ends tucked in, an ochre sash belt with a small round bronze buckle, slate-blue straight trousers, and calf-high worn russet leather boots. Bare empty hands with visible fingers. Confident weathered expression. Rich hand-painted gouache, warm bounced light, designed planes of light and shadow, readable costume at game size. One complete figure facing the camera, standing straight, legs apart, arms slightly away from torso and hands beside upper thighs. Follow the supplied body's viewpoint, framing, feet placement and neutral A-pose. Draw her own sturdy proportions and clothing. Flat uniformly bright chroma green background, no ground plane, no cast shadow, no lettering, no props, no border. Image 1 is the NEW fitted three-dimensional body guide: match its camera, shoulder and hip widths, arm angles, feet spacing, framing and the length and breadth of the figure. Image 2 is Mara's original painting: preserve the same person's face, silver hair streak, color scheme and clothing design from image 2. Make one complete painted character, with the worn fabric, short scarf, sash, boot cuffs and human features visible. The guide's neutral clay color is only a shape cue.",
+      "negative_prompt": "",
+      "resolution": 768,
+      "images.image_1": [
+        "101",
+        0
+      ],
+      "images.image_2": [
+        "102",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "5",
+        1
+      ],
+      "latent_image": [
+        "5",
+        2
+      ],
+      "seed": 410275,
+      "steps": 24,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "7",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ],
+      "filename_prefix": "rusty-human/mara-fen/repaint"
+    }
+  },
+  "101": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "front-guide.png"
+    }
+  },
+  "102": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "drawing.png"
+    }
+  }
+}

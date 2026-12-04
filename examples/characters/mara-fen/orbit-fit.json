@@ -1,0 +1,406 @@
+{
+  "recipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#563227",
+      "style.skinTone": "#a56947",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#32335b",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#50596b",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#754331",
+      "frame.legLength": 0.95,
+      "frame.armLength": 0.95,
+      "body.shoulderWidth": 0.93,
+      "body.waistWidth": 0.8425,
+      "body.hipWidth": 1.105,
+      "body.armGirth": 1.08,
+      "frame.headSize": 1.075,
+      "body.chestWidth": 1.035,
+      "body.legGirth": 1.0925,
+      "body.chestDepth": 0.93,
+      "outfit.fit": 0.45
+    },
+    "stance": {
+      "arms": -6.5,
+      "legs": 4.5
+    }
+  },
+  "proposedRecipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#563227",
+      "style.skinTone": "#a56947",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#32335b",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#50596b",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#754331",
+      "frame.legLength": 0.95,
+      "frame.armLength": 0.95,
+      "body.shoulderWidth": 0.93,
+      "body.waistWidth": 0.8425,
+      "body.hipWidth": 1.105,
+      "body.armGirth": 1.08,
+      "frame.headSize": 1.075,
+      "body.chestWidth": 1.035,
+      "body.legGirth": 1.0925,
+      "body.chestDepth": 0.93,
+      "outfit.fit": 0.45
+    },
+    "stance": {
+      "arms": -6.5,
+      "legs": 4.5
+    }
+  },
+  "before": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.8569,
+      "bands": [
+        0.77842,
+        0.9189,
+        0.86166,
+        0.84944,
+        0.72713
+      ]
+    },
+    {
+      "yaw": -45,
+      "role": "check",
+      "iou": 0.82747,
+      "bands": [
+        0.81847,
+        0.90499,
+        0.82026,
+        0.80846,
+        0.71506
+      ]
+    },
+    {
+      "yaw": -90,
+      "role": "fit",
+      "iou": 0.84363,
+      "bands": [
+        0.82036,
+        0.87637,
+        0.87549,
+        0.78778,
+        0.81175
+      ]
+    },
+    {
+      "yaw": -135,
+      "role": "check",
+      "iou": 0.8776,
+      "bands": [
+        0.84546,
+        0.92799,
+        0.93058,
+        0.83559,
+        0.75505
+      ]
+    },
+    {
+      "yaw": -180,
+      "role": "fit",
+      "iou": 0.8617,
+      "bands": [
+        0.82746,
+        0.91697,
+        0.86776,
+        0.86936,
+        0.69451
+      ]
+    },
+    {
+      "yaw": -225,
+      "role": "check",
+      "iou": 0.85157,
+      "bands": [
+        0.85085,
+        0.94059,
+        0.84103,
+        0.82481,
+        0.7381
+      ]
+    },
+    {
+      "yaw": -270,
+      "role": "fit",
+      "iou": 0.85124,
+      "bands": [
+        0.8361,
+        0.85162,
+        0.86858,
+        0.8291,
+        0.85998
+      ]
+    },
+    {
+      "yaw": -315,
+      "role": "check",
+      "iou": 0.8709,
+      "bands": [
+        0.83188,
+        0.91686,
+        0.92919,
+        0.82358,
+        0.75922
+      ]
+    }
+  ],
+  "proposed": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.86659,
+      "bands": [
+        0.77842,
+        0.91884,
+        0.87775,
+        0.87494,
+        0.72713
+      ]
+    },
+    {
+      "yaw": -45,
+      "role": "check",
+      "iou": 0.84019,
+      "bands": [
+        0.81847,
+        0.90533,
+        0.85439,
+        0.82036,
+        0.71506
+      ]
+    },
+    {
+      "yaw": -90,
+      "role": "fit",
+      "iou": 0.85105,
+      "bands": [
+        0.82036,
+        0.88684,
+        0.87583,
+        0.81414,
+        0.81175
+      ]
+    },
+    {
+      "yaw": -135,
+      "role": "check",
+      "iou": 0.87353,
+      "bands": [
+        0.84546,
+        0.91267,
+        0.917,
+        0.85378,
+        0.75505
+      ]
+    },
+    {
+      "yaw": -180,
+      "role": "fit",
+      "iou": 0.86865,
+      "bands": [
+        0.82746,
+        0.90998,
+        0.88171,
+        0.89596,
+        0.69451
+      ]
+    },
+    {
+      "yaw": -225,
+      "role": "check",
+      "iou": 0.86221,
+      "bands": [
+        0.85085,
+        0.94377,
+        0.86673,
+        0.83492,
+        0.7381
+      ]
+    },
+    {
+      "yaw": -270,
+      "role": "fit",
+      "iou": 0.85866,
+      "bands": [
+        0.8361,
+        0.85209,
+        0.8757,
+        0.8616,
+        0.85998
+      ]
+    },
+    {
+      "yaw": -315,
+      "role": "check",
+      "iou": 0.86715,
+      "bands": [
+        0.83188,
+        0.90324,
+        0.91266,
+        0.84434,
+        0.75922
+      ]
+    }
+  ],
+  "after": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.86659,
+      "bands": [
+        0.77842,
+        0.91884,
+        0.87775,
+        0.87494,
+        0.72713
+      ]
+    },
+    {
+      "yaw": -45,
+      "role": "check",
+      "iou": 0.84019,
+      "bands": [
+        0.81847,
+        0.90533,
+        0.85439,
+        0.82036,
+        0.71506
+      ]
+    },
+    {
+      "yaw": -90,
+      "role": "fit",
+      "iou": 0.85105,
+      "bands": [
+        0.82036,
+        0.88684,
+        0.87583,
+        0.81414,
+        0.81175
+      ]
+    },
+    {
+      "yaw": -135,
+      "role": "check",
+      "iou": 0.87353,
+      "bands": [
+        0.84546,
+        0.91267,
+        0.917,
+        0.85378,
+        0.75505
+      ]
+    },
+    {
+      "yaw": -180,
+      "role": "fit",
+      "iou": 0.86865,
+      "bands": [
+        0.82746,
+        0.90998,
+        0.88171,
+        0.89596,
+        0.69451
+      ]
+    },
+    {
+      "yaw": -225,
+      "role": "check",
+      "iou": 0.86221,
+      "bands": [
+        0.85085,
+        0.94377,
+        0.86673,
+        0.83492,
+        0.7381
+      ]
+    },
+    {
+      "yaw": -270,
+      "role": "fit",
+      "iou": 0.85866,
+      "bands": [
+        0.8361,
+        0.85209,
+        0.8757,
+        0.8616,
+        0.85998
+      ]
+    },
+    {
+      "yaw": -315,
+      "role": "check",
+      "iou": 0.86715,
+      "bands": [
+        0.83188,
+        0.90324,
+        0.91266,
+        0.84434,
+        0.75922
+      ]
+    }
+  ],
+  "status": "promoted",
+  "omitted": [],
+  "candidates": 45,
+  "moves": [
+    {
+      "parameter": "body.chestDepth",
+      "from": 1,
+      "to": 0.93,
+      "objective": 0.85341
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 0.895,
+      "to": 0.86,
+      "objective": 0.85468
+    },
+    {
+      "parameter": "body.legGirth",
+      "from": 1.04,
+      "to": 1.075,
+      "objective": 0.85744
+    },
+    {
+      "parameter": "outfit.fit",
+      "from": 0.55,
+      "to": 0.45,
+      "objective": 0.85846
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 0.86,
+      "to": 0.8425,
+      "objective": 0.85936
+    },
+    {
+      "parameter": "body.legGirth",
+      "from": 1.075,
+      "to": 1.0925,
+      "objective": 0.86027
+    },
+    {
+      "parameter": "arms",
+      "from": -7.5,
+      "to": -6.5,
+      "objective": 0.86155
+    }
+  ],
+  "trainGain": 0.00787,
+  "heldOutGain": 0.00388,
+  "evaluationSize": 256
+}

@@ -4,6 +4,8 @@ A strict TypeScript factory for editable, rigged Three.js humans. The studio ope
 
 **Measured HM08** rebuilds a 1.75 m MakeHuman reference from editable anatomical measurements. Use **Compare recipe** for synchronized source, recipe and original-blockout views, or select **Measured HM08** from the body presets. [Worked recipe and captured comparison](docs/measured-recipe.md)
 
+**Mara Fen study** follows a new character from the initial painting through an automatic front fit, guided repaint, painted orbit and rigged export. Use the study link in the studio to compare individual views. The saved paintings support a single-command CPU replay. [Character study and replay commands](examples/characters/mara-fen/README.md)
+
 ## RPG body builds
 
 Choose **Heroic masculine** or **Heroic feminine**, then open **Body → Shape**. **Heroic musculature** widens the shoulders and adds volume to the deltoids, biceps, triceps, chest and lats. **Hourglass** shapes the waist, hips and upper thighs. **Bust volume** independently controls breast fullness, including forward projection and the lower and outer curves. The three sliders combine on either anatomical basis. **Frame → Upper body** shows the silhouette from shoulders to hips. [Muscular build](shots/body-builds/heroic-masculine.png) · [Heroic feminine at 75%](shots/body-builds/heroic-feminine.png) · [Maximum bust in profile](shots/body-builds/bust-maximum-side.png) · [Blended build](shots/body-builds/mixed.png) · [Jaw and ear close-up](shots/head-details/jaw-and-ear.png)

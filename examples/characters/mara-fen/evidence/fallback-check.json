@@ -1,0 +1,22 @@
+{
+  "experiment": "Removed the entire orbit bank and retained the first body and front repaint.",
+  "status": "retained-previous",
+  "appearanceSource": "front-fallback",
+  "appearanceViews": 1,
+  "matchingRecipe": true,
+  "boneCount": 52,
+  "hands": [
+    {
+      "side": "L",
+      "maxCurlTravelMm": 94.47115732456027,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    },
+    {
+      "side": "R",
+      "maxCurlTravelMm": 94.47115732456027,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    }
+  ]
+}

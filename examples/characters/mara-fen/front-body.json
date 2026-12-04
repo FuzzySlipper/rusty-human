@@ -1,0 +1,65 @@
+{
+  "schema": "parahuman/1",
+  "quality": "low",
+  "surfaceMode": "styled",
+  "params": {
+    "frame.basis": "procedural",
+    "frame.height": 1.72,
+    "style.hairStyle": "crop",
+    "style.hairColor": "#563227",
+    "style.skinTone": "#a56947",
+    "outfit.top": "longsleeve",
+    "outfit.topColor": "#32335b",
+    "outfit.bottom": "jeans",
+    "outfit.bottomColor": "#50596b",
+    "outfit.shoes": "boots",
+    "outfit.shoeColor": "#754331",
+    "frame.legLength": 0.95,
+    "frame.armLength": 0.95,
+    "body.shoulderWidth": 0.93,
+    "body.waistWidth": 0.895,
+    "body.hipWidth": 1.105,
+    "body.armGirth": 1.08,
+    "frame.headSize": 1.075,
+    "body.chestWidth": 1.035,
+    "body.legGirth": 1.04
+  },
+  "stance": {
+    "arms": -7.5,
+    "legs": 4.5
+  },
+  "pose": {
+    "rotations": {
+      "upperarm.L": [
+        0,
+        0,
+        -7.5
+      ],
+      "upperarm.R": [
+        0,
+        0,
+        7.5
+      ],
+      "thigh.L": [
+        0,
+        0,
+        4.5
+      ],
+      "thigh.R": [
+        0,
+        0,
+        -4.5
+      ],
+      "foot.L": [
+        0,
+        0,
+        -4.5
+      ],
+      "foot.R": [
+        0,
+        0,
+        4.5
+      ]
+    }
+  }
+}

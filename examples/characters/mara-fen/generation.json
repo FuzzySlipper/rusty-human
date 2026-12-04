@@ -1,0 +1,79 @@
+{
+  "subject": "Mara Fen",
+  "role": "Ferry keeper",
+  "date": "2026-12-04",
+  "scaleAssumptionM": 1.72,
+  "sourceRevisions": {
+    "rustyHumanStartingPoint": "928288d",
+    "puppetStudio": "de1e828",
+    "assetPipeline": "a654e811"
+  },
+  "drawing": {
+    "model": "qwen_image_2.1_int8_convrot",
+    "textEncoder": "qwen3vl_8b_int8_convrot",
+    "seed": 410275,
+    "steps": 24,
+    "resolution": 768,
+    "prompt": "Paint one original, full-length character illustration for a classic party-based fantasy RPG: Mara Fen, a broad-shouldered middle-aged human ferry keeper. Copper-brown skin, cropped dark auburn curls with a single silver streak at the temple, strong cheekbones. A fitted deep indigo quilted work jacket ending at the hips, a short ochre scarf tied at the throat with its ends tucked in, an ochre sash belt with a small round bronze buckle, slate-blue straight trousers, and calf-high worn russet leather boots. Bare empty hands with visible fingers. Confident weathered expression. Rich hand-painted gouache, warm bounced light, designed planes of light and shadow, readable costume at game size. One complete figure facing the camera, standing straight, legs apart, arms slightly away from torso and hands beside upper thighs. Follow the supplied body's viewpoint, framing, feet placement and neutral A-pose. Draw her own sturdy proportions and clothing. Flat uniformly bright chroma green background, no ground plane, no cast shadow, no lettering, no props, no border.",
+    "inputs": [
+      "pose-guide.png"
+    ],
+    "seconds": 14.4,
+    "job": "9676e12a-a6ec-46f2-be6e-1174c30466ae"
+  },
+  "repaint": {
+    "model": "qwen_image_2.1_int8_convrot",
+    "textEncoder": "qwen3vl_8b_int8_convrot",
+    "seed": 410275,
+    "steps": 24,
+    "resolution": 768,
+    "prompt": "Paint one original, full-length character illustration for a classic party-based fantasy RPG: Mara Fen, a broad-shouldered middle-aged human ferry keeper. Copper-brown skin, cropped dark auburn curls with a single silver streak at the temple, strong cheekbones. A fitted deep indigo quilted work jacket ending at the hips, a short ochre scarf tied at the throat with its ends tucked in, an ochre sash belt with a small round bronze buckle, slate-blue straight trousers, and calf-high worn russet leather boots. Bare empty hands with visible fingers. Confident weathered expression. Rich hand-painted gouache, warm bounced light, designed planes of light and shadow, readable costume at game size. One complete figure facing the camera, standing straight, legs apart, arms slightly away from torso and hands beside upper thighs. Follow the supplied body's viewpoint, framing, feet placement and neutral A-pose. Draw her own sturdy proportions and clothing. Flat uniformly bright chroma green background, no ground plane, no cast shadow, no lettering, no props, no border. Image 1 is the NEW fitted three-dimensional body guide: match its camera, shoulder and hip widths, arm angles, feet spacing, framing and the length and breadth of the figure. Image 2 is Mara's original painting: preserve the same person's face, silver hair streak, color scheme and clothing design from image 2. Make one complete painted character, with the worn fabric, short scarf, sash, boot cuffs and human features visible. The guide's neutral clay color is only a shape cue.",
+    "inputs": [
+      "front-guide.png",
+      "drawing.png"
+    ],
+    "seconds": 27.7,
+    "job": "b9d25df6-4a01-49f1-b147-4a92549e4ce4"
+  },
+  "orbit": {
+    "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "textEncoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "lora": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+    "steps": 4,
+    "seed": 410276,
+    "depthStrength": 0.55,
+    "prompt": "<Video 1> is a guide to the camera path, viewpoint, timing and studio lighting. The camera orbits smoothly once 360 degrees around one stationary figure from a fixed elevated 12-degree overhead angle, at an even speed and fixed distance: starting at the front view, passing round the right side at one quarter, directly behind at halfway, round the left side at three quarters, and returning smoothly to the opening front view. <Picture 1> is the approved front appearance of Mara Fen, a broad-shouldered middle-aged human ferry keeper with copper-brown skin, short dark auburn curls with a silver temple streak, a hip-length indigo quilted work jacket, ochre scarf and sash, slate-blue trousers, russet cuffed leather boots and empty bare hands. Keep that exact face, proportions, costume, colours and 2D painted style consistently in every view including the back and sides. Painted gouache fantasy RPG character. Keep her face, silver streak, palette, scarf, sash buckle and diamond quilting consistent. Show the back of the indigo jacket with a plain back waist sash as the camera passes behind.. The figure stands perfectly still in the exact stance of <Video 1>, feet planted apart, arms held clear of the torso with empty relaxed hands hanging with palms facing inward toward the thighs, thumbs pointing forward, and fingers together and gently curled exactly as in <Video 1> and <Picture 1>. The entire figure stays inside the frame. Plain flat solid bright green backdrop, evenly lit from all directions with soft neutral ambient lighting, with no floor, no cast shadow, and no props. Only the camera moves. The figure does not turn, shift, breathe or sway.",
+    "appearance": "evidence/orbit-reference.png",
+    "motion": "orbit/guide/shaded.mp4",
+    "depth": "orbit/guide/depth.mp4",
+    "attempts": [
+      {
+        "guideFrames": 49,
+        "generatedFrames": 56,
+        "seconds": 73.6,
+        "job": "ce914f85-db7d-46f2-b621-60d1f776e990",
+        "status": "archived before fitting",
+        "reason": "The output and guide timelines differ."
+      },
+      {
+        "guideFrames": 73,
+        "generatedFrames": 73,
+        "seconds": 138,
+        "job": "38aa5109-3683-4a5f-b75d-f80d8349b896",
+        "status": "used"
+      }
+    ],
+    "paintingBank": "paint-views.json",
+    "geometryObservations": "views.json"
+  },
+  "intervention": {
+    "artDirection": "One character brief, one generic pose guide, a 1.72 m scale assumption and one starting hair, clothing and colour recipe chosen by the operator.",
+    "manualLandmarks": 0,
+    "handDrawnMasks": 0,
+    "manualBodySliderEdits": 0,
+    "manuallySelectedFrames": 0,
+    "artisticRerolls": 0,
+    "timingReruns": 1,
+    "supervision": "An agent launched the three inference stages and inspected the results. Engineering and visual review time are separate from the recorded worker durations."
+  }
+}

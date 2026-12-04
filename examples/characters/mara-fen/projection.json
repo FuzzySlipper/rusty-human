@@ -1,0 +1,61 @@
+{
+  "repaintOverlap": 0.7751399016449042,
+  "heldOut": [
+    {
+      "stage": "before",
+      "yaw": -45,
+      "paintedFraction": 0.9235471216129915,
+      "errorOnPaintedFigure": 36.14
+    },
+    {
+      "stage": "before",
+      "yaw": -135,
+      "paintedFraction": 0.9091159966884371,
+      "errorOnPaintedFigure": 32.25
+    },
+    {
+      "stage": "before",
+      "yaw": -225,
+      "paintedFraction": 0.9190370984074381,
+      "errorOnPaintedFigure": 35.99
+    },
+    {
+      "stage": "before",
+      "yaw": -315,
+      "paintedFraction": 0.9120338751536675,
+      "errorOnPaintedFigure": 35.01
+    },
+    {
+      "stage": "after",
+      "yaw": -45,
+      "paintedFraction": 0.9244362920544023,
+      "errorOnPaintedFigure": 36.27
+    },
+    {
+      "stage": "after",
+      "yaw": -135,
+      "paintedFraction": 0.9096404565344882,
+      "errorOnPaintedFigure": 32.13
+    },
+    {
+      "stage": "after",
+      "yaw": -225,
+      "paintedFraction": 0.9204894347119379,
+      "errorOnPaintedFigure": 36.08
+    },
+    {
+      "stage": "after",
+      "yaw": -315,
+      "paintedFraction": 0.9160151887424615,
+      "errorOnPaintedFigure": 34.8
+    }
+  ],
+  "exportVertexCoverage": {
+    "colored": 22609,
+    "total": 33622
+  },
+  "appearanceViews": 24,
+  "appearanceSource": "orbit",
+  "novelYaw": -32.5,
+  "novelViewPaintedFraction": 0.9995845706460695
+}

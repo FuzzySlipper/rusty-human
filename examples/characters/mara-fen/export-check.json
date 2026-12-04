@@ -1,0 +1,25 @@
+{
+  "vertices": 39442,
+  "triangles": 65294,
+  "boneCount": 52,
+  "checkedPosedVertices": 5028,
+  "maxReloadErrorMm": 0.00008490159132491622,
+  "clips": [
+    "hand.close.L",
+    "hand.close.R"
+  ],
+  "hands": [
+    {
+      "side": "L",
+      "maxCurlTravelMm": 94.47115732456012,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    },
+    {
+      "side": "R",
+      "maxCurlTravelMm": 94.47115732456012,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    }
+  ]
+}

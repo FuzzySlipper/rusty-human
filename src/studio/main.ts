@@ -56,6 +56,7 @@ topbar.innerHTML = `
     <span class="brand-sub">parametric human studio</span>
   </div>
   <div class="top-actions">
+    <a class="action-button" href="/examples/characters/mara-fen/review.html">Mara Fen study</a>
     <a class="action-button" href="/comparison.html">Compare recipe</a>
     <button class="action-button" data-action="copy" title="Copy params and pose as JSON">Copy config</button>
     <button class="action-button action-accent" data-action="export" title="Export the current rig as a binary GLB">

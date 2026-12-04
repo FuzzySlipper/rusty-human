@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mara Fen · Character study</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 "Inter",system-ui,sans-serif;color:#ece9dc;background:#171d20}*{box-sizing:border-box}body{max-width:1100px;margin:auto;padding:32px clamp(16px,4vw,52px) 52px}h1,h2{color:#fff1d6;font:normal clamp(34px,5vw,55px)/1.12 "Baskervville",Georgia,serif;margin:.4em 0}h2{font-size:clamp(26px,3vw,37px);margin-top:1em}p{max-width:80ch}a{color:#e6ba77;text-underline-offset:.18em}a:hover{color:#ffe3ba}a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #efbc70;outline-offset:3px}section{margin-top:35px;border-top:1px solid #455053}figure{margin:0;min-width:0}img,video{display:block;width:100%;height:auto}figcaption,.quiet{font-size:.91rem;color:#c0c5bc;margin:.35em 0 .7em}.links{display:flex;gap:7px 19px;flex-wrap:wrap}.pair{display:grid;grid-template-columns:1fr 1fr;gap:17px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.panel{background:#1e252a;border-radius:6px;overflow:hidden}.panel img{aspect-ratio:1;object-fit:contain}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:15px 0}select{display:block;margin:4px 0 0;padding:6px 10px;font:inherit;border-radius:3px;border:1px solid #647071;background:#242d31;color:inherit}table{width:100%;max-width:700px;border-collapse:collapse;margin:16px 0;text-align:left}td,th{padding:7px 10px;border-bottom:1px solid #40494a;font-variant-numeric:tabular-nums}th{font-weight:600;color:#f2e5ca}summary{cursor:pointer;color:#e6ba77}code{overflow-wrap:anywhere}video{background:#1e252a;border-radius:6px}.stage{margin:16px 0 10px}.stage img{border-radius:5px}@media(max-width:620px){.pair{grid-template-columns:1fr}.trio{gap:5px}body{padding-top:15px}figcaption{font-size:.82rem}td,th{padding:6px 4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mara Fen</h1>
+<p>A ferry keeper for a fantasy RPG. One pose-guided drawing became an editable body, a guided repaint, a painted turntable and a rigged export.</p>
+<figure class="stage"><a href="stages.png"><img src="stages.png" alt="Mara's original drawing, first fitted body, guided repaint and orbit-painted refined surface."></a></figure>
+<div class="links"><a href="drawing.png">Initial drawing</a><a href="pose-guide.png">Initial pose guide</a><a href="front-skin.png">Inferred bare body</a><a href="front-guide.png">First fit with clothing</a><a href="evidence/front-after-overlay.png">First fit against drawing</a><a href="repaint.png">Guided repaint</a></div>
+<section><h2>The painted orbit</h2>
+<div class="pair">
+<figure><video controls muted loop playsinline preload="metadata" poster="views/000.png" src="painted-orbit.mp4"></video><figcaption>The 73 generated frames, in original order. The fitted body supplied clay and depth at each angle.</figcaption></figure>
+<figure><div class="panel"><img src="final-projection.png" alt="A new three-quarter view of Mara with the orbit paintings projected onto the final body."></div><figcaption>A new view at −32.5° from the refined surface and 24 painted directions. The hair streak, jacket and sash carry through the turn.</figcaption></figure>
+</div></section>
+<section><h2>Before and after the orbit fit</h2>
+<p>Four cardinal views drove the slider search. The four diagonals were reserved for the promotion decision. Pale areas overlap, orange belongs only to the painting and cyan belongs only to the mesh.</p>
+<div class="controls">
+<label>Orbit angle<select id="angle">
+<option value="9">Front three-quarter · −45°</option><option value="27">Rear three-quarter · −135°</option><option value="45">Rear three-quarter · −225°</option><option value="63">Front three-quarter · −315°</option><option value="0">Front · 0°</option><option value="18">Profile · −90°</option><option value="36">Back · −180°</option><option value="54">Profile · −270°</option>
+</select></label>
+<label>Comparison<select id="mode"><option value="overlay">Silhouette overlap</option><option value="projection">Paint from the four fitting views</option></select></label>
+</div>
+<div class="trio">
+<figure><a class="panel" id="truth-link" href="views/009.png"><img id="truth" src="views/009.png" alt="Generated orbit painting for the selected angle."></a><figcaption>Orbit painting</figcaption></figure>
+<figure><a class="panel" id="before-link" href="evidence/before-315-overlay.png"><img id="before" src="evidence/before-315-overlay.png" alt="First body at the selected angle."></a><figcaption id="before-label">First body · IoU 0.827</figcaption></figure>
+<figure><a class="panel" id="after-link" href="evidence/after-315-overlay.png"><img id="after" src="evidence/after-315-overlay.png" alt="Refined body at the selected angle."></a><figcaption id="after-label">Refined body · IoU 0.840</figcaption></figure>
+</div><p id="observation" class="quiet" aria-live="polite">Reserved view. The four-view paint comparison excludes this painting.</p>
+<table><thead><tr><th>Silhouette overlap</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Initial drawing, first fit</td><td>0.506</td><td>0.774</td></tr><tr><td>Orbit, four fitting views</td><td>0.853</td><td>0.861</td></tr><tr><td>Orbit, four reserved views</td><td>0.857</td><td>0.861</td></tr></tbody></table>
+<p>The resting chest became 19 mm shallower and the waist 16 mm narrower. The legs filled out, the clothing fit loosened and the arms opened by 1°. Two diagonal silhouettes improved and two slipped slightly. Mean held-out paint error changed from 34.85 to 34.82 channel levels out of 255. <a href="body-changes.json">Body measurements</a></p>
+<div class="links"><a href="evidence/orbit-comparison.png">Profile and three-quarter comparison</a><a href="front-fit.json">First fit readings</a><a href="orbit-fit.json">Orbit fit readings</a><a href="projection.json">Projection readings</a></div>
+</section>
+<section><h2>Intervention and export</h2>
+<p>The operator chose the brief, starting hair and clothing categories, palette and 1.72 m scale. The fit used zero hand-placed landmarks, painted masks, slider corrections or hand-picked orbit frames. Both paintings used their first result. A 49-frame guide produced 56 frames and cost one technical retry. A 73-frame guide gave a matching 73-frame output.</p>
+<p>The repaint sharpened the quilting, with little change in its front silhouette. Boot cuffs and the fingers still show the clearest projection errors. The ordinary GLB carries a softer vertex-colour bake. Its 52 bones and both attached hand clips were inspected after reload.</p>
+<p>A separate run with the entire orbit bank removed kept the first body and exported a rig using the front repaint. <a href="evidence/fallback-preview.png">View the fallback export</a> · <a href="evidence/fallback-check.json">Fallback measurements</a></p>
+<div class="links"><a href="character.glb" download>Download rigged GLB</a><a href="glb-vertex-colors.png">See the GLB colour bake</a><a href="front-body.json">First body recipe</a><a href="final-body.json">Final body recipe</a><a href="export-check.json">Rig verification</a><a href="generation.json">Generation record</a></div>
+</section></main>
+<script>
+const angles=[0,9,18,27,36,45,54,63];
+const before=[.85690,.82747,.84363,.87760,.86170,.85157,.85124,.87090];
+const after=[.86659,.84019,.85105,.87353,.86865,.86221,.85866,.86715];
+const angle=document.getElementById('angle'),mode=document.getElementById('mode');
+function update(){
+ const frame=Number(angle.value),i=angles.indexOf(frame),held=i%2===1,id=(360-i*45)%360;
+ mode.options[1].disabled=!held;if(!held)mode.value='overlay';
+ const paths={truth:'views/'+String(frame).padStart(3,'0')+'.png',before:'evidence/before-'+id+'-'+mode.value+'.png',after:'evidence/after-'+id+'-'+mode.value+'.png'};
+ for(const [key,path] of Object.entries(paths)){document.getElementById(key).src=path;document.getElementById(key+'-link').href=path;}
+ document.getElementById('before-label').textContent='First body · IoU '+before[i].toFixed(3);
+ document.getElementById('after-label').textContent='Refined body · IoU '+after[i].toFixed(3);
+ document.getElementById('observation').textContent=held?'Reserved view. The four-view paint comparison excludes this painting.':'Fitting view. This painting was available during the four-view slider search.';
+}
+angle.addEventListener('change',update);mode.addEventListener('change',update);
+</script></body></html>

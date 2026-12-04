@@ -1,0 +1,87 @@
+import { DEFAULT_PARAMS, PARAM_BY_ID, type HumanParams } from '../../src/core';
+import { bounds, hasFigure, overlap, sampleMask, type Pixels } from './images';
+import { buildSubject, raster, snapshot, type BodyRecipe, type Framing, type Surface } from './surface';
+
+type NumericParam = { [K in keyof HumanParams]: HumanParams[K] extends number ? K : never }[keyof HumanParams];
+type Key = NumericParam | 'arms' | 'legs';
+type Axis = readonly [Key, number];
+export interface InputView { yaw: number; role: 'fit' | 'check'; image: Pixels }
+interface Target { yaw: number; role: InputView['role']; mask: Uint8Array }
+export interface Reading { yaw: number; role: InputView['role']; iou: number; bands: number[] }
+const frontAxes: Axis[] = [
+  ['arms', 5], ['legs', 3], ['frame.legLength', 0.05], ['frame.armLength', 0.05],
+  ['body.shoulderWidth', 0.07], ['body.chestWidth', 0.07], ['body.waistWidth', 0.07],
+  ['body.hipWidth', 0.07], ['body.armGirth', 0.08], ['body.legGirth', 0.08], ['frame.headSize', 0.05],
+];
+const orbitAxes: Axis[] = [
+  ['body.chestDepth', 0.07], ['body.belly', 0.12], ['outfit.fit', 0.20], ['style.hairVolume', 0.15],
+  ['body.chestWidth', 0.035], ['body.hipWidth', 0.035], ['body.waistWidth', 0.035],
+  ['body.armGirth', 0.035], ['body.legGirth', 0.035], ['arms', 2], ['legs', 1.5],
+];
+const mean = (values: number[]) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+const rounded = (n: number) => Number(n.toFixed(5));
+function value(recipe: BodyRecipe, key: Key): number {
+  return key === 'arms' || key === 'legs' ? recipe.stance[key] : recipe.params[key] ?? DEFAULT_PARAMS[key];
+}
+function adjust(recipe: BodyRecipe, key: Key, next: number): BodyRecipe {
+  if (key === 'arms' || key === 'legs') {
+    const limit = key === 'arms' ? 16 : 10;
+    return { ...recipe, stance: { ...recipe.stance, [key]: rounded(Math.max(-limit, Math.min(limit, next))) } };
+  }
+  const def = PARAM_BY_ID.get(key)!;
+  if (def.kind !== 'range') return recipe;
+  return { ...recipe, params: { ...recipe.params, [key]: rounded(Math.min(def.max, Math.max(def.min, next))) } };
+}
+export function measure(surface: Surface, framing: Framing, targets: Target[], size: number): Reading[] {
+  return targets.map(({ yaw, role, mask }) => {
+    const pred = raster(surface, framing, yaw, size).mask;
+    const { top, bottom } = bounds(mask, size);
+    const stops = [0, 0.16, 0.40, 0.62, 0.84, 1].map(f => size * Math.round(top + (bottom + 1 - top) * f));
+    const bands = stops.slice(1).map((end, i) => overlap(pred, mask, stops[i], end));
+    return { yaw, role, iou: rounded(overlap(pred, mask)), bands: bands.map(rounded) };
+  });
+}
+function objective(readings: Reading[]) {
+  return mean(readings.map(r => 0.75 * r.iou + 0.25 * mean(r.bands)));
+}
+function model(recipe: BodyRecipe) {
+  const h = buildSubject(recipe);
+  try { return snapshot(h, false); } finally { h.dispose(); }
+}
+
+/** Search a small neighbourhood of actual factory handles. Each stage starts
+ * from a usable recipe. Held-out views only decide whether to promote the result. */
+export function fitBody(seed: BodyRecipe, framing: Framing, inputs: InputView[], phase: 'front' | 'orbit') {
+  const size = 112, verifiedSize = 256, axes = phase === 'front' ? frontAxes : orbitAxes;
+  const omitted: { yaw: number; reason: string }[] = [];
+  const usable = inputs.filter(v => {
+    if (hasFigure(v.image, size)) return true;
+    omitted.push({ yaw: v.yaw, reason: 'foreground could not be isolated' }); return false;
+  });
+  const makeTargets = (n: number) => usable.map(v => ({ yaw: v.yaw, role: v.role, mask: sampleMask(v.image, n) }));
+  const train = makeTargets(size).filter(v => v.role === 'fit'), verify = makeTargets(verifiedSize);
+  const startSurface = model(seed), before = measure(startSurface, framing, verify, verifiedSize);
+  const enough = phase === 'front' ? train.length > 0 : train.length >= 3 && verify.some(v => v.role === 'check');
+  let current = seed, best = objective(measure(startSurface, framing, train, size)), candidates = 1;
+  const moves: { parameter: Key; from: number; to: number; objective: number }[] = [];
+  if (enough) for (const factor of [1, 0.5]) for (const [key, step] of axes) {
+    const previous = current, from = value(previous, key);
+    for (const sign of [-1, 1]) {
+      const trial = adjust(previous, key, from + sign * factor * step), to = value(trial, key);
+      if (to === from) continue;
+      const score = objective(measure(model(trial), framing, train, size));
+      candidates++;
+      if (score > best + 0.0006) { best = score; current = trial; }
+    }
+    if (value(current, key) !== from) moves.push({ parameter: key, from, to: value(current, key), objective: rounded(best) });
+  }
+  const proposed = measure(model(current), framing, verify, verifiedSize);
+  const avg = (rows: Reading[], role: Reading['role']) => mean(rows.filter(r => r.role === role).map(r => r.iou));
+  const trainGain = avg(proposed, 'fit') - avg(before, 'fit');
+  const heldOutGain = avg(proposed, 'check') - avg(before, 'check');
+  const promote = enough && trainGain > 0 && (phase === 'front' || heldOutGain >= 0);
+  return { recipe: promote ? current : seed, proposedRecipe: current, before, proposed, after: promote ? proposed : before,
+    status: promote ? 'promoted' : 'retained-previous', omitted, candidates, moves, trainGain: rounded(trainGain),
+    heldOutGain: phase === 'orbit' && verify.some(v => v.role === 'check') ? rounded(heldOutGain) : null,
+    evaluationSize: verifiedSize };
+}

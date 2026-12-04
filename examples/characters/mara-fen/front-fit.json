@@ -1,0 +1,209 @@
+{
+  "recipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#563227",
+      "style.skinTone": "#a56947",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#32335b",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#50596b",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#754331",
+      "frame.legLength": 0.95,
+      "frame.armLength": 0.95,
+      "body.shoulderWidth": 0.93,
+      "body.waistWidth": 0.895,
+      "body.hipWidth": 1.105,
+      "body.armGirth": 1.08,
+      "frame.headSize": 1.075,
+      "body.chestWidth": 1.035,
+      "body.legGirth": 1.04
+    },
+    "stance": {
+      "arms": -7.5,
+      "legs": 4.5
+    }
+  },
+  "proposedRecipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#563227",
+      "style.skinTone": "#a56947",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#32335b",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#50596b",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#754331",
+      "frame.legLength": 0.95,
+      "frame.armLength": 0.95,
+      "body.shoulderWidth": 0.93,
+      "body.waistWidth": 0.895,
+      "body.hipWidth": 1.105,
+      "body.armGirth": 1.08,
+      "frame.headSize": 1.075,
+      "body.chestWidth": 1.035,
+      "body.legGirth": 1.04
+    },
+    "stance": {
+      "arms": -7.5,
+      "legs": 4.5
+    }
+  },
+  "before": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.50645,
+      "bands": [
+        0.74162,
+        0.7043,
+        0.5584,
+        0.38231,
+        0.08333
+      ]
+    }
+  ],
+  "proposed": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.77423,
+      "bands": [
+        0.75768,
+        0.9177,
+        0.83077,
+        0.73514,
+        0.43632
+      ]
+    }
+  ],
+  "after": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.77423,
+      "bands": [
+        0.75768,
+        0.9177,
+        0.83077,
+        0.73514,
+        0.43632
+      ]
+    }
+  ],
+  "status": "promoted",
+  "omitted": [],
+  "candidates": 45,
+  "moves": [
+    {
+      "parameter": "arms",
+      "from": 0,
+      "to": -5,
+      "objective": 0.56113
+    },
+    {
+      "parameter": "legs",
+      "from": 0,
+      "to": 3,
+      "objective": 0.63945
+    },
+    {
+      "parameter": "frame.legLength",
+      "from": 1,
+      "to": 0.95,
+      "objective": 0.64453
+    },
+    {
+      "parameter": "frame.armLength",
+      "from": 1,
+      "to": 0.95,
+      "objective": 0.64762
+    },
+    {
+      "parameter": "body.shoulderWidth",
+      "from": 1,
+      "to": 0.93,
+      "objective": 0.67129
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 1,
+      "to": 0.93,
+      "objective": 0.67287
+    },
+    {
+      "parameter": "body.hipWidth",
+      "from": 1,
+      "to": 1.07,
+      "objective": 0.68784
+    },
+    {
+      "parameter": "body.armGirth",
+      "from": 1,
+      "to": 1.08,
+      "objective": 0.68878
+    },
+    {
+      "parameter": "frame.headSize",
+      "from": 1,
+      "to": 1.05,
+      "objective": 0.69087
+    },
+    {
+      "parameter": "arms",
+      "from": -5,
+      "to": -7.5,
+      "objective": 0.70421
+    },
+    {
+      "parameter": "legs",
+      "from": 3,
+      "to": 4.5,
+      "objective": 0.74951
+    },
+    {
+      "parameter": "body.chestWidth",
+      "from": 1,
+      "to": 1.035,
+      "objective": 0.75032
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 0.93,
+      "to": 0.895,
+      "objective": 0.75142
+    },
+    {
+      "parameter": "body.hipWidth",
+      "from": 1.07,
+      "to": 1.105,
+      "objective": 0.75268
+    },
+    {
+      "parameter": "body.legGirth",
+      "from": 1,
+      "to": 1.04,
+      "objective": 0.75703
+    },
+    {
+      "parameter": "frame.headSize",
+      "from": 1.05,
+      "to": 1.075,
+      "objective": 0.7592
+    }
+  ],
+  "trainGain": 0.26778,
+  "heldOutGain": null,
+  "evaluationSize": 256,
+  "registration": {
+    "scale": 0.9381294964028777,
+    "dx": 21.851079136690657,
+    "dy": 29.165467625899282
+  }
+}
