@@ -146,6 +146,7 @@ export function buildNeck(
   // the head. Match distance around the rims before drawing neck meridians.
   const collarRim = Array.from({ length: torsoSides }, (_, i) => torso.positionAt(collar * torsoSides + i));
   const collarCurve = new CatmullRomCurve3(collarRim, true);
+  const lowerCollar = new CatmullRomCurve3(Array.from({ length: torsoSides }, (_, i) => torso.positionAt((collar - 2) * torsoSides + i)), true);
   const jaw = Array.from({ length: sides }, (_, i) => head.positionAt(i));
   const jawU = loopLengths(jaw);
   const columns = jaw.map((b, i) => {
@@ -153,12 +154,16 @@ export function buildNeck(
     const front = Math.max(0, Math.cos(i * TAU / sides));
     const rise = b.y - a.y, spread = b.x - a.x, depth = b.z - a.z;
     const c = new Vector3(a.x + spread * 0.20, a.y + rise * (0.37 + 0.31 * front), a.z + depth * (0.22 - 0.16 * front));
+    const indexedCollar = collarCurve.getPoint(i / sides);
+    const tangent = indexedCollar.clone().sub(lowerCollar.getPoint(i / sides)).normalize();
+    const collarReach = Math.min(a.distanceTo(b) * 0.32, (c.y - a.y) / Math.max(0.35, tangent.y));
+    c.lerp(a.clone().addScaledVector(tangent, collarReach), 0.80);
     const d = new Vector3(b.x - spread * 0.36, b.y - rise * (0.30 - 0.22 * front), b.z - depth * 0.35);
     if (!anatomy.measured) {
       d.x -= Math.sin(i * TAU / sides) * anatomy.height * 0.003;
       d.z -= Math.cos(i * TAU / sides) * anatomy.height * 0.004;
     }
-    return { a, b, c, d, indexedCollar: collarCurve.getPoint(i / sides), base: torsoWeights(a.y, anatomy), jaw: headWeights(b.y, anatomy) };
+    return { a, b, c, d, indexedCollar, base: torsoWeights(a.y, anatomy), jaw: headWeights(b.y, anatomy) };
   });
   const steps = 12;
   const rings: VerticalRing[] = Array.from({ length: steps - 1 }, (_, row) => {

@@ -21,6 +21,9 @@ export const smoothstep = (edge0: number, edge1: number, x: number): number => {
   const t = clamp01((x - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
 };
+/** Uniform Catmull–Rom interpolation from b to c with neighboring samples a and d. */
+export const catmullRom = (a: number, b: number, c: number, d: number, t: number): number =>
+  b + 0.5 * t * ((c - a) + t * (2 * a - 5 * b + 4 * c - d + t * (3 * b - a - 3 * c + d)));
 export const gaussian = (x: number, width: number): number => Math.exp(-(x * x) / (2 * width * width));
 
 /** Deterministic 0..1 hash, used for surface tint and micro-variation. */

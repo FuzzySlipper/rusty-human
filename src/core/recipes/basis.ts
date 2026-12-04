@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { earBed } from './auricle';
 import type { Anatomy, HeadRing, TorsoRing } from '../anatomy';
 import type { HumanParams, LandmarkId } from '../params';
 import type { Side } from '../rig/bones';
@@ -11,10 +12,12 @@ export class MeasuredBasis {
   readonly unit: number;
   readonly eyeLevel: number;
   readonly noseLevel: number;
+  readonly earBed: ReturnType<typeof earBed>;
   private readonly headRows = new Map<number, SkullSection>();
 
   constructor(readonly recipe: MeasuredRecipe, readonly params: HumanParams) {
     this.unit = params['frame.height'] / recipe.heightMm;
+    this.earBed = recipe.auricleMm ? earBed(recipe.earPatch) : recipe.earPatch;
     const chin = recipe.landmarksMm.chin[1];
     const span = recipe.heightMm - chin;
     this.eyeLevel = (recipe.heightMm - recipe.landmarksMm.eye[1]) / span;
@@ -59,7 +62,7 @@ export class MeasuredBasis {
     const a = Math.acos(Math.max(-1, Math.min(1, Math.cos(angle))));
     const shell = skullRadius(row.radii, a), sin = Math.sin(a), cos = Math.cos(a);
     const anchor = this.recipe.landmarksMm.chin[2];
-    const face = this.recipe.facePatch, ear = this.recipe.earPatch;
+    const face = this.recipe.facePatch, ear = this.earBed;
     const frontBand = smoothstep(0.32, 0.55, cos) * smoothstep(0.22, 0.35, t) * (1 - smoothstep(0.87, 0.95, t));
     const sideBand = smoothstep(0.72, 0.88, sin);
     let radius = shell;
@@ -87,7 +90,10 @@ export class MeasuredBasis {
       if (sideBand > 0) {
         const cz = ear.uMin + (ear.rows[0].length - 1) * ear.du / 2;
         const cy = ear.vMin + (ear.rows.length - 1) * ear.dv / 2;
-        const u = cz + (z - cz) / p['head.earSize'], v = cy + (y - cy) / p['head.earSize'];
+        // Older supplied recipes own a projected depth field. Keep their
+        // authored relief and size control when no folded chart was supplied.
+        const size = this.recipe.auricleMm ? 1 : p['head.earSize'];
+        const u = cz + (z - cz) / size, v = cy + (y - cy) / size;
         const depth = patchDepth(ear, u, v);
         if (depth !== undefined) {
           const w = sideBand * smoothstep(0, 10, Math.min(u - ear.uMin, 2 * cz - ear.uMin - u, v - ear.vMin, 2 * cy - ear.vMin - v));

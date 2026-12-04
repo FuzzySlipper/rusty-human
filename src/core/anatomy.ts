@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { BodyBuild, proceduralTrunk } from './body-build';
 import { facialRelief, MOUTH_LEVEL, type FacePlanes } from './face-surface';
+import { earWindow, type AuriclePlan } from './recipes/auricle';
 import { MeasuredBasis, placeMeasuredHandles } from './recipes/basis';
 import { hm08 } from './recipes/hm08';
 import type { MeasuredRecipe } from './recipes/measured';
@@ -162,6 +163,7 @@ export interface HeadSpec {
   lipThickness: number;
   chinZ: number;
   jawHalfWidth: number;
+  auricle?: AuriclePlan;
   earY: number;
   earX: number;
   earZ: number;
@@ -661,11 +663,21 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const mouthZ = faceZAt(MOUTH_LEVEL);
   const chinZ = faceZAt(0.93);
   const jawRing = headAt(0.82);
-  const earY = eyeY - headHeight * 0.02;
+  const earSize = params['head.earSize'];
+  const donor = earWindow(hm08.earPatch), window = earWindow(recipe?.earPatch ?? hm08.earPatch);
+  const earY = measured ? crownY - (measured.recipe.heightMm - window.y) * measured.unit * headSize * headHH
+    : eyeY - headHeight * 0.075;
   const earX = headAt(0.5).halfWidth * 0.98;
-  const earZ = -h * 0.004;
-  const earHeight = headHeight * 0.28 * params['head.earSize'];
-  const earWidth = headHalfDepth * 0.38 * params['head.earSize'];
+  const depthScale = headSize * headHD;
+  const earZ = measured ? window.z * measured.unit * depthScale : -h * 0.004;
+  const earHeight = measured ? window.height * 0.68 * measured.unit * headSize * headHH * earSize : headHeight * 0.28 * earSize;
+  const earWidth = measured ? window.width * 0.39 * measured.unit * depthScale * earSize : headHalfDepth * 0.38 * earSize;
+  const chart = recipe ? recipe.auricleMm : hm08.auricleMm!;
+  const reference = recipe ? window : donor;
+  const scaleZ = earWidth / (0.39 * reference.width), scaleY = earHeight / (0.68 * reference.height);
+  const auricle: AuriclePlan | undefined = chart && { rows: chart, width: earWidth / 0.39, height: earHeight / 0.68,
+    centerY: earY, centerZ: earZ, rowCenterFactor: measured ? 1 - depthScale : 0,
+    scale: [measured ? scaleZ * headHW / headHD : scaleY, scaleY, scaleZ] };
   const cheekY = headAt(0.57).y;
   const cheekX = headAt(0.57).halfWidth * 0.82;
   const cheekZ = faceZAt(0.57, cheekX);
@@ -696,7 +708,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     lipThickness: params['head.lipThickness'],
     chinZ,
     jawHalfWidth: jawRing.halfWidth,
-    earY,
+    auricle, earY,
     earX,
     earZ,
     earHeight,

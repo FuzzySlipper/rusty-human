@@ -1,6 +1,7 @@
 import { Box3, Vector3 } from 'three';
 import { FINGERS } from '../src/core/rig/bones';
 import { limbAxis, type BodySection, type SkullSection, type FeaturePatch, type LidColumn, type LimbSection, type Marker, type MeasuredRecipe, type XYZ } from '../src/core/recipes/measured';
+import { measureAuricle } from './measure-auricle';
 import { smoothstep } from '../src/core/mesh/geometry';
 import { centralContour, depthAtX, frontSampler, radiusAlong, sliceMesh } from './cross-sections';
 import type { ReferenceMesh, SurfaceMesh } from './reference-mesh';
@@ -114,7 +115,7 @@ function measuredFeatures(source: ReferenceMesh, chin: Vector3, eye: Vector3, ra
   const sx0 = mm(shoulder.x * 0.59), sx1 = mm(shoulder.x * 1.53);
   const sz0 = mm(shoulder.z - span * 0.32), sz1 = mm(shoulder.z + span * 0.32);
   const shoulderPatch = makePatch(sx0, sx1, sz0, sz1, 17, 17, frontSampler(topMesh, sx0, sx1, sz0, sz1));
-  return { facePatch, earPatch, shoulderPatch, eyelidMm };
+  return { facePatch, earPatch, auricleMm: measureAuricle(source, earPatch), shoulderPatch, eyelidMm };
 }
 
 export function measureHm08(source: ReferenceMesh): MeasuredRecipe {

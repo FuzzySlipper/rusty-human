@@ -6,6 +6,8 @@ import { buildHand } from './mesh/hands';
 import { buildFace, buildHead, type FaceBuild } from './mesh/head';
 import { buildOutfit } from './mesh/clothes';
 import { buildHair } from './mesh/hair';
+import { shapeEars } from './mesh/ears';
+import { roundJaw } from './mesh/jaw';
 import { buildNeck, buildTorso } from './mesh/torso';
 import { connectRims, ringIndices, smoothSeam, type BodySeam } from './mesh/junctions';
 import type { MeshBuilder } from './mesh/geometry';
@@ -94,6 +96,8 @@ export function buildSurfaces(
     const head = buildHead(anatomy, index, headSides, palette, blockout);
     const neckSides = headSides * 2;
     const neck = buildNeck(anatomy, index, trunk.torso, profile.torso, head, neckSides);
+    roundJaw(anatomy, neck, head, neckSides, index);
+    shapeEars(head, anatomy, neckSides, index);
     const neckTop = neck.vertexCount - neckSides;
     const torsoTop = (anatomy.torsoRings.length - 1) * profile.torso;
     const bodyParts: Record<string, MeshBuilder> = { 'body.torso': trunk.torso, ...trunk.limbs, 'body.head': head, 'body.neck': neck };

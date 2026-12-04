@@ -51,6 +51,8 @@ export interface MeasuredRecipe {
   eyelidMm: LidColumn[];
   facePatch: FeaturePatch;
   earPatch: FeaturePatch;
+  /** Intrinsic ear skin displacements in mm over the earPatch window. */
+  auricleMm?: XYZ[][];
   shoulderPatch: FeaturePatch;
   ankleSections: BodySection[];
   footMm: { width: number; heelZ: number; tipZ: number };
@@ -202,6 +204,14 @@ export function readMeasuredRecipe(value: unknown): MeasuredRecipe {
       || !Array.isArray(patch.rows) || patch.rows.length < 2 || !Array.isArray(patch.rows[0])) throw new Error('Invalid feature patch: ' + key);
     const width = patch.rows[0].length;
     if (width < 2 || !patch.rows.every(row => Array.isArray(row) && row.length === width && row.every(v => v === null || finite(v)))) throw new Error('Invalid depth row: ' + key);
+  }
+  if (value.auricleMm !== undefined) {
+    const rows = value.auricleMm;
+    // Ragged or incomplete rows would map folds to unrelated skull vertices.
+    if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[0]) || rows[0].length < 2
+      || !rows.every(row => Array.isArray(row) && row.length === rows[0].length && row.every(v => numbers(v, 3)))) {
+      throw new Error('Invalid auricleMm surface grid');
+    }
   }
   if (!Array.isArray(value.eyelidMm) || value.eyelidMm.length < 2 || !value.eyelidMm.every((col, i, cols) =>
     object(col) && finite(col.x) && finite(col.lower) && finite(col.upper) && col.lower <= col.upper && (!i || col.x > cols[i - 1].x))) throw new Error('Invalid eyelid opening');

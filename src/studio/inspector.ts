@@ -463,6 +463,8 @@ export class Inspector {
       const build = inspectBodyBuild(human);
       measurement.value += ` · Rest chest / waist / hips ${[build.rest.chest, build.rest.waist, build.rest.hips].map(s => s.widthMm.toFixed(0)).join(' / ')} mm wide`
         + ` · Upper arm ${build.rest.bicepsGirthMm.toFixed(0)} mm around · Folded edges in neck / left shoulder / right shoulder ${[build.neck, ...build.shoulders].map(s => s.foldedEdges).join(' / ')}`;
+      measurement.value += ` · Jaw-to-neck rim p95 ${build.jawJoin.p95TurnDeg.toFixed(1)}°`;
+      if (build.ears.length) measurement.value += ` · Left / right ear rim to bowl ${build.ears.map(ear => ear.rimToBowlMm.toFixed(1)).join(' / ')} mm`;
       for (const side of ['L', 'R'] as const) {
         if (human.getHandCurl(side) !== 1) continue;
         const hand = inspectHand(human, side);

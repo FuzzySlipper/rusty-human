@@ -51,6 +51,9 @@ export function validateBlockout(options: HumanOptions = {}) {
       if (pose === 'wave') human.setPose('wave');
       if (pose === 'look-and-lift') human.setPose({ rotations: { head: [-8, 24, -5], neck: [0, 8, 2], 'upperarm.L': [0, 0, 32] } });
       const report = inspectBodyBuild(human);
+      if (report.jawJoin.p95TurnDeg > 25) {
+        issues.push({ check: 'seam', part: pose + '/jaw', message: `jaw-to-neck rim turns ${report.jawJoin.p95TurnDeg.toFixed(1)}° at the 95th percentile` });
+      }
       for (const [part, turns] of [['neck', report.neck], ...report.shoulders.map(s => [`shoulder.${s.side}`, s] as const)] as const) {
         if (turns.foldedEdges) issues.push({ check: 'seam', part: `${pose}/${part}`,
           message: `${turns.foldedEdges} skin edges folded past 90°, maximum turn ${turns.maxTurnDeg.toFixed(1)}°` });

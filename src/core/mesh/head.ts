@@ -22,6 +22,7 @@ import {
   type VerticalRing,
 } from './geometry';
 import { curvedTube, withVertexColor } from './feature';
+import { smoothMastoid } from './mastoid';
 import { fairMeasuredRings, softenRim } from './loft-fairing';
 import { lipSection } from '../face-surface';
 
@@ -157,6 +158,7 @@ export function buildHead(
   );
   if (anatomy.measured) {
     fairMeasuredRings(skull, 0, rings.length, sides * 2, 4);
+    if (head.auricle) smoothMastoid(skull, rings.map(r => r.centerZ).reverse(), sides * 2);
     const underJaw = Math.max(3, Math.round(count * 0.065));
     softenRim(skull, 0, underJaw, sides * 2, r => 1 - smoothstep(0, underJaw - 1, r));
   }
@@ -255,47 +257,6 @@ function browGeometry(anatomy: Anatomy, side: 'L' | 'R', materials: HumanMateria
   return mesh;
 }
 
-function earGeometry(anatomy: Anatomy, side: 'L' | 'R', materials: HumanMaterials): Mesh {
-  const { head } = anatomy;
-  const sign = side === 'L' ? 1 : -1;
-  const positions: number[] = [], indices: number[] = [], colors: number[] = [];
-  const sides = 36, rows = 12;
-  // Concha, antihelix and helix are different depths of one cartilage surface.
-  // The outer edge terminates inside the measured skull at each elevation.
-  const vertex = (r: number, angle: number) => {
-    const up = r * Math.sin(angle), forward = r * Math.cos(angle);
-    const y = head.earY + head.earHeight * 0.48 * up;
-    const z = head.earZ + head.earWidth * (0.48 * forward * (1 + 0.18 * up) + 0.13 * up);
-    const section = head.sectionAt((head.crownY - y) / head.height);
-    const dz = z - section.centerZ;
-    const relative = Math.min(1, Math.abs(dz) / (dz > 0 ? section.frontDepth : section.backDepth));
-    const skull = section.halfWidth * (1 - relative ** section.exponent) ** (1 / section.exponent);
-    const helix = gaussian(r - 0.74, 0.13) * (0.75 + up * 0.15);
-    const innerFold = gaussian(forward + 0.21 + up * 0.24, 0.17) * gaussian(up - 0.07, 0.46);
-    const concha = gaussian(forward - 0.17, 0.29) * gaussian(up + 0.07, 0.32);
-    const lobe = gaussian(up + 0.68, 0.22) * gaussian(forward, 0.43);
-    const depth = head.earWidth * (-0.032 + 0.19 * (1 - r * r) + 0.24 * helix + 0.11 * innerFold - 0.11 * concha + 0.12 * lobe);
-    positions.push(sign * (skull + depth), y - anatomy.headBoneY, z);
-    const shade = 0.99 - 0.10 * concha;
-    colors.push(shade, shade, shade);
-  };
-  vertex(0, 0);
-  for (let j = 1; j <= rows; j++) for (let i = 0; i < sides; i++) {
-    vertex(j / rows, i * TAU / sides);
-    const a = 1 + (j - 1) * sides + i, b = 1 + (j - 1) * sides + (i + 1) % sides;
-    const face = (a: number, b: number, c: number) => sign > 0 ? indices.push(a, c, b) : indices.push(a, b, c);
-    if (j === 1) face(0, a, b);
-    else { face(a - sides, a, b); face(a - sides, b, b - sides); }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices); geometry.computeVertexNormals();
-  const ear = new Mesh(geometry, materials.skin);
-  ear.name = 'ear.' + side;
-  return ear;
-}
-
 /** Moustache or beard geometry, seated on the skull surface. */
 function facialHairGeometry(anatomy: Anatomy, materials: HumanMaterials): Group {
   const group = new Group();
@@ -375,7 +336,6 @@ export function buildFace(anatomy: Anatomy, materials: HumanMaterials, blockout:
     group.add(eye);
     eye.traverse((child) => { if (child instanceof Mesh) eyes.push(child); });
     if (!blockout) group.add(browGeometry(anatomy, side, materials));
-    if (!anatomy.measured) group.add(earGeometry(anatomy, side, materials));
   }
   if (!blockout) group.add(facialHairGeometry(anatomy, materials));
   return { group, eyes };

@@ -405,8 +405,8 @@ export const PARAMS: readonly ParamDef[] = [
     'Lip loft and mouth shadow.',
     { display: 'percent' }),
   n('head.earSize', 'Ear size', 'head', 'Features', 1, 0.8, 1.2, 0.005,
-    'Scale of the external ear.',
-    'Ear placement, hair coverage and profile silhouette.',
+    'Scales the ear around its attachment to the scalp.',
+    'Outer rim, inner folds, bowl and earlobe.',
     { display: 'percent' }),
 
   // ── Skin & hair ────────────────────────────────────────────────────────────

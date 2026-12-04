@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import type { HumanModel } from './human';
+import { inspectEars } from './ear-inspection';
 import { surfaceTurns } from './surface-turns';
 
 /** Physical cross sections of the generated mesh in bind space, plus crease
@@ -40,7 +41,10 @@ export function inspectBodyBuild(human: HumanModel) {
     const distance = center.divideScalar(sides).distanceToSquared(target);
     if (distance < closest) { closest = distance; bicepsGirthMm = length * 1000; }
   }
-  const jawSides = human.seams.find(s => s.targetPart === 'body.head')!.targetIndices.length;
+  const jawSeam = human.seams.find(s => s.targetPart === 'body.head')!;
+  const jawSides = jawSeam.targetIndices.length, jawRim = new Set(jawSeam.sourceIndices);
+  const jawJoin = surfaceTurns(human, ['body.neck', 'body.head'], (_x, _y, _z, part, i) =>
+    part === 'body.head' ? i < jawSides : jawRim.has(i));
   const neck = surfaceTurns(human, ['body.torso', 'body.neck', 'body.head'], (_x, y, _z, part, i) =>
     part === 'body.neck' || (part === 'body.head' ? i < 2 * jawSides : y > anatomy.torsoTopY - h * 0.003));
   const shoulders = (['L', 'R'] as const).map(side => {
@@ -48,5 +52,5 @@ export function inspectBodyBuild(human: HumanModel) {
     return { side, ...surfaceTurns(human, ['body.torso', `body.arm.${side}`], (x, y) =>
       s * (x - pivot.x) > -h * 0.045 && y > pivot.y - h * 0.065 && y < pivot.y + h * 0.05) };
   });
-  return { rest: { shoulderJointWidthMm: 1000 * arm.shoulder.distanceTo(anatomy.arms.R.shoulder), chest: section(anatomy.chestY), waist: section(anatomy.waistY), hips: section(anatomy.hipY), bicepsGirthMm }, neck, shoulders };
+  return { rest: { shoulderJointWidthMm: 1000 * arm.shoulder.distanceTo(anatomy.arms.R.shoulder), chest: section(anatomy.chestY), waist: section(anatomy.waistY), hips: section(anatomy.hipY), bicepsGirthMm }, neck, jawJoin, shoulders, ears: inspectEars(human) };
 }

@@ -17,6 +17,7 @@ async function main() {
   if (command === 'measure') {
     const reference = readReferenceObj(sourceText);
     const recipe = measureHm08(reference);
+    if (!recipe.auricleMm) console.warn('The ear window was incomplete. This recipe uses the measured side-depth field.');
     if (values.source) recipe.source = values.source;
     const path = values.out ?? (values.source ? undefined : recipeFile);
     const formatted = formatRecipe(readMeasuredRecipe(recipe));

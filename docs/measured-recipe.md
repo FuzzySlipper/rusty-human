@@ -6,13 +6,14 @@ Open **Compare recipe** in the studio to orbit the original blockout, the refere
 
 The authoring reference is the MakeHuman HM08 base from the local ClothCraft asset directory. The OBJ identifies its skin, eyeballs and joint markers by group. It was normalized from skin bounds to a stature of 1,750 mm. The reference body has 13,380 vertices and 26,756 triangles. The bundled OBJ retains its original CC0 notice. [Pinned upstream OBJ](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj) · [Local reference](../authoring/references/hm08.obj) · [Asset license](../authoring/references/CC0.md)
 
-The generated character uses the factory's own lofts, part topology and skin weights. Its inputs are a roughly 119 KiB versioned JSON recipe and the normal shape parameters. The source OBJ is loaded by the authoring command and the comparison page. [Recipe data](../src/core/recipes/hm08.json) · [TypeScript format](../src/core/recipes/measured.ts)
+The generated character uses the factory's own lofts, part topology and skin weights. Its inputs are a versioned JSON recipe and the normal shape parameters. The source OBJ is loaded by the authoring command and the comparison page. [Recipe data](../src/core/recipes/hm08.json) · [TypeScript format](../src/core/recipes/measured.ts)
 
 | Recipe element | What it describes |
 | --- | --- |
 | Landmarks and digit chains | Rest joint placement, segment lengths, hand direction and finger bends |
 | Skull sections | Symmetric radial contours. Lower planes rise from the chin toward the back of the skull to follow the underside of the jaw |
 | Face and ear depth fields | Local front and side relief. Sampled eyelid openings seat the procedural eyeballs |
+| Folded ear surface | Millimetre displacements along all three axes on a regular grid spanning the ear and its attachment |
 | Trunk, shoulder and pelvis | Transverse sections, an upper shoulder surface and the measured midline arch between the thighs |
 | Arm, leg and ankle sections | Contours around the local joint axes and horizontal sections of the instep and heel |
 | Palms, feet and digits | Skin depth across each palm, oblique sections from heel to forefoot, and radial profiles along the five fingers and five toes |
@@ -42,17 +43,23 @@ human.setPose('wave');
 
 `pnpm recipe:measure` regenerates the built-in recipe. `--source FILE` accepts another OBJ using the HM08 skin and marker groups. A different topology or an image-to-mesh result needs its own mapping of skin and anatomical landmarks to the recipe. The sampling, construction and comparison code can then be reused. [HM08 adapter](../authoring/measure-hm08.ts) · [Regression tests](../test/measured-recipe.test.ts)
 
+## Jaw and ear close-ups
+
+The neck and skull share a rim. The factory rounds the skin and its bone weights over a band on either side, measured in metres along the surface. The band narrows toward the chin to preserve its outline. On **Heroic feminine** at high quality, the 95th-percentile angle between triangles meeting across this rim fell from 49° to 9° at rest. The images use the same studio lighting. [Before](../shots/head-details/before.png) · [After](../shots/head-details/jaw-and-ear.png) · [Profile](../shots/head-details/profile.png)
+
+The optional `auricleMm` field records a folded patch of skin from the HM08 ear. The authoring tool unwraps the connected surface while holding its scalp border in place, then samples it as vectors in millimetres. The factory fits that patch to both sides of the skull and gives the branching inner fold and tragus a small relief accent. The same surface follows the ear-size slider and the head bone. Older supplied recipes retain their authored ear-depth field. [Rear view](../shots/head-details/rear.png) · [Ear measurements](../authoring/measure-auricle.ts) · [Cartilage landmarks illustrated by Hunter et al.](https://onlinelibrary.wiley.com/doi/10.1002/ajmg.a.32599)
+
 ## Fit and visual evidence
 
 The comparison samples the actual generated triangles halfway between the fitted section levels and spokes. Head and trunk measurements use the same grounded stature and one forward translation per region, derived at the forehead and mid-trunk respectively. Arm and leg radii are compared in each figure's joint-local frame. The two mean errors use exactly the probes that hit both candidates. Misses are reported separately.
 
 | Region | Shared probes | Original mean | Recipe mean | Misses, original / recipe |
 | --- | ---: | ---: | ---: | ---: |
-| Head | 2,578 | 15.15 mm | 1.35 mm | 410 / 318 |
-| Trunk | 2,382 | 41.49 mm | 1.07 mm | 98 / 26 |
-| Arm | 272 | 5.16 mm | 0.55 mm | 0 / 0 |
+| Head | 2,724 | 16.05 mm | 2.57 mm | 264 / 224 |
+| Trunk | 2,388 | 41.23 mm | 1.58 mm | 86 / 32 |
+| Arm | 272 | 5.31 mm | 0.61 mm | 0 / 0 |
 | Leg | 256 | 11.84 mm | 0.87 mm | 0 / 0 |
-| Open hand | 384 | 2.41 mm | 0.63 mm | 0 / 0 |
+| Open hand | 384 | 2.41 mm | 0.62 mm | 0 / 0 |
 | Bare foot | 384 | 5.53 mm | 0.66 mm | 0 / 0 |
 
 The full-figure views show the change in stance, waist, limb taper and forward head placement. The head study preserves the donor's brow-to-nose profile, narrower jaw and ear placement. Eyelid and lip edges remain softer than the source. The arm and leg scores cover the shafts. Shoulder and hip transitions still need visual judgment.
