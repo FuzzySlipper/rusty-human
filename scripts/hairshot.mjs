@@ -1,0 +1,26 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ executablePath: '/home/agent/.local/bin/chromium', headless: true, args: ['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 900, height: 700 }, deviceScaleFactor: 1 });
+await page.goto('http://127.0.0.1:5180/?bare=1', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1800);
+const info = await page.evaluate(() => {
+  const app = window.__parahuman;
+  const human = app.human;
+  const hair = human.root.getObjectByName('hair');
+  const all = [];
+  human.root.traverse((o) => { if (o.isMesh) all.push(o); });
+  const hairMeshes = new Set();
+  hair?.traverse((o) => { if (o.isMesh) hairMeshes.add(o); });
+  for (const mesh of all) mesh.visible = hairMeshes.has(mesh);
+  const out = [];
+  hair?.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const b=o.geometry.boundingBox; out.push({name:o.name, min:b.min.toArray().map(v=>+v.toFixed(3)), max:b.max.toArray().map(v=>+v.toFixed(3))}); } });
+  app.controls.target.set(0, 1.66, 0);
+  app.camera.position.set(0.0, 1.7, 0.6);
+  app.controls.update();
+  app.camera.lookAt(0, 1.66, 0);
+  return out;
+});
+console.log(JSON.stringify(info, null, 2));
+await page.waitForTimeout(500);
+await page.screenshot({ path: 'shots/hair-only.png' });
+await browser.close();

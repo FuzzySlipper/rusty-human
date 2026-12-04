@@ -1,0 +1,41 @@
+{
+  "name": "parahuman",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A code-first parametric human modeler and embeddable Three.js library.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5180",
+    "build": "tsc --noEmit && vite build",
+    "build:lib": "tsc --noEmit && vite build --config vite.lib.config.ts",
+    "preview": "vite preview --host 0.0.0.0 --port 5180",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:handles": "node --import tsx cli/phm.ts parameters",
+    "shot": "node scripts/shot.mjs",
+    "inspect": "node --import tsx cli/phm.ts inspect",
+    "hand:export": "node --import tsx cli/phm.ts export-hand",
+    "validate": "node --import tsx cli/phm.ts validate",
+    "recipe:measure": "node --import tsx cli/recipe.ts measure",
+    "recipe:compare": "node --import tsx cli/recipe.ts compare"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.0",
+    "@types/node": "22.10.2",
+    "@types/three": "0.169.0",
+    "tsx": "4.19.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.10",
+    "vitest": "2.1.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161b1e"><title>Measured anatomy · Parahuman</title>
+</head>
+<body>
+  <header><a href="/">← Studio</a><span>Parahuman</span></header>
+  <main>
+    <section class="toolbar">
+      <div><h1>Measured anatomy</h1><p>MakeHuman HM08 at 1.75 m. All three views share a camera and clay material.</p></div>
+      <div class="controls">
+        <div role="group" aria-label="Framing"><button data-frame="body">Full figure</button><button data-frame="head">Head</button><button data-frame="hand">Hand</button><button data-frame="foot">Foot</button></div>
+        <div role="group" aria-label="Camera"><button data-angle="front">Front</button><button data-angle="quarter">3/4</button><button data-angle="side">Profile</button><button data-angle="back">Back</button></div>
+      </div>
+    </section>
+    <section id="plates" aria-label="Matched views of the three figures">
+      <canvas aria-label="Comparison of the original blockout, reference mesh and generated recipe"></canvas>
+      <article><h2 id="first-subject">Original blockout</h2><div class="view"></div></article>
+      <article><h2>Reference mesh</h2><div class="view"></div></article>
+      <article><h2>Measured recipe</h2><div class="view"></div></article>
+    </section>
+    <p id="status" role="status">Loading the reference mesh…</p>
+    <section class="measurements">
+      <div><h2>Surface error</h2><p>Head, trunk and limb scores measure held-out sections. Hand and foot scores measure the distance from 384 reference triangle centres to the open skin, aligned at the wrist or floor under the ankle.</p><a href="/?preset=measured-hm08">Edit and pose this recipe →</a></div>
+      <table><thead><tr><th>Region</th><th>Original</th><th>Recipe</th><th>Misses (original / recipe)</th></tr></thead><tbody id="scores"></tbody></table>
+    </section>
+  </main>
+  <script type="module" src="/src/comparison/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+/**
+ * Parahuman — a code-first parametric human library for Three.js.
+ *
+ *   import { createHuman, PRESETS, PARAMS } from 'parahuman';
+ *   const human = createHuman({ params: PRESETS[1].params });
+ *   scene.add(human.root);
+ *   human.set('body.shoulderWidth', 1.1);
+ */
+export { createHuman, BLOCKOUT_RIG_PROFILE } from './human';
+export { readMeasuredRecipe } from './recipes/measured';
+export type { MeasuredRecipe } from './recipes/measured';
+export type { HumanModel, HumanOptions, HumanQuality, SurfaceMode, LandmarkInfo } from './human';
+export { deriveAnatomy } from './anatomy';
+export type {
+  Anatomy, ArmSpec, FingerSpec, FootSpec, HandSpec, HeadSpec, LandmarkAnchor, LegSpec,
+  TorsoRing,
+} from './anatomy';
+export {
+  PARAMS, PARAM_BY_ID, PARAM_GROUPS, DEFAULT_PARAMS, createDefaultParams, mergeParams,
+  coerceParam, clampParams, paramsInGroup, parameterIssues, resolveParams, MATERIAL_ONLY_PARAMS,
+} from './params';
+export type {
+  HumanParams, ParamId, ParamValue, ParamDef, ParamGroupId, RangeParam, ColorParam, EnumParam,
+  HairStyle, TopStyle, BottomStyle, ShoeStyle, FacialHair, LandmarkId, HandleSpec,
+} from './params';
+export { PRESETS, PRESET_BY_ID, presetParams, randomParams, diffFromDefaults } from './presets';
+export type { HumanPreset, RandomizedHuman } from './presets';
+export { POSE_PRESETS, POSE_BY_ID, applyPose, poseToSpec, resetPose, capturePose } from './pose';
+export type { PoseName, PoseSpec, CapturedPose, PosePreset, BoneRotation } from './pose';
+export { FINGERS, SIDES, FINGER_SEGMENTS, boneLabel, handBones } from './rig/bones';
+export type { BoneId, Side, FingerId, FingerBoneId, FingerSegment } from './rig/bones';
+export { makePalette, tintRatio } from './palette';
+export { exportGLB } from './export';
+export { inspectHuman, seatedSupport } from './inspection';
+export { inspectHand } from './hand-inspection';
+export { inspectAnkle } from './ankle-inspection';
+export { inspectFistSilhouette } from './hand-silhouette';
+export type { Diagnostic } from './inspection';
+export { validateBlockout, elbowTestClip, BLOCKOUT_PRESETS, BLOCKOUT_POSES } from './validation';

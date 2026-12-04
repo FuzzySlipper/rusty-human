@@ -1,0 +1,27 @@
+import { chromium } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
+const url = process.argv[2];
+const out = process.argv[3];
+const cam = (process.argv[4] ?? '0,1.5,1').split(',').map(Number);
+const target = (process.argv[5] ?? '0,1.4,0').split(',').map(Number);
+const width = Number(process.argv[6] ?? 1000);
+const height = Number(process.argv[7] ?? 800);
+await mkdir(dirname(out), { recursive: true });
+const browser = await chromium.launch({ executablePath: '/home/agent/.local/bin/chromium', headless: true, args: ['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+page.on('pageerror', (e) => console.log('ERR', e.message));
+await page.goto(url, { waitUntil: 'networkidle' });
+await page.waitForTimeout(1800);
+await page.evaluate(({ cam, target }) => {
+  const app = window.__parahuman;
+  app.controls.target.set(target[0], target[1], target[2]);
+  app.camera.position.set(cam[0], cam[1], cam[2]);
+  app.controls.update();
+  app.camera.lookAt(target[0], target[1], target[2]);
+  app.camera.updateProjectionMatrix();
+}, { cam, target });
+await page.waitForTimeout(600);
+await page.screenshot({ path: out });
+console.log('saved', out);
+await browser.close();
