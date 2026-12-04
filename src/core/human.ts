@@ -11,6 +11,8 @@ import { buildSkeleton, refitSkeleton, type BuiltSkeleton } from './rig/skeleton
 import { applyPose, capturePose, groundSoles, resetPose, type CapturedPose, type PoseName, type PoseSpec } from './pose';
 import { buildSurfaces, disposeSurfaces, type HumanQuality, type SurfaceMode } from './surfaces';
 import { exportGLB } from './export';
+import { readWigSurface, type WigSurface } from './mesh/wig';
+import { PORTRAIT_STANCE, type PortraitStance } from './rig/portrait';
 import { exportHandGLB } from './hand-export';
 import { readMeasuredRecipe, type MeasuredRecipe } from './recipes/measured';
 
@@ -18,6 +20,7 @@ export type { HumanQuality, SurfaceMode } from './surfaces';
 export const BLOCKOUT_RIG_PROFILE = 'parahuman-blockout-v1' as const;
 
 export interface HumanOptions {
+  wig?: WigSurface;
   /** Optional author-supplied reference sections. Built-in bases also round-trip in params. */
   recipe?: MeasuredRecipe;
   params?: Partial<HumanParams>;
@@ -49,9 +52,12 @@ export interface HumanModel {
   readonly landmarks: readonly LandmarkInfo[];
   readonly quality: HumanQuality;
   readonly surfaceMode: SurfaceMode;
+  readonly wig?: WigSurface;
+  readonly portraitStance?: PortraitStance;
   readonly rigProfile: typeof BLOCKOUT_RIG_PROFILE;
   readonly seams: readonly BodySeam[];
   setSurfaceMode(mode: SurfaceMode): void;
+  setWig(wig: WigSurface | null): void;
   set<K extends ParamId>(id: K, value: HumanParams[K]): void;
   update(patch: Partial<HumanParams>): void;
   setQuality(quality: HumanQuality): void;
@@ -100,9 +106,13 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
   addSocket('head', 'head', 0, 0.08, 0.01);
   addSocket('chest', 'chest', 0, 0.03, 0.05);
   const landmarks = [...anatomy.landmarks].map(([id, anchor]) => ({ id, bone: anchor.bone, label: id.replace(/\./g, ' ') }));
-  let surfaces = buildSurfaces(anatomy, skeleton, quality, mode, settings);
+  let wig = options.wig && readWigSurface(options.wig);
+  let surfaces = buildSurfaces(anatomy, skeleton, quality, mode, settings, wig);
   let disposed = false;
   let seated = false;
+  let portrait: PoseSpec | undefined, portraitSample: number[] = [];
+  const sampleLocalPose = () => skeleton.skeleton.bones.flatMap(b => b.quaternion.toArray()).concat(skeleton.rootBone.position.toArray());
+  const stillPortrait = () => portrait && sampleLocalPose().every((v,i) => Math.abs(v - portraitSample[i]) < 1e-8);
   function attach() {
     root.add(surfaces.body);
     head.add(surfaces.headDetails);
@@ -113,9 +123,10 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
   }
   attach();
 
-  function rebuild(nextParams: HumanParams, nextQuality: HumanQuality, nextMode: SurfaceMode) {
+  function rebuild(nextParams: HumanParams, nextQuality: HumanQuality, nextMode: SurfaceMode, nextWig: WigSurface | null = wig ?? null) {
+    const refitPortrait = stillPortrait();
     const nextPlan = nextParams === params ? anatomy : deriveAnatomy(nextParams, customRecipe);
-    const replacement = buildSurfaces(nextPlan, skeleton, nextQuality, nextMode, settings);
+    const replacement = buildSurfaces(nextPlan, skeleton, nextQuality, nextMode, settings, nextWig ?? undefined);
     if (nextPlan !== anatomy) refitSkeleton(skeleton, anatomy, nextPlan);
     disposeSurfaces(surfaces);
     surfaces = replacement;
@@ -123,8 +134,11 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     anatomy = nextPlan;
     quality = nextQuality;
     mode = nextMode;
+    wig = nextWig ?? undefined;
     attach();
     if (seated) groundSoles(root, skeleton);
+    if (refitPortrait && portrait) { applyPose(root,skeleton,portrait); portraitSample = sampleLocalPose(); }
+    else portrait = undefined;
   }
 
   const api: HumanModel = {
@@ -138,6 +152,8 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     get seams() { return surfaces.seams; },
     get quality() { return quality; },
     get surfaceMode() { return mode; },
+    get wig() { return wig; },
+    get portraitStance() { return stillPortrait() ? { ...PORTRAIT_STANCE, ...portrait?.portrait } : undefined; },
     set(id, value) { api.update({ [id]: value } as Partial<HumanParams>); },
     update(patch) {
       const next = resolveParams(params, patch);
@@ -158,14 +174,35 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     },
     setQuality(next) { if (next !== quality) rebuild(params, next, mode); },
     setSurfaceMode(next) { if (next !== mode) rebuild(params, quality, next); },
-    setPose(pose) { applyPose(root, skeleton, pose); seated = pose === 'sit'; },
-    setHandCurl(side, value) { skeleton.handControls[side].set(value); root.updateMatrixWorld(true); },
+    setWig(next) {
+      if ((next ?? undefined) !== wig) rebuild(params, quality, mode, next && readWigSurface(next));
+    },
+    setPose(pose) {
+      applyPose(root, skeleton, pose);
+      seated = pose === 'sit';
+      portrait =
+        pose === 'portrait'
+          ? { portrait: {} }
+          : typeof pose === 'object' && pose.portrait
+            ? structuredClone(pose)
+            : undefined;
+      if (portrait) portraitSample = sampleLocalPose();
+    },
+    setHandCurl(side, value) {
+      const track = stillPortrait();
+      skeleton.handControls[side].set(value);
+      root.updateMatrixWorld(true);
+      if (track && portrait) {
+        portrait.handCurl = { ...portrait.handCurl, [side]: value };
+        portraitSample = sampleLocalPose();
+      } else portrait = undefined;
+    },
     getHandCurl(side) { return skeleton.handControls[side].value; },
     getHandCurlClip(side) { return skeleton.handControls[side].toClip(); },
-    setBoneRotation(bone, rotation) { setBoneEuler(skeleton, bone, rotation); seated = false; root.updateMatrixWorld(true); },
+    setBoneRotation(bone, rotation) { setBoneEuler(skeleton, bone, rotation); seated = false; portrait = undefined; root.updateMatrixWorld(true); },
     getBoneRotation(bone) { return getBoneEuler(skeleton, bone); },
     getPose() { return capturePose(skeleton); },
-    resetPose() { seated = false; resetPose(skeleton); root.updateMatrixWorld(true); },
+    resetPose() { seated = false; portrait = undefined; resetPose(skeleton); root.updateMatrixWorld(true); },
     exportGLB() { return exportGLB(root, { animations: [api.getHandCurlClip('L'), api.getHandCurlClip('R')] }); },
     exportHandGLB(side) { return exportHandGLB(api, side); },
     getLandmarkWorld(id, target = new Vector3()) {

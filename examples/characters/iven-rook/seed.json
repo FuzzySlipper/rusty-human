@@ -1,0 +1,19 @@
+{
+  "params": {
+    "frame.basis": "procedural",
+    "frame.height": 1.72,
+    "style.hairStyle": "crop",
+    "style.hairColor": "#ddd7c1",
+    "style.skinTone": "#aa7750",
+    "outfit.top": "longsleeve",
+    "outfit.topColor": "#933e24",
+    "outfit.bottom": "jeans",
+    "outfit.bottomColor": "#bcaa84",
+    "outfit.shoes": "boots",
+    "outfit.shoeColor": "#533a2a"
+  },
+  "stance": {
+    "profile": "portrait"
+  },
+  "hairCapture": "orbit"
+}

@@ -123,6 +123,9 @@ export interface HumanParams {
   'outfit.bottom': BottomStyle;
   'outfit.bottomColor': string;
   'outfit.shoes': ShoeStyle;
+  'outfit.bootHeight': number;
+  'outfit.bootCuffHeight': number;
+  'outfit.bootFlare': number;
   'outfit.shoeColor': string;
   'outfit.accentColor': string;
   'outfit.fit': number;
@@ -529,6 +532,12 @@ export const PARAMS: readonly ParamDef[] = [
     affects: 'Shoe sole, laces and the trouser waistband stitch.',
     swatches: ['#c08a4a', '#e8e1d2', '#2c2b2e', '#5d8a84', '#a94a3c'],
   },
+  n('outfit.bootHeight', 'Boot shaft height', 'outfit', 'Footwear', 1, 0.55, 1.22, 0.01,
+    'Sets the height of a riding boot above the ankle.', 'Boot shaft and folded cuff.', { display: 'percent' }),
+  n('outfit.bootCuffHeight', 'Folded cuff height', 'outfit', 'Footwear', 0.18, 0, 0.38, 0.01,
+    'Length of the turned-down leather band as a fraction of the shaft.', 'Boot cuff and lower folded edge.', { display: 'percent' }),
+  n('outfit.bootFlare', 'Boot cuff flare', 'outfit', 'Footwear', 0.20, 0, 0.55, 0.01,
+    'Extra radius at the hanging edge of the cuff.', 'Front and side boot profile.', { display: 'percent' }),
   n('outfit.fit', 'Garment fit', 'outfit', 'Top', 0.55, 0, 1, 0.01,
     'Loose drape at zero, close fit at one.',
     'Cloth offset from skin, sleeve and trouser girth.',

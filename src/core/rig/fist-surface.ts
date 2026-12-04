@@ -4,6 +4,7 @@ import { smoothstep } from '../mesh/geometry';
 import { FINGERS, type FingerId } from './bones';
 import { digitClearance, digitVertices, skinClearance } from './skin-contact';
 import { supportThumbShaft } from './thumb-shaft';
+import { seatDistalThumb } from './thumb-contact';
 
 const authoredOffsets = new WeakMap<BufferGeometry, Float32Array>();
 
@@ -209,6 +210,7 @@ export function sculptClosedHand(mesh: SkinnedMesh, hand: HandSpec) {
   const closed = compressPads(mesh, shaped, hand.palmLength);
   fairFolds(closed, g.index!.array, neutral, active);
   supportThumbShaft(mesh, neutral, closed);
+  seatDistalThumb(mesh, hand, closed);
   const surface = new BufferGeometry();
   surface.setIndex(g.index); surface.setAttribute('position', new Float32BufferAttribute(closed.flatMap(p => p.toArray()), 3));
   surface.computeVertexNormals();

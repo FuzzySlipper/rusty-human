@@ -6,7 +6,7 @@ import { raster, snapshot, type Framing } from './surface';
 
 /** Check the portable GLB after a real loader has reconstructed its scene,
  * skin and animation channels. The pictured colours come from that file. */
-export async function verifyExport(data: ArrayBuffer, original: HumanModel, framing: Framing) {
+export async function verifyExport(data: ArrayBuffer, original: HumanModel, framing: Framing, accessory?: ArrayBuffer) {
   const loaded = await new GLTFLoader().parseAsync(data, '');
   const root = loaded.scene; root.updateMatrixWorld(true);
   const surface = snapshot({ root }), colors = new Float32Array(surface.points.length);
@@ -61,10 +61,64 @@ export async function verifyExport(data: ArrayBuffer, original: HumanModel, fram
       wristPairs, rimGapMm: wristPairs ? rimGapMm : null });
     mixer.stopAllAction(); mixer.uncacheRoot(root); root.updateMatrixWorld(true);
   }
+  let wigMount;
+  const wig = root.getObjectByName('wig'),
+    head = [...body.values()][0]?.skeleton.getBoneByName('head');
+  if (wig instanceof Mesh && head) {
+    const initial = head.quaternion.clone(),
+      positions = wig.geometry.getAttribute('position'),
+      samples = [];
+    for (let i = 0; i < positions.count; i += Math.max(1, Math.floor(positions.count / 256))) {
+      const p = new Vector3().fromBufferAttribute(positions, i),
+        world = wig.localToWorld(p.clone());
+      samples.push({ p, world, local: head.worldToLocal(world.clone()) });
+    }
+    head.rotateY(Math.PI / 6);
+    root.updateMatrixWorld(true);
+    let travelMm = 0,
+      headLocalDriftMm = 0;
+    for (const { p, world, local } of samples) {
+      const moved = wig.localToWorld(p.clone());
+      travelMm = Math.max(travelMm, 1000 * moved.distanceTo(world));
+      headLocalDriftMm = Math.max(headLocalDriftMm, 1000 * head.worldToLocal(moved).distanceTo(local));
+    }
+    head.quaternion.copy(initial);
+    root.updateMatrixWorld(true);
+    let accessoryErrorMm: number | null = null;
+    if (accessory) {
+      const copy = (await new GLTFLoader().parseAsync(accessory, '')).scene;
+      copy.updateMatrixWorld(true);
+      const mounted = copy.getObjectByName('wig');
+      if (mounted instanceof Mesh && mounted.geometry.getAttribute('position').count === positions.count) {
+        accessoryErrorMm = 0;
+        for (let i = 0; i < positions.count; i++) {
+          wig.getVertexPosition(i, a).applyMatrix4(wig.matrixWorld);
+          head.worldToLocal(a);
+          mounted.getVertexPosition(i, b).applyMatrix4(mounted.matrixWorld);
+          accessoryErrorMm = Math.max(accessoryErrorMm, a.distanceTo(b) * 1000);
+        }
+      }
+      copy.traverse((o) => {
+        if (o instanceof Mesh) {
+          o.geometry.dispose();
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
+        }
+      });
+    }
+    wigMount = {
+      bone: head.name,
+      turnDegrees: 30,
+      checkedVertices: samples.length,
+      travelMm,
+      headLocalDriftMm,
+      accessoryErrorMm,
+    };
+  }
   root.traverse(o => {
     if (!(o instanceof Mesh)) return;
     o.geometry.dispose(); for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
   });
   return { preview, report: { vertices: surface.points.length / 3, triangles: surface.faces.length / 3, boneCount,
-    checkedPosedVertices: checked, maxReloadErrorMm: 1000 * maxError, clips: loaded.animations.map(c => c.name), hands } };
+    checkedPosedVertices: checked, maxReloadErrorMm: 1000 * maxError, clips: loaded.animations.map(c => c.name), hands,
+    ...(wigMount ? {wigMount} : {}) } };
 }

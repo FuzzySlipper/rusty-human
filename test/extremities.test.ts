@@ -262,8 +262,14 @@ describe('hands and feet', () => {
     try {
       for (const side of SIDES) {
         const foot = h.anatomy.feet[side], sole = h.meshes[`outfit.sole.${side}`], boot = h.meshes[`outfit.shoe.${side}`];
-        expect(sole.geometry.boundingBox!.getCenter(new Vector3()).x).toBeCloseTo(foot.ankle.x, 5);
-        expect(boot.geometry.boundingBox!.getCenter(new Vector3()).x).toBeCloseTo(foot.ankle.x, 5);
+        // The outsole follows the measured, asymmetric foot. The base of the
+        // shaft is centred on its own ankle and the cuff tracks the calf axis.
+        expect(Math.abs(sole.geometry.boundingBox!.getCenter(new Vector3()).x - foot.ankle.x)).toBeLessThan(foot.width * 0.18);
+        const samples=boot.geometry.userData.surfaceSamples, positions=boot.geometry.getAttribute('position');
+        expect(positions.getX(samples.shaftBase)).toBeCloseTo(foot.ankle.x,5);
+        const {knee}=h.anatomy.legs[side], height=positions.getY(samples.shaftTop);
+        const t=(height-foot.ankle.y)/(knee.y-foot.ankle.y);
+        expect(positions.getX(samples.shaftTop)).toBeCloseTo(foot.ankle.x+(knee.x-foot.ankle.x)*t,5);
         const p = new Vector3(), pos = sole.geometry.getAttribute('position');
         let front = 0;
         for (let i = 1; i < pos.count; i++) if (pos.getZ(i) > pos.getZ(front)) front = i;

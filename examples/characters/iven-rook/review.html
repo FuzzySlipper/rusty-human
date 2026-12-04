@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iven Rook · Portrait correspondence</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 Inter,system-ui,sans-serif;color:#eee9dc;background:#171d20}*{box-sizing:border-box}body{max-width:1150px;margin:auto;padding:30px clamp(14px,4vw,54px) 56px}h1,h2{font:normal clamp(37px,5vw,57px)/1.1 "Baskervville",Georgia,serif;color:#fff0d5;margin:.45em 0}h2{font-size:clamp(27px,3.3vw,37px)}p{max-width:84ch}section{border-top:1px solid #475255;margin:31px 0 0;padding-top:12px}a{color:#edbf77;text-underline-offset:.2em}a:hover{color:#ffe8c5}a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffc477;outline-offset:3px}.links,.controls{display:flex;gap:8px 23px;flex-wrap:wrap;align-items:center}.links{margin:10px 0}.controls{margin:18px 0;align-items:end}label{font-size:.89rem;color:#c1c9c2}select,input[type=range]{display:block;margin-top:5px;font:inherit;color:#f0eee1}select{background:#283135;border:1px solid #617174;border-radius:4px;padding:6px 9px}input{accent-color:#e8b577}output{font-variant-numeric:tabular-nums}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}img,canvas,video{display:block;width:100%;height:auto;background:#1e252a;border-radius:5px}figure{margin:0;min-width:0}figcaption,.muted{font-size:.92rem;color:#c1c9c2;margin:.4em 0 .65em}table{border-collapse:collapse;margin:15px 0;width:100%;max-width:760px}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid #424d50;font-variant-numeric:tabular-nums}th{font-weight:600}strong{color:#f6e8cb}.legend{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:.89rem;color:#c4c9c1}.legend span:before{display:inline-block;width:10px;height:10px;margin-right:6px;content:'';background:var(--sw)}.mini{max-width:700px}canvas{width:100%;aspect-ratio:4/3}summary{cursor:pointer;color:#ecbf7c}@media(max-width:620px){.pair{gap:8px}body{padding-top:16px}.media{grid-template-columns:1fr}.controls{gap:8px}label{font-size:.79rem}th,td{padding:5px 3px}.controls select{max-width:175px}}
+</style></head><body><main>
+<h1>Iven Rook</h1>
+<p>An upland post rider with swept white hair and folded riding boots. The same original painting was fitted by the previous pipeline and the portrait pipeline. Each fit used its own editable body recipe.</p>
+<figure><a href="stages.png"><img src="stages.png" alt="Original drawing, fitted body, guided repaint, and the refined painted character."></a></figure>
+<div class="links"><a href="drawing.png">Original drawing</a><a href="front-guide.png">First body fit</a><a href="repaint.png">Guided repaint</a><a href="character.glb" download>Rigged GLB</a><a href="../../../index.html?config=/examples/characters/iven-rook/final-body.json&amp;tab=outfit">Edit boots in the studio</a></div>
+<section><h2>Hands, feet and cuffs</h2><p>Both columns use the same registered painting and crop. The previous fit used the generator from Mara's study. The portrait fit uses image-derived hand and cuff regions alongside the whole silhouette.</p>
+<div class="controls">
+<label>Region<select id="region"><option value="hand.image-left">Right hand</option><option value="hand.image-right">Left hand</option><option value="boots">Feet and cuffs</option><option value="whole">Whole figure</option></select></label>
+<label>Overlay<select id="pass"><option value="edges">Registered contours</option><option value="axes">Palm and toe axes</option><option value="nudges">Centre offsets</option><option value="clay">Clay ghost</option></select></label>
+<label>Portrait stage<select id="stage"><option value="final">After orbit</option><option value="first">First fit</option></select></label>
+<label>Overlay opacity <output id="percent">100%</output><input id="opacity" type="range" min="0" max="100" value="100"></label></div>
+<div class="legend"><span style="--sw:#ffaf3c">Painting contour or centre</span><span style="--sw:#3adaef">Mesh contour or centre</span><span style="--sw:#f5f1d1">Coincident edge</span><span style="--sw:#ff74a4">Posed mesh axis</span></div>
+<div class="pair"><figure><canvas id="control" width="640" height="480" aria-label="Previous fit in the selected crop"></canvas><figcaption id="control-caption">Previous fit</figcaption></figure><figure><canvas id="portrait" width="640" height="480" aria-label="Portrait fit in the selected crop"></canvas><figcaption id="portrait-caption">Portrait fit</figcaption></figure></div>
+<p class="muted" id="status" aria-live="polite">The opacity slider reveals the original drawing beneath both overlays.</p>
+<div class="links"><a href="evidence/pose-comparison.png">Side-by-side close-ups</a><a href="../../../index.html?config=/examples/characters/iven-rook/final-body.json&amp;tab=pose">Edit portrait stance</a><a href="portrait-check.json">Region readings and signed offsets</a></div>
+<table><thead><tr><th>Original drawing · overlap</th><th>Previous fit</th><th>First portrait fit</th><th>After orbit</th></tr></thead><tbody id="scores"><tr><td>Visible hands</td><td>0.373</td><td>0.602</td><td>0.602</td></tr><tr><td>Feet</td><td>0.546</td><td>0.838</td><td>0.838</td></tr><tr><td>Boot cuffs</td><td>0.836</td><td>0.944</td><td>0.939</td></tr><tr><td>Whole figure</td><td>0.799</td><td>0.784</td><td>0.791</td></tr></tbody></table>
+<p>The fitted palms sit about 10° from inward and both feet turn out 26°. The orbit proposed a hand change that reduced the front-drawing score. The fitter retained the first hand settings and accepted the other supported body changes. Small gaps remain around the thumb and between painted fingers.</p></section>
+<section><h2>Orbit and hair</h2><div class="pair media"><figure><video controls muted loop playsinline preload="metadata" poster="views/000.png" src="painted-orbit.mp4"></video><figcaption>The generated 73-frame turntable.</figcaption></figure><figure><a href="final-projection.png"><img src="final-projection.png" alt="A new three-quarter view of the final mesh with orbit paint."></a><figcaption>Paint projected at −32.5°. The ordinary GLB carries a softer vertex-colour bake.</figcaption></figure></div>
+<figure><a href="evidence/wig-comparison.png"><img src="evidence/wig-comparison.png" alt="Hair mask, procedural crop, carved wig fitted to the skull and detached wig surface."></a></figure>
+<p>Twelve directions supplied hair colour and outer silhouettes. The reconstruction follows scalp rays and closes the underside of the shell. Four intervening views checked the candidate. The wig mounts to the head bone and can be replaced independently. Strand highlights come from the paintings.</p>
+<div class="links"><a href="wig.glb" download>Download the wig</a><a href="../../../index.html?config=/examples/characters/iven-rook/final-body.json&amp;frame=head">Inspect the mounted wig</a><a href="wig-fit.json">Hair measurements</a><a href="glb-vertex-colors.png">Reloaded GLB colours</a></div></section>
+<section><h2>Intervention</h2><p>The operator chose the character brief, scale assumption, palette and starting clothing. The first drawing, repaint and orbit were accepted. There were no manually marked landmarks, painted masks, slider corrections, hand-picked frames or generation retries. The pipeline and its diagnostics were developed and reviewed during this run.</p>
+<div class="links"><a href="generation.json">Generation record</a><a href="comparison.json">Comparison numbers</a><a href="front-body.json">First recipe</a><a href="final-body.json">Final recipe</a><a href="export-check.json">Rig and wig checks</a><a href="../mara-fen/review.html">Mara Fen study</a></div></section>
+</main><script>
+const $=id=>document.getElementById(id), cache=new Map();
+function picture(path){
+ if(!cache.has(path))cache.set(path,new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>fail(Error(path));im.src=path;}));
+ return cache.get(path);
+}
+const measurements={"control":{"iou":0.798794622160408,"regions":[{"id":"hand.image-left","iou":0.3755},{"id":"hand.image-right","iou":0.3707},{"id":"foot.image-left","iou":0.5501},{"id":"cuff.image-left","iou":0.84},{"id":"foot.image-right","iou":0.5426},{"id":"cuff.image-right","iou":0.8325}],"windows":[{"id":"hand.image-left","x0":78,"x1":99,"y0":125,"y1":156},{"id":"hand.image-right","x0":156,"x1":177,"y0":125,"y1":156},{"id":"foot.image-left","x0":78,"x1":127,"y0":208,"y1":241},{"id":"cuff.image-left","x0":78,"x1":127,"y0":173,"y1":201},{"id":"foot.image-right","x0":128,"x1":177,"y0":208,"y1":241},{"id":"cuff.image-right","x0":128,"x1":177,"y0":173,"y1":201}],"evaluationSize":256},"first":{"iou":0.7843007915567283,"regions":[{"id":"hand.image-left","iou":0.6143},{"id":"hand.image-right","iou":0.5903},{"id":"foot.image-left","iou":0.8345},{"id":"cuff.image-left","iou":0.9463},{"id":"foot.image-right","iou":0.8412},{"id":"cuff.image-right","iou":0.942}],"windows":[{"id":"hand.image-left","x0":78,"x1":99,"y0":125,"y1":156},{"id":"hand.image-right","x0":156,"x1":177,"y0":125,"y1":156},{"id":"foot.image-left","x0":78,"x1":127,"y0":208,"y1":241},{"id":"cuff.image-left","x0":78,"x1":127,"y0":173,"y1":201},{"id":"foot.image-right","x0":128,"x1":177,"y0":208,"y1":241},{"id":"cuff.image-right","x0":128,"x1":177,"y0":173,"y1":201}],"evaluationSize":256},"final":{"iou":0.7911132345914954,"regions":[{"id":"hand.image-left","iou":0.6143},{"id":"hand.image-right","iou":0.5903},{"id":"foot.image-left","iou":0.8345},{"id":"cuff.image-left","iou":0.9422},{"id":"foot.image-right","iou":0.8412},{"id":"cuff.image-right","iou":0.936}],"windows":[{"id":"hand.image-left","x0":78,"x1":99,"y0":125,"y1":156},{"id":"hand.image-right","x0":156,"x1":177,"y0":125,"y1":156},{"id":"foot.image-left","x0":78,"x1":127,"y0":208,"y1":241},{"id":"cuff.image-left","x0":78,"x1":127,"y0":173,"y1":201},{"id":"foot.image-right","x0":128,"x1":177,"y0":208,"y1":241},{"id":"cuff.image-right","x0":128,"x1":177,"y0":173,"y1":201}],"evaluationSize":256}};
+let revision=0;
+async function draw(){
+ const version=++revision,region=$('region').value,stage=$('stage').value,pass=$('pass').value,alpha=+$('opacity').value/100;
+ $('percent').value=Math.round(100*alpha)+'%';
+ const fixed=measurements.first.windows,n=measurements.first.evaluationSize,fit=measurements[stage];
+ let box=[.18,.01,.82,.98];
+ if(region==='boots')box=[.325,.655,.675,.96];
+ else if(region!=='whole'){
+  const w=fixed.find(v=>v.id===region);
+  if(w)box=[(w.x0-5)/n,(w.y0-5)/n,(w.x1+5)/n,(w.y1+5)/n];
+ }
+ const names=['control',stage],imgs=await Promise.all([picture('registered-paint.png'),...names.map(name=>picture('evidence/'+name+'-'+pass+'.png'))]);
+ if(version!==revision)return;
+ names.forEach((name,j)=>{
+  const canvas=$(j?'portrait':'control'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const [x0,y0,x1,y1]=box,ratio=(x1-x0)/(y1-y0),pw=Math.min(w,h*ratio),ph=pw/ratio;
+  ctx.globalAlpha=1;ctx.fillStyle='#1e252a';ctx.fillRect(0,0,w,h);
+  for(const [im,opacity] of [[imgs[0],1],[imgs[j+1],alpha]]){
+   ctx.globalAlpha=opacity;ctx.drawImage(im,x0*im.width,y0*im.height,(x1-x0)*im.width,(y1-y0)*im.height,(w-pw)/2,(h-ph)/2,pw,ph);
+  }
+  ctx.globalAlpha=1;
+  const data=j?fit:measurements.control, rows=data.regions.filter(r=>region==='boots'?r.id.startsWith('foot.'):r.id===region);
+  const score=rows.length?rows.reduce((s,r)=>s+r.iou,0)/rows.length:data.iou;
+  $(j?'portrait-caption':'control-caption').textContent=(j?(stage==='first'?'First portrait fit':'After orbit'):'Previous fit')+' · '+(region==='boots'?'foot ':region==='whole'?'figure ':'hand ')+'IoU '+score.toFixed(3);
+ });
+ $('status').textContent=pass==='axes'?'Pink arrows show the actual palm normal and heel-to-toe direction.':pass==='nudges'?'Amber crosses are the observed centres. Cyan dots are the mesh centres. The line is the measured displacement.':pass==='clay'?'The clay rendering is in the same camera. Lower opacity to see the painting.':'Contours stay in the fixed reference frame. Lower opacity to see the original painting.';
+}
+for(const key of ['region','stage','pass','opacity'])$(key).addEventListener('input',()=>draw().catch(e=>$('status').textContent='Could not load '+e.message));
+draw().catch(e=>$('status').textContent='Could not load '+e.message);
+</script></body></html>

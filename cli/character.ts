@@ -9,7 +9,11 @@ import { buildSubject, camera, raster, snapshot, stancePose, type BodyRecipe, ty
 import { colorRig, paintedView, preparePaint } from '../authoring/orbit/projection';
 import { orbitSamples } from '../authoring/orbit/sampling';
 import { verifyExport } from '../authoring/orbit/verify-export';
-import { inspectBodyBuild } from '../src/core';
+import { exportGLB, inspectBodyBuild, PORTRAIT_STANCE, readWigSurface, type WigSurface } from '../src/core';
+import { Group, Mesh } from 'three';
+import { carveWig, hairMaskPreview, measureWig, wigObservations } from '../authoring/orbit/wig';
+import { portraitOverlay } from '../authoring/orbit/portrait-review';
+import { legacyStudyStance } from '../src/core/rig/portrait';
 
 const { positionals, values } = parseArgs({ allowPositionals: true, options: { case: { type: 'string' }, out: { type: 'string' } } });
 const dir = resolve(values.case ?? '.'), out = resolve(values.out ?? dir);
@@ -25,11 +29,25 @@ function framing() {
   }
   return f;
 }
-function readRecipe(file: string) {
-  const { params, stance } = json<BodyRecipe>(file);
-  if (!params || typeof params !== 'object' || Array.isArray(params)) throw new Error(file + ' needs a body parameter object to reproduce the subject.');
-  if (!Number.isFinite(stance?.arms) || !Number.isFinite(stance?.legs)) throw new Error(file + ' needs finite arm and leg stance angles.');
-  return { params, stance };
+function readRecipe(file: string): BodyRecipe {
+  const input = json<Omit<BodyRecipe, 'wig'> & { wig?: string | WigSurface }>(file),
+    params = input.params;
+  const legacy = legacyStudyStance(input.stance);
+  const stance: BodyRecipe['stance'] = !legacy
+    ? { ...PORTRAIT_STANCE, profile: 'portrait', ...input.stance }
+    : input.stance;
+  if (!params || typeof params !== 'object' || Array.isArray(params))
+    throw new Error(file + ' needs a body parameter object to reproduce the subject.');
+  if (!Number.isFinite(stance?.arms) || !Number.isFinite(stance?.legs))
+    throw new Error(file + ' needs finite arm and leg stance angles.');
+  let wig: WigSurface | undefined;
+  if (input.wig)
+    try {
+      wig = readWigSurface(typeof input.wig === 'string' ? json(resolve(dirname(file), input.wig)) : input.wig);
+    } catch (err) {
+      console.warn('Using the procedural hair for this recipe:', (err as Error).message);
+    }
+  return { params, stance, ...(input.hairCapture ? { hairCapture: input.hairCapture } : {}), ...(wig ? { wig } : {}) };
 }
 const document = (r: BodyRecipe) => ({ schema: 'parahuman/1', quality: 'low', surfaceMode: 'styled', ...r, pose: stancePose(r.stance) });
 function still(recipe: BodyRecipe, f: Framing, prefix: string, bare = false) {
@@ -134,7 +152,8 @@ function readViews(filename = 'views.json') {
 }
 function refine() {
   const f = framing(), first = readRecipe(stageFile('front-body.json')), { views, missing } = readViews();
-  const report = fitBody(first, f, views, 'orbit');
+  const anchor = first.stance.profile==='portrait' ? registerFront(readPixels(join(dir,'drawing.png')),readPixels(join(dir,'pose-guide.png'))).pixels : undefined;
+  const report = fitBody(first, f, views, 'orbit',anchor);
   report.omitted.push(...missing);
   save('orbit-fit.json', report); save('final-body.json', document(report.recipe));
   const measurements: Record<string, unknown> = {};
@@ -154,6 +173,110 @@ function refine() {
   save('body-changes.json', measurements);
   console.log(JSON.stringify({ stage: 'orbit', status: report.status, fitGain: report.trainGain, checkGain: report.heldOutGain,
     changes: report.moves, omitted: report.omitted }));
+}
+function captureHair() {
+  const recipe = readRecipe(stageFile('final-body.json'));
+  if (recipe.hairCapture !== 'orbit') return;
+  const previousWig = recipe.wig;
+  delete recipe.wig;
+  const fit = readViews().views,
+    held = new Set(fit.filter((v) => v.role === 'check').map((v) => v.yaw));
+  const source = existsSync(stageFile('paint-views.json')) ? readViews('paint-views.json').views : fit;
+  const selected = source
+    .filter((v) => held.has(v.yaw) || Math.abs(v.yaw % 30) < 0.001)
+    .map((v) => ({ ...v, role: held.has(v.yaw) ? ('check' as const) : ('fit' as const) }));
+  const f = framing(),
+    observations = wigObservations(selected, f),
+    train = observations.filter((v) => v.role === 'fit');
+  const human = buildSubject(recipe);
+  try {
+    const drawing = registerFront(readPixels(join(dir, 'drawing.png')), readPixels(join(dir, 'pose-guide.png'))).pixels;
+    const original = wigObservations([{ yaw: 0, role: 'check', image: drawing }], f);
+    const drawingBefore = measureWig(human, f, original),
+      before = measureWig(human, f, observations),
+      candidate = carveWig(human, f, train);
+    const head = human.anatomy.head,
+      close = {
+        ...f,
+        target: head.center.toArray() as [number, number, number],
+        orthoScale: head.height * 1.6,
+        pitch: 12,
+      };
+    writePixels(join(out, 'hair-before.png'), guideImages(raster(snapshot(human), close, -45, 384, true), 384).clay);
+    if (candidate) human.setWig(candidate);
+    const proposed = candidate ? measureWig(human, f, observations) : before;
+    const checks = before.filter((v) => v.role === 'check');
+    const average = (list: typeof before, field: 'figureIou' | 'hairIou') =>
+      list.filter((v) => v.role === 'check').reduce((s, v) => s + v[field], 0) / Math.max(1, checks.length);
+    const hairGain = average(proposed, 'hairIou') - average(before, 'hairIou');
+    const figureGain = average(proposed, 'figureIou') - average(before, 'figureIou');
+    const promote = !!candidate && checks.length >= 2 && hairGain > 0.01 && figureGain >= -0.004;
+    if (candidate) save(promote ? 'wig.json' : 'proposed-wig.json', candidate);
+    if (!promote && previousWig) save('wig.json', previousWig);
+    if (candidate) {
+      const surface = snapshot(human),
+        part = surface.parts.find((p) => p.mesh.name === 'wig')!;
+      writePixels(join(out, 'hair-proposed.png'), guideImages(raster(surface, close, -45, 384, true), 384).clay);
+      const wigOnly = {
+        ...surface,
+        faces: surface.faces.filter((i) => i >= part.start && i < part.start + part.count),
+      };
+      writePixels(join(out, 'wig-surface.png'), guideImages(raster(wigOnly, close, -135, 384, true), 384).clay);
+    }
+    save('final-body.json', { ...document(recipe), ...(promote || previousWig ? { wig: 'wig.json' } : {}) });
+    for (const v of observations.filter((v) => v.yaw === 0 || v.yaw === -90 || v.yaw === -180))
+      writePixels(join(out, 'hair-mask-' + Math.abs(v.yaw) + '.png'), hairMaskPreview(v));
+    save('wig-fit.json', {
+      status: promote ? 'mounted' : previousWig ? 'retained-previous' : 'retained-procedural',
+      fitViews: train.length,
+      heldOutViews: checks.length,
+      hairGain,
+      figureGain,
+      before,
+      proposed,
+      originalDrawing: { before: drawingBefore, proposed: measureWig(human, f, original) },
+      vertices: (candidate?.positions.length ?? 0) / 3,
+      triangles: (candidate?.indices.length ?? 0) / 3,
+    });
+    console.log('Wig', promote ? 'mounted' : 'retained procedural hair', hairGain, figureGain);
+  } finally {
+    human.dispose();
+  }
+}
+function auditPortrait() {
+  const f = framing(),
+    painting = registerFront(readPixels(join(dir, 'drawing.png')), readPixels(join(dir, 'pose-guide.png'))).pixels;
+  const reports: Record<string, unknown> = {};
+  writePixels(join(out, 'registered-paint.png'), cutout(painting));
+  for (const [name, file] of [
+    ['control', 'control-body.json'],
+    ['first', 'front-body.json'],
+    ['final', 'final-body.json'],
+  ]) {
+    if (!existsSync(stageFile(file))) continue;
+    const human = buildSubject(readRecipe(stageFile(file)));
+    try {
+      const result = portraitOverlay(human, f, painting, 0);
+      writePixels(join(out, name + '-edges.png'), result.outline);
+      writePixels(join(out, name + '-axes.png'), result.axesLayer);
+      writePixels(join(out, name + '-nudges.png'), result.nudges);
+      writePixels(
+        join(out, name + '-clay.png'),
+        cutout(guideImages(raster(snapshot(human), f, 0, 768, true), 768).clay),
+      );
+      reports[name] = result.report;
+      if (name === 'control' || name === 'final') {
+        const evidence = readViews().views;
+        reports[name + 'Orbit'] = evidence.map((v) => ({
+          ...portraitOverlay(human, f, v.image, v.yaw, 256).report,
+          role: v.role,
+        }));
+      }
+    } finally {
+      human.dispose();
+    }
+  }
+  save('portrait-check.json', reports);
 }
 /** Include missed silhouette pixels when comparing to a held-out painting. */
 function paintError(pixels: PNG, truth: Pixels) {
@@ -201,7 +324,23 @@ async function deliver() {
         } });
         const data = await human.exportGLB();
         writeFileSync(join(out, 'character.glb'), new Uint8Array(data));
-        const loaded = await verifyExport(data, human, f);
+        const wig = human.meshes.hair;
+        let accessory: ArrayBuffer | undefined;
+        if (wig?.name === 'wig') {
+          const head = human.skeleton.bones.get('head')!,
+            g = wig.geometry.clone();
+          g.applyMatrix4(head.matrixWorld.clone().invert().multiply(wig.matrixWorld));
+          const local = new Mesh(g, wig.material);
+          local.name = 'wig';
+          local.userData.mountBone = 'head';
+          try {
+            accessory = await exportGLB(new Group().add(local));
+            writeFileSync(join(out, 'wig.glb'), new Uint8Array(accessory));
+          } finally {
+            g.dispose();
+          }
+        }
+        const loaded = await verifyExport(data, human, f, accessory);
         writePixels(join(out, 'glb-vertex-colors.png'), loaded.preview);
         save('export-check.json', loaded.report);
         save('projection.json', { repaintOverlap, heldOut, exportVertexCoverage: coverage, appearanceViews: bank.length,
@@ -212,9 +351,10 @@ async function deliver() {
   }
 }
 mkdirSync(out, { recursive: true });
-const commands = { front, guide, sample, refine, export: deliver };
+const commands = { front, guide, sample, refine, wig: captureHair, audit: auditPortrait, export: deliver };
 const command = positionals[0];
-const stages = command === 'replay' ? ['front', 'refine', 'export'] : [command];
+const stages = command === 'replay' ? (readRecipe(join(dir,'seed.json')).stance.profile==='portrait'
+  ? ['front','refine','wig','export','audit'] : ['front','refine','export']) : [command];
 if (stages.every(s => Object.hasOwn(commands, s))) {
   const timing: Record<string, number> = {};
   for (const s of stages) {
@@ -224,6 +364,6 @@ if (stages.every(s => Object.hasOwn(commands, s))) {
   }
   save(command + '-timing.json', timing);
 } else {
-  console.error('Usage: pnpm character front|guide|sample|refine|export|replay --case CHARACTER_DIR [--out RUN_DIR]');
+  console.error('Usage: pnpm character front|guide|sample|refine|wig|audit|export|replay --case CHARACTER_DIR [--out RUN_DIR]');
   process.exitCode = 1;
 }

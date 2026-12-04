@@ -1,0 +1,55 @@
+{
+  "actualPreset": "saved Iven at low density",
+  "fist": [
+    {
+      "side": "L",
+      "distalThumbPadMm": 0.2731811445681253,
+      "nearestThumbTipOrPadMm": 4.407735261735092,
+      "minimumThumbSkinMm": 0.019240897132125224
+    },
+    {
+      "side": "R",
+      "distalThumbPadMm": 0.27318114456806525,
+      "nearestThumbTipOrPadMm": 4.4077352617353185,
+      "minimumThumbSkinMm": 0.019240897132050214
+    }
+  ],
+  "issues": [],
+  "exported": {
+    "vertices": 39787,
+    "triangles": 66678,
+    "boneCount": 52,
+    "checkedPosedVertices": 5068,
+    "maxReloadErrorMm": 0.0000793125560551131,
+    "clips": [
+      "hand.close.L",
+      "hand.close.R"
+    ],
+    "hands": [
+      {
+        "side": "L",
+        "maxCurlTravelMm": 90.28140058885488,
+        "wristPairs": 14,
+        "rimGapMm": 0
+      },
+      {
+        "side": "R",
+        "maxCurlTravelMm": 90.28140058885488,
+        "wristPairs": 14,
+        "rimGapMm": 0
+      }
+    ],
+    "wigMount": {
+      "bone": "head",
+      "turnDegrees": 30,
+      "checkedVertices": 274,
+      "travelMm": 65.80346768129665,
+      "headLocalDriftMm": 1.962615573354719e-14,
+      "accessoryErrorMm": 0
+    }
+  },
+  "noOrbit": {
+    "hair": "retained-procedural",
+    "appearance": "front-fallback"
+  }
+}

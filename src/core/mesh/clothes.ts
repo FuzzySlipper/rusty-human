@@ -4,6 +4,7 @@ import type { BoneId, Side } from '../rig/bones';
 import { footWeights } from '../rig/weights';
 import { MeshBuilder, buildVerticalLoftWithBones, clamp01, smoothstep, type VerticalRing } from './geometry';
 import { buildFittedGarments } from './garment-shell';
+import { ridingBoot } from './riding-boot';
 
 const TAU = Math.PI * 2;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -96,8 +97,8 @@ function buildShoeUpper(
   cap(stations.length - 1, stations[stations.length - 1].z, true);
 
   if (boot) {
-    // Ankle shaft.
-    const cuffTop = anatomy.ankleY + h * 0.17;
+    // Straight shafts remain available for original recipes.
+    const cuffTop = anatomy.ankleY + h * 0.17 * anatomy.params['outfit.bootHeight'];
     const cuffBottom = anatomy.ankleY - h * 0.01;
     const cuffRings: VerticalRing[] = [];
     for (let i = 0; i < 4; i += 1) {
@@ -205,6 +206,10 @@ export function buildOutfit(
   if (shoes !== 'barefoot') {
     const boot = shoes === 'boots';
     for (const side of ['L', 'R'] as const) {
+      if (boot && (anatomy.params['outfit.bootCuffHeight'] || anatomy.params['outfit.bootFlare'])) {
+        parts.push(...ridingBoot(anatomy,side,boneIndex,sides,skin[`body.foot.${side}`]));
+        continue;
+      }
       parts.push(buildShoeUpper(anatomy, side, boneIndex, sides, boot));
       parts.push(buildSole(anatomy, side, boneIndex, Math.max(16, sides - 4)));
       const laces = buildLaces(anatomy, side, boneIndex);

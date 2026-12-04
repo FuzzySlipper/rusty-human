@@ -1,8 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { studyParameters } from '../src/core/rig/portrait';
 import { parseArgs } from 'node:util';
 import {
   BLOCKOUT_PRESETS, BLOCKOUT_RIG_PROFILE, createHuman, inspectHuman, inspectBodyBuild, inspectHand, inspectAnkle, inspectFistSilhouette, parameterIssues, readMeasuredRecipe, SIDES,
-  POSE_BY_ID, PRESET_BY_ID, PARAMS, MATERIAL_ONLY_PARAMS, presetParams, validateBlockout,
+  POSE_BY_ID, PRESET_BY_ID, PARAMS, MATERIAL_ONLY_PARAMS, presetParams, readWigSurface, validateBlockout,
   type HumanOptions, type HumanParams, type PoseName, type PoseSpec,
 } from '../src/core';
 
@@ -31,8 +33,17 @@ async function readInput(path: string): Promise<{ options: HumanOptions; pose?: 
   const issues = parameterIssues(patch);
   if (issues.length) throw new Error(issues.join('\n'));
   if (doc?.seed !== undefined && (typeof doc.seed !== 'number' || !Number.isFinite(doc.seed))) throw new Error('seed must be a finite number');
+  let wig: HumanOptions['wig'];
+  if (doc?.wig)
+    try {
+      wig = readWigSurface(
+        typeof doc.wig === 'string' ? JSON.parse(await readFile(resolve(dirname(path), doc.wig), 'utf8')) : doc.wig,
+      );
+    } catch (err) {
+      console.warn('Using procedural hair:', (err as Error).message);
+    }
   return {
-    options: { params: patch as Partial<HumanParams>, quality: quality(doc?.quality), surfaceMode: surfaceMode(doc?.surfaceMode), seed: doc?.seed as number | undefined },
+    options: { params: studyParameters(patch as Partial<HumanParams>,doc?.stance), quality: quality(doc?.quality), surfaceMode: surfaceMode(doc?.surfaceMode), seed: doc?.seed as number | undefined, wig },
     pose: doc?.pose as PoseSpec | undefined,
   };
 }

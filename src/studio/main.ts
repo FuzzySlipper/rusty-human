@@ -14,6 +14,7 @@ import { StudioScene, type CameraView } from './scene';
 import { HandleOverlay } from './handles';
 import { Inspector, type InspectorTab } from './inspector';
 import { RigOverlay } from './rig-overlay';
+import { studioRecipe } from './recipe';
 
 type PresetSelection = string | 'custom' | 'random';
 
@@ -56,6 +57,7 @@ topbar.innerHTML = `
     <span class="brand-sub">parametric human studio</span>
   </div>
   <div class="top-actions">
+    <a class="action-button" href="/examples/characters/iven-rook/review.html">Iven Rook study</a>
     <a class="action-button" href="/examples/characters/mara-fen/review.html">Mara Fen study</a>
     <a class="action-button" href="/comparison.html">Compare recipe</a>
     <button class="action-button" data-action="copy" title="Copy params and pose as JSON">Copy config</button>
@@ -155,19 +157,24 @@ app.appendChild(boot);
 
 /* ── scene & human ──────────────────────────────────────────────────────── */
 const scene = new StudioScene(viewport, query.get('lighting') === 'figure');
-const quality = (query.get('quality') as 'low' | 'medium' | 'high' | null) ?? 'high';
+let startupWarning: string | undefined;
+const saved = await studioRecipe(query.get('config')).catch((error: Error) => { startupWarning = error.message; return undefined; });
+const quality = (query.get('quality') as 'low' | 'medium' | 'high' | null) ?? saved?.options.quality ?? 'high';
 let human: HumanModel = createHuman({
-  params: presetParams(query.get('preset') ?? 'everyday'),
+  ...saved?.options,
+  params: saved?.options.params ?? presetParams(query.get('preset') ?? 'everyday'),
   quality,
-  surfaceMode: query.get('surface') === 'styled' ? 'styled' : 'blockout',
+  surfaceMode: query.has('surface') ? (query.get('surface') === 'styled' ? 'styled' : 'blockout') : saved?.options.surfaceMode ?? 'blockout',
   textures: !query.has('plain'),
 });
 scene.scene.add(human.root);
+try { human.setPose(saved?.pose ?? 'portrait'); }
+catch (error) { startupWarning = (error as Error).message; human.setPose('portrait'); }
 scene.setFrameHeight(human.params['frame.height']);
 scene.setQualityShadows(human.quality);
 scene.setView('threeQuarter', true);
 
-let currentPreset: PresetSelection = query.get('preset') ?? 'everyday';
+let currentPreset: PresetSelection = saved ? 'custom' : query.get('preset') ?? 'everyday';
 let currentSeed = 0;
 let pendingPatch: Partial<HumanParams> = {};
 let patchRaf = 0;
@@ -314,7 +321,7 @@ function replaceHuman(params: HumanParams, nextPreset: PresetSelection, seed = 0
   previous.dispose();
   seatedPose = false;
   scene.setSeatGuide();
-  human.setPose('a-pose');
+  human.setPose('portrait');
   currentPreset = nextPreset;
   currentSeed = seed;
   scene.scene.add(human.root);
@@ -324,7 +331,7 @@ function replaceHuman(params: HumanParams, nextPreset: PresetSelection, seed = 0
   rig.setVisible(rigOn);
   applyWireframe();
   inspector.refreshAll();
-  inspector.setActivePose('a-pose');
+  inspector.setActivePose('portrait');
   updateStats();
   handles.update();
 }
@@ -394,6 +401,13 @@ const inspector = new Inspector(inspectorPanel, {
     inspector.setActivePose(name);
     rig.setSelected(lastSelectedBone);
     showToast(`${name.replace('-', ' ')} pose`);
+  },
+  onPortraitAngle: (key, degrees) => {
+    const stance = human.portraitStance;
+    if (!stance) return;
+    human.setPose({portrait:{...stance,[key]:degrees},
+      handCurl:{L:human.getHandCurl('L') ?? stance.handCurl,R:human.getHandCurl('R') ?? stance.handCurl}});
+    rig.update(); handles.update();
   },
   onHandCurl: (side, value) => { human.setHandCurl(side, value); rig.update(); },
   onFrameHand: side => {
@@ -584,6 +598,7 @@ function copyConfig(): void {
     surfaceMode: human.surfaceMode,
     rigProfile: human.rigProfile,
     params: human.serialize(),
+    ...(human.wig ? { wig: human.wig } : {}),
     pose: human.getPose(),
   };
   const text = JSON.stringify(payload, null, 2);
@@ -697,7 +712,8 @@ rig.setVisible(false);
 updateHandleVisibility();
 updateStats();
 inspector.refreshAll();
-inspector.setActivePose('a-pose');
+inspector.setActivePose(saved?.pose ? null : 'portrait');
+if (startupWarning || saved?.warning) showToast(startupWarning ?? saved!.warning!);
 const initialFrame = query.get('frame');
 if (initialFrame && [...framing.options].some(option => option.value === initialFrame)) {
   framing.value = initialFrame;
@@ -706,7 +722,8 @@ if (initialFrame && [...framing.options].some(option => option.value === initial
 const requestedView = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')]
   .find(button => !button.hidden && button.dataset.view === query.get('view'));
 if (requestedView) requestedView.click();
-if (query.get('tab') === 'pose') inspector.setTab('pose');
+const initialTab=query.get('tab') as InspectorTab | null;
+if (initialTab && ['body','face','style','outfit','pose'].includes(initialTab)) inspector.setTab(initialTab);
 const initialCurl = query.get('curl');
 if (initialCurl && framing.value.startsWith('hand.') && Number.isFinite(Number(initialCurl))) {
   human.setHandCurl(framing.value.endsWith('.L') ? 'L' : 'R', Number(initialCurl));

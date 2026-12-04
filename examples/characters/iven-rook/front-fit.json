@@ -1,0 +1,530 @@
+{
+  "recipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#ddd7c1",
+      "style.skinTone": "#aa7750",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#933e24",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#bcaa84",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#533a2a",
+      "frame.legLength": 1.05,
+      "frame.armLength": 1.05,
+      "body.shoulderWidth": 1.07,
+      "body.chestWidth": 1.07,
+      "body.waistWidth": 0.895,
+      "body.hipWidth": 1.07,
+      "body.armGirth": 0.92,
+      "frame.headSize": 1.05,
+      "body.legGirth": 1.04
+    },
+    "stance": {
+      "arms": -10,
+      "legs": 4,
+      "forearms": 2,
+      "palmFacing": 0,
+      "toeOut": 26,
+      "handCurl": 0.08,
+      "profile": "portrait"
+    },
+    "hairCapture": "orbit"
+  },
+  "proposedRecipe": {
+    "params": {
+      "frame.basis": "procedural",
+      "frame.height": 1.72,
+      "style.hairStyle": "crop",
+      "style.hairColor": "#ddd7c1",
+      "style.skinTone": "#aa7750",
+      "outfit.top": "longsleeve",
+      "outfit.topColor": "#933e24",
+      "outfit.bottom": "jeans",
+      "outfit.bottomColor": "#bcaa84",
+      "outfit.shoes": "boots",
+      "outfit.shoeColor": "#533a2a",
+      "frame.legLength": 1.05,
+      "frame.armLength": 1.05,
+      "body.shoulderWidth": 1.07,
+      "body.chestWidth": 1.07,
+      "body.waistWidth": 0.895,
+      "body.hipWidth": 1.07,
+      "body.armGirth": 0.92,
+      "frame.headSize": 1.05,
+      "body.legGirth": 1.04
+    },
+    "stance": {
+      "arms": -10,
+      "legs": 4,
+      "forearms": 2,
+      "palmFacing": 0,
+      "toeOut": 26,
+      "handCurl": 0.08,
+      "profile": "portrait"
+    },
+    "hairCapture": "orbit"
+  },
+  "before": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.72439,
+      "bands": [
+        0.65528,
+        0.72092,
+        0.68941,
+        0.88246,
+        0.72862
+      ],
+      "regions": [
+        {
+          "id": "hand.image-left",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.1753,
+          "rowEdgeErrorPx": 3.8214,
+          "sharedRows": 14,
+          "dxPx": 3.2531,
+          "dyPx": 5.4218,
+          "referenceCenter": [
+            87.4015748031496,
+            138.3228346456693
+          ],
+          "meshCenter": [
+            84.14851485148515,
+            132.9009900990099
+          ]
+        },
+        {
+          "id": "hand.image-right",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.1667,
+          "rowEdgeErrorPx": 3.9231,
+          "sharedRows": 13,
+          "dxPx": -3.3669,
+          "dyPx": 5.9067,
+          "referenceCenter": [
+            167.48461538461538,
+            138.80769230769232
+          ],
+          "meshCenter": [
+            170.85148514851485,
+            132.9009900990099
+          ]
+        },
+        {
+          "id": "foot.image-left",
+          "basis": "silhouette window",
+          "iou": 0.6965,
+          "rowEdgeErrorPx": 1.9167,
+          "sharedRows": 30,
+          "dxPx": -1.8804,
+          "dyPx": -0.2935,
+          "referenceCenter": [
+            108.0974930362117,
+            223.25069637883007
+          ],
+          "meshCenter": [
+            109.97790055248619,
+            223.54419889502762
+          ]
+        },
+        {
+          "id": "cuff.image-left",
+          "basis": "silhouette window",
+          "iou": 0.8932,
+          "rowEdgeErrorPx": 0.9483,
+          "sharedRows": 29,
+          "dxPx": -0.9631,
+          "dyPx": 0.0646,
+          "referenceCenter": [
+            111.56592292089249,
+            186.4421906693712
+          ],
+          "meshCenter": [
+            112.52904564315352,
+            186.37759336099586
+          ]
+        },
+        {
+          "id": "foot.image-right",
+          "basis": "silhouette window",
+          "iou": 0.6801,
+          "rowEdgeErrorPx": 2,
+          "sharedRows": 30,
+          "dxPx": 2.024,
+          "dyPx": -0.158,
+          "referenceCenter": [
+            147.04610951008647,
+            223.38616714697406
+          ],
+          "meshCenter": [
+            145.02209944751382,
+            223.54419889502762
+          ]
+        },
+        {
+          "id": "cuff.image-right",
+          "basis": "silhouette window",
+          "iou": 0.8441,
+          "rowEdgeErrorPx": 1.4138,
+          "sharedRows": 29,
+          "dxPx": 1.3938,
+          "dyPx": 0.0763,
+          "referenceCenter": [
+            143.84536082474227,
+            186.39175257731958
+          ],
+          "meshCenter": [
+            142.45154639175257,
+            186.31546391752576
+          ]
+        }
+      ]
+    }
+  ],
+  "proposed": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.7843,
+      "bands": [
+        0.69085,
+        0.75819,
+        0.76808,
+        0.9217,
+        0.87582
+      ],
+      "regions": [
+        {
+          "id": "hand.image-left",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.6143,
+          "rowEdgeErrorPx": 1.0476,
+          "sharedRows": 21,
+          "dxPx": 0.6541,
+          "dyPx": 0.1511,
+          "referenceCenter": [
+            87.4015748031496,
+            138.3228346456693
+          ],
+          "meshCenter": [
+            86.74747474747475,
+            138.17171717171718
+          ]
+        },
+        {
+          "id": "hand.image-right",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.5903,
+          "rowEdgeErrorPx": 1.025,
+          "sharedRows": 20,
+          "dxPx": -0.7679,
+          "dyPx": 0.636,
+          "referenceCenter": [
+            167.48461538461538,
+            138.80769230769232
+          ],
+          "meshCenter": [
+            168.25252525252526,
+            138.17171717171718
+          ]
+        },
+        {
+          "id": "foot.image-left",
+          "basis": "silhouette window",
+          "iou": 0.8345,
+          "rowEdgeErrorPx": 0.95,
+          "sharedRows": 30,
+          "dxPx": -0.3531,
+          "dyPx": -0.7088,
+          "referenceCenter": [
+            108.0974930362117,
+            223.25069637883007
+          ],
+          "meshCenter": [
+            108.4506329113924,
+            223.95949367088608
+          ]
+        },
+        {
+          "id": "cuff.image-left",
+          "basis": "silhouette window",
+          "iou": 0.9463,
+          "rowEdgeErrorPx": 0.4655,
+          "sharedRows": 29,
+          "dxPx": 0.1194,
+          "dyPx": 0.3805,
+          "referenceCenter": [
+            111.56592292089249,
+            186.4421906693712
+          ],
+          "meshCenter": [
+            111.44650205761317,
+            186.06172839506172
+          ]
+        },
+        {
+          "id": "foot.image-right",
+          "basis": "silhouette window",
+          "iou": 0.8412,
+          "rowEdgeErrorPx": 0.8667,
+          "sharedRows": 30,
+          "dxPx": 0.4967,
+          "dyPx": -0.5733,
+          "referenceCenter": [
+            147.04610951008647,
+            223.38616714697406
+          ],
+          "meshCenter": [
+            146.5493670886076,
+            223.95949367088608
+          ]
+        },
+        {
+          "id": "cuff.image-right",
+          "basis": "silhouette window",
+          "iou": 0.942,
+          "rowEdgeErrorPx": 0.5,
+          "sharedRows": 29,
+          "dxPx": 0.2919,
+          "dyPx": 0.33,
+          "referenceCenter": [
+            143.84536082474227,
+            186.39175257731958
+          ],
+          "meshCenter": [
+            143.55349794238683,
+            186.06172839506172
+          ]
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "iou": 0.7843,
+      "bands": [
+        0.69085,
+        0.75819,
+        0.76808,
+        0.9217,
+        0.87582
+      ],
+      "regions": [
+        {
+          "id": "hand.image-left",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.6143,
+          "rowEdgeErrorPx": 1.0476,
+          "sharedRows": 21,
+          "dxPx": 0.6541,
+          "dyPx": 0.1511,
+          "referenceCenter": [
+            87.4015748031496,
+            138.3228346456693
+          ],
+          "meshCenter": [
+            86.74747474747475,
+            138.17171717171718
+          ]
+        },
+        {
+          "id": "hand.image-right",
+          "basis": "visible skin and mesh ID",
+          "iou": 0.5903,
+          "rowEdgeErrorPx": 1.025,
+          "sharedRows": 20,
+          "dxPx": -0.7679,
+          "dyPx": 0.636,
+          "referenceCenter": [
+            167.48461538461538,
+            138.80769230769232
+          ],
+          "meshCenter": [
+            168.25252525252526,
+            138.17171717171718
+          ]
+        },
+        {
+          "id": "foot.image-left",
+          "basis": "silhouette window",
+          "iou": 0.8345,
+          "rowEdgeErrorPx": 0.95,
+          "sharedRows": 30,
+          "dxPx": -0.3531,
+          "dyPx": -0.7088,
+          "referenceCenter": [
+            108.0974930362117,
+            223.25069637883007
+          ],
+          "meshCenter": [
+            108.4506329113924,
+            223.95949367088608
+          ]
+        },
+        {
+          "id": "cuff.image-left",
+          "basis": "silhouette window",
+          "iou": 0.9463,
+          "rowEdgeErrorPx": 0.4655,
+          "sharedRows": 29,
+          "dxPx": 0.1194,
+          "dyPx": 0.3805,
+          "referenceCenter": [
+            111.56592292089249,
+            186.4421906693712
+          ],
+          "meshCenter": [
+            111.44650205761317,
+            186.06172839506172
+          ]
+        },
+        {
+          "id": "foot.image-right",
+          "basis": "silhouette window",
+          "iou": 0.8412,
+          "rowEdgeErrorPx": 0.8667,
+          "sharedRows": 30,
+          "dxPx": 0.4967,
+          "dyPx": -0.5733,
+          "referenceCenter": [
+            147.04610951008647,
+            223.38616714697406
+          ],
+          "meshCenter": [
+            146.5493670886076,
+            223.95949367088608
+          ]
+        },
+        {
+          "id": "cuff.image-right",
+          "basis": "silhouette window",
+          "iou": 0.942,
+          "rowEdgeErrorPx": 0.5,
+          "sharedRows": 29,
+          "dxPx": 0.2919,
+          "dyPx": 0.33,
+          "referenceCenter": [
+            143.84536082474227,
+            186.39175257731958
+          ],
+          "meshCenter": [
+            143.55349794238683,
+            186.06172839506172
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "promoted",
+  "omitted": [],
+  "candidates": 73,
+  "moves": [
+    {
+      "parameter": "arms",
+      "from": -5,
+      "to": -10,
+      "objective": 0.71981
+    },
+    {
+      "parameter": "frame.legLength",
+      "from": 1,
+      "to": 1.05,
+      "objective": 0.72637
+    },
+    {
+      "parameter": "frame.armLength",
+      "from": 1,
+      "to": 1.05,
+      "objective": 0.73812
+    },
+    {
+      "parameter": "body.shoulderWidth",
+      "from": 1,
+      "to": 1.07,
+      "objective": 0.74868
+    },
+    {
+      "parameter": "body.chestWidth",
+      "from": 1,
+      "to": 1.07,
+      "objective": 0.74939
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 1,
+      "to": 0.93,
+      "objective": 0.75022
+    },
+    {
+      "parameter": "body.hipWidth",
+      "from": 1,
+      "to": 1.07,
+      "objective": 0.76036
+    },
+    {
+      "parameter": "body.armGirth",
+      "from": 1,
+      "to": 0.92,
+      "objective": 0.76109
+    },
+    {
+      "parameter": "frame.headSize",
+      "from": 1,
+      "to": 1.05,
+      "objective": 0.76539
+    },
+    {
+      "parameter": "handCurl",
+      "from": 0.18,
+      "to": 0.08,
+      "objective": 0.77164
+    },
+    {
+      "parameter": "toeOut",
+      "from": 14,
+      "to": 22,
+      "objective": 0.78273
+    },
+    {
+      "parameter": "body.waistWidth",
+      "from": 0.93,
+      "to": 0.895,
+      "objective": 0.78338
+    },
+    {
+      "parameter": "body.legGirth",
+      "from": 1,
+      "to": 1.04,
+      "objective": 0.78564
+    },
+    {
+      "parameter": "forearms",
+      "from": 0,
+      "to": 2,
+      "objective": 0.79616
+    },
+    {
+      "parameter": "toeOut",
+      "from": 22,
+      "to": 26,
+      "objective": 0.79756
+    }
+  ],
+  "trainGain": 0.05991,
+  "heldOutGain": null,
+  "trainObjectiveGain": 0.11833,
+  "checkObjectiveGain": null,
+  "anchorDecisions": [],
+  "evaluationSize": 256,
+  "registration": {
+    "scale": 0.9435600578871202,
+    "dx": 22.11649782923297,
+    "dy": 35.580318379160644
+  }
+}

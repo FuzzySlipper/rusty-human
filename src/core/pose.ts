@@ -1,8 +1,10 @@
 import { SkinnedMesh, Vector3, type Group, type Bone } from 'three';
 import type { BuiltSkeleton } from './rig/skeleton';
 import { handBones, SIDES, type BoneId, type Side } from './rig/bones';
+import { portraitRotations, type PortraitStance } from './rig/portrait';
 
 export type PoseName =
+  | 'portrait'
   | 'a-pose'
   | 't-pose'
   | 'relaxed'
@@ -16,6 +18,7 @@ export type BoneRotation = [number, number, number];
 
 export interface PoseSpec {
   name?: string;
+  portrait?: Partial<PortraitStance>;
   /** Local XYZ Euler rotations in degrees. */
   rotations?: Partial<Record<BoneId, BoneRotation>>;
   /** Independent absolute hand closures: zero open, one a closed fist. */
@@ -36,6 +39,10 @@ export interface PosePreset {
 }
 
 export const POSE_PRESETS: readonly PosePreset[] = [
+  {
+    id: 'portrait', label: 'Portrait', description: 'Relaxed hands facing the thighs, level soles and gentle toe-out.',
+    spec: { name: 'Portrait', portrait: {} },
+  },
   {
     id: 'a-pose',
     label: 'A-pose',
@@ -225,7 +232,10 @@ export function applyPose(
   // Validate the complete pose before moving a live rig. A bad track in a
   // saved document must not erase the current pose or install a NaN joint.
   const finiteTriple = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(n => typeof n === 'number' && Number.isFinite(n));
-  const rotations = spec.rotations === undefined && spec.handCurl !== undefined ? {} : spec.rotations;
+  if (spec.portrait && Object.values(spec.portrait).some(v => !Number.isFinite(v))) throw new Error('Portrait stance angles and hand closure must be finite.');
+  const portrait = spec.portrait ? portraitRotations(skeleton, spec.portrait) : undefined;
+  const rotations = portrait ? { ...portrait.rotations, ...spec.rotations }
+    : spec.rotations === undefined && spec.handCurl !== undefined ? {} : spec.rotations;
   if (!rotations || typeof rotations !== 'object' || Array.isArray(rotations)) throw new Error('pose.rotations must be a bone map');
   if (spec.handCurl !== undefined) {
     if (!spec.handCurl || typeof spec.handCurl !== 'object' || Array.isArray(spec.handCurl)) throw new Error('pose.handCurl must be a hand map');
@@ -243,7 +253,7 @@ export function applyPose(
     skeleton.rootBone.position.set(...spec.rootOffset);
   }
   for (const side of SIDES) {
-    const value = spec.handCurl?.[side];
+    const value = spec.handCurl?.[side] ?? portrait?.handCurl?.[side];
     if (value !== undefined) skeleton.handControls[side].set(value);
   }
   for (const [boneId, rotation] of Object.entries(rotations)) {
@@ -253,7 +263,7 @@ export function applyPose(
   }
   skeleton.rootBone.updateMatrixWorld(true);
   root.updateMatrixWorld(true);
-  if (pose === 'sit') groundSoles(root, skeleton);
+  if (pose === 'sit' || (portrait && !spec.rootOffset)) groundSoles(root, skeleton);
 }
 
 export function groundSoles(root: Group, skeleton: BuiltSkeleton): void {

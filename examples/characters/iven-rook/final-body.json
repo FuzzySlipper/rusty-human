@@ -1,0 +1,51 @@
+{
+  "schema": "parahuman/1",
+  "quality": "low",
+  "surfaceMode": "styled",
+  "params": {
+    "frame.basis": "procedural",
+    "frame.height": 1.72,
+    "style.hairStyle": "crop",
+    "style.hairColor": "#ddd7c1",
+    "style.skinTone": "#aa7750",
+    "outfit.top": "longsleeve",
+    "outfit.topColor": "#933e24",
+    "outfit.bottom": "jeans",
+    "outfit.bottomColor": "#bcaa84",
+    "outfit.shoes": "boots",
+    "outfit.shoeColor": "#533a2a",
+    "frame.legLength": 1.05,
+    "frame.armLength": 1.05,
+    "body.shoulderWidth": 1.07,
+    "body.chestWidth": 1.07,
+    "body.waistWidth": 0.895,
+    "body.hipWidth": 1.07,
+    "body.armGirth": 0.92,
+    "frame.headSize": 1.05,
+    "body.legGirth": 1.04,
+    "body.chestDepth": 0.895,
+    "outfit.fit": 0.75
+  },
+  "stance": {
+    "arms": -10,
+    "legs": 4,
+    "forearms": 2,
+    "palmFacing": 0,
+    "toeOut": 26,
+    "handCurl": 0.08,
+    "profile": "portrait"
+  },
+  "hairCapture": "orbit",
+  "pose": {
+    "name": "Portrait",
+    "portrait": {
+      "arms": -10,
+      "legs": 4,
+      "forearms": 2,
+      "palmFacing": 0,
+      "toeOut": 26,
+      "handCurl": 0.08
+    }
+  },
+  "wig": "wig.json"
+}

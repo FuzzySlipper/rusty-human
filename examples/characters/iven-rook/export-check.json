@@ -1,0 +1,33 @@
+{
+  "vertices": 39787,
+  "triangles": 66678,
+  "boneCount": 52,
+  "checkedPosedVertices": 5068,
+  "maxReloadErrorMm": 0.0000793125560551131,
+  "clips": [
+    "hand.close.L",
+    "hand.close.R"
+  ],
+  "hands": [
+    {
+      "side": "L",
+      "maxCurlTravelMm": 90.28140058885488,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    },
+    {
+      "side": "R",
+      "maxCurlTravelMm": 90.28140058885488,
+      "wristPairs": 14,
+      "rimGapMm": 0
+    }
+  ],
+  "wigMount": {
+    "bone": "head",
+    "turnDegrees": 30,
+    "checkedVertices": 274,
+    "travelMm": 65.80346768129665,
+    "headLocalDriftMm": 1.962615573354719e-14,
+    "accessoryErrorMm": 0
+  }
+}

@@ -25,6 +25,7 @@ export interface InspectorOptions {
   getHuman: () => HumanModel;
   onParam: (id: ParamId, value: ParamValue, commit: boolean) => void;
   onPosePreset: (name: PoseName) => void;
+  onPortraitAngle: (key: 'palmFacing' | 'toeOut' | 'legs', degrees: number) => void;
   onHandCurl: (side: Side, value: number) => void;
   onFrameHand: (side: Side) => void;
   onExportHand: (side: Side) => Promise<void>;
@@ -239,6 +240,18 @@ export class Inspector {
     const measurement = this.bodyEl.querySelector<HTMLOutputElement>('.pose-measurement');
     if (measurement) measurement.value = '';
     const human = this.options.getHuman();
+    const panel = this.bodyEl.querySelector<HTMLElement>('[data-portrait-controls]');
+    const stance = human.portraitStance;
+    if (panel) {
+      panel.hidden = !stance;
+      if (stance)
+        for (const key of ['palmFacing', 'toeOut', 'legs'] as const) {
+          const slider = panel.querySelector<HTMLInputElement>(`[data-portrait-angle="${key}"]`)!;
+          const output = panel.querySelector<HTMLOutputElement>(`[data-angle-value="${key}"]`)!;
+          slider.value = String(stance[key]);
+          output.value = stance[key] + '°';
+        }
+    }
     const rotation = human.getBoneRotation(this.selectedBone);
     for (const side of ['L', 'R'] as const) {
       const input = this.bodyEl.querySelector<HTMLInputElement>(`[data-hand-curl="${side}"]`);
@@ -284,6 +297,7 @@ export class Inspector {
     }
     if (this.activeTab === 'pose') {
       this.renderPose();
+      this.refreshPose();
       return;
     }
     this.renderGroups(TAB_GROUPS[this.activeTab]);
@@ -486,6 +500,34 @@ export class Inspector {
     });
     this.bodyEl.append(check, measurement);
 
+    const portraitPanel = element('section', 'hand-curls');
+    portraitPanel.dataset.portraitControls = '';
+    portraitPanel.append(element('h3', 'section-label', 'Portrait stance'));
+    for (const [key, label, min, max] of [
+      ['palmFacing', 'Palm angle from the thigh', -25, 90],
+      ['toeOut', 'Toe turnout', -5, 35],
+      ['legs', 'Leg spread', -10, 10],
+    ] as const) {
+      const line = element('div', 'curl-heading'),
+        name = element('label', '', label);
+      const input = element('input', 'param-range'),
+        value = element('output', 'param-value');
+      input.type = 'range';
+      input.min = String(min);
+      input.max = String(max);
+      input.step = '0.5';
+      input.id = 'portrait-' + key;
+      name.htmlFor = input.id;
+      input.dataset.portraitAngle = key;
+      value.dataset.angleValue = key;
+      input.addEventListener('input', () => {
+        this.options.onPortraitAngle(key, Number(input.value));
+        this.refreshPose();
+      });
+      line.append(name, value);
+      portraitPanel.append(line, input);
+    }
+    this.bodyEl.append(portraitPanel);
     const hands = element('section', 'hand-curls');
     hands.append(element('h3', 'section-label', 'Hand closure'));
     for (const side of ['L', 'R'] as const) {

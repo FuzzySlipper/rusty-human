@@ -1,0 +1,14 @@
+Rusty Human
+
+The registered region comparison and image-to-mesh hair study adapt workflow
+and algorithms from img2threejs, Copyright 2026 hoainho, under Apache-2.0.
+Source revision 0c0c49bc168e648dbaf9c8c080474de0b3a941b6
+https://github.com/img2threejs/img2threejs
+Upstream files: forge/stage4_review/compare_region_passes.py,
+forge/stage4_review/per_feature.py, forge/stage1_intake/extract_landmarks.py
+and forge/stage3_build/visual_hull.py. Rusty Human implements its own
+TypeScript sampling, portrait diagnostics and head-local reconstruction.
+
+The hand construction draws on the img2threejs showcase as described in
+docs/measured-recipe.md. The MakeHuman HM08 reference has its own CC0 notice
+in authoring/references/CC0.md.

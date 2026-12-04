@@ -1,0 +1,66 @@
+{
+  "subject": "Iven Rook",
+  "role": "Upland post rider",
+  "date": "2026-12-04",
+  "scaleAssumptionM": 1.72,
+  "sourceRevisions": {
+    "previousFactory": "b123a5f",
+    "puppetStudio": "51a220a",
+    "assetPipeline": "a654e811",
+    "img2threejs": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6"
+  },
+  "drawing": {
+    "model": "qwen_image_2.1_int8_convrot",
+    "textEncoder": "qwen3vl_8b_int8_convrot",
+    "prompt": "Create a single original full-body hand-painted fantasy RPG character on a uniform saturated bright chroma green background. Iven Rook is an older, lean male upland post rider. Weathered umber-brown face, prominent cheekbones, cloud-white swept-back wavy hair ending in a short thick wave at the nape, clean shaven. A warm rust-red fitted traveling doublet with small dull brass buttons, narrow dark belt, pale buff breeches tucked into dark brown calf-high leather riding boots. Each boot has a distinct short folded tobacco-tan cuff that gently flares outward. Bare empty hands with visible fingers. Use the supplied mannequin only for a straight-on, full-length standing portrait at the same scale, stance and elevation. The arms hang a little away from the sides; palms face the thighs, thumbs forward, fingers relaxed. Stand evenly on flat soles, heels under the hips and both toes turned modestly outward. Show the complete boots and head. Classic painted storybook realism with matte gouache, quiet studio light, readable angular garment folds. No hat, bag, held item, floor, drop shadow or lettering.",
+    "seed": 714863,
+    "steps": 24,
+    "size": 768,
+    "seconds": 61.4,
+    "inputs": [
+      "pose-guide.png"
+    ],
+    "job": "027ddb70-7795-4e11-8f79-f22db57bfe1c"
+  },
+  "repaint": {
+    "model": "qwen_image_2.1_int8_convrot",
+    "textEncoder": "qwen3vl_8b_int8_convrot",
+    "prompt": "Create a single original full-body hand-painted fantasy RPG character on a uniform saturated bright chroma green background. Iven Rook is an older, lean male upland post rider. Weathered umber-brown face, prominent cheekbones, cloud-white swept-back wavy hair ending in a short thick wave at the nape, clean shaven. A warm rust-red fitted traveling doublet with small dull brass buttons, narrow dark belt, pale buff breeches tucked into dark brown calf-high leather riding boots. Each boot has a distinct short folded tobacco-tan cuff that gently flares outward. Bare empty hands with visible fingers. Use the supplied mannequin only for a straight-on, full-length standing portrait at the same scale, stance and elevation. The arms hang a little away from the sides; palms face the thighs, thumbs forward, fingers relaxed. Stand evenly on flat soles, heels under the hips and both toes turned modestly outward. Show the complete boots and head. Classic painted storybook realism with matte gouache, quiet studio light, readable angular garment folds. No hat, bag, held item, floor, drop shadow or lettering. Image 1 is Iven's fitted three-dimensional guide. Follow its camera and body shape, with bare hands hanging palms toward his thighs, thumbs forward, heels evenly planted, toes pointing the same way as the guide, and the flared folded cuffs at the guide's boot height. Image 2 is Iven's original painting. Preserve his face, swept silver-white hair, costume identity and palette from image 2. Paint one complete person in matte gouache on the same uniform green.",
+    "seed": 714863,
+    "steps": 24,
+    "size": 768,
+    "seconds": 6.3,
+    "inputs": [
+      "front-guide.png",
+      "drawing.png"
+    ],
+    "job": "c1a0561f-75f2-4166-869e-564bc773d21b"
+  },
+  "orbit": {
+    "model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "seed": 714864,
+    "steps": 4,
+    "depthStrength": 0.55,
+    "frames": 73,
+    "seconds": 73.6,
+    "job": "7b429f5a-4003-48a3-ace1-44566ead462a",
+    "prompt": "<Video 1> is a guide to the camera path, viewpoint, timing and studio lighting. The camera orbits smoothly once 360 degrees around one stationary figure from a fixed elevated 12-degree overhead angle, at an even speed and fixed distance: starting at the front view, passing round the right side at one quarter, directly behind at halfway, round the left side at three quarters, and returning smoothly to the opening front view. <Picture 1> is the approved front appearance of Iven Rook, a lean older human upland post rider with umber-brown skin, white swept-back wavy hair reaching his nape, a fitted rust-red doublet with brass buttons, narrow dark belt, buff breeches, and dark brown riding boots with short flared tan cuffs. Bare empty relaxed hands rest with palms toward his thighs and thumbs forward. Both soles stay planted with gently turned-out toes.. Keep that exact face, proportions, costume, colours and 2D painted style consistently in every view including the back and sides. Traditional hand-painted fantasy RPG gouache. Keep the silver hair mass, face, red doublet, buff breeches, leather cuffs and narrow waist consistent through the full turn. Plain back without a second face.. The figure stands perfectly still in the exact stance of <Video 1>, feet planted apart, arms held clear of the torso with empty relaxed hands hanging with palms facing inward toward the thighs, thumbs pointing forward, and fingers together and gently curled exactly as in <Video 1> and <Picture 1>. The entire figure stays inside the frame. Plain flat solid bright green backdrop, evenly lit from all directions with soft neutral ambient lighting, with no floor, no cast shadow, and no props. Only the camera moves. The figure does not turn, shift, breathe or sway.",
+    "textEncoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "lora": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+    "inputs": [
+      "evidence/orbit-reference.png",
+      "shaded.mp4",
+      "depth.mp4"
+    ]
+  },
+  "intervention": {
+    "briefAndCategories": "An agent chose the character brief, assumed stature, starting hair, costume and palette. The generic pose scaffold and camera match the first trial.",
+    "handPlacedLandmarks": 0,
+    "paintedMasks": 0,
+    "handEditedCharacterSliders": 0,
+    "handSelectedOrbitFrames": 0,
+    "artisticRerolls": 0,
+    "generationRetries": 0,
+    "supervision": "The agent launched and visually inspected each generation stage. The comparison uses automatic fits. Engineering revisions included separate skin and boot regions, an anatomical palm-roll prior and retention of the first hand fit when the orbit displaced it."
+  }
+}

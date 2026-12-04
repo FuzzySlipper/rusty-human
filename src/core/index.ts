@@ -26,6 +26,8 @@ export type {
 export { PRESETS, PRESET_BY_ID, presetParams, randomParams, diffFromDefaults } from './presets';
 export type { HumanPreset, RandomizedHuman } from './presets';
 export { POSE_PRESETS, POSE_BY_ID, applyPose, poseToSpec, resetPose, capturePose } from './pose';
+export { PORTRAIT_STANCE, type PortraitStance } from './rig/portrait';
+export { readWigSurface, type WigSurface } from './mesh/wig';
 export type { PoseName, PoseSpec, CapturedPose, PosePreset, BoneRotation } from './pose';
 export { FINGERS, SIDES, FINGER_SEGMENTS, boneLabel, handBones } from './rig/bones';
 export type { BoneId, Side, FingerId, FingerBoneId, FingerSegment } from './rig/bones';

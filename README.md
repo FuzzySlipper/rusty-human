@@ -6,6 +6,10 @@ A strict TypeScript factory for editable, rigged Three.js humans. The studio ope
 
 **Mara Fen study** follows a new character from the initial painting through an automatic front fit, guided repaint, painted orbit and rigged export. Use the study link in the studio to compare individual views. The saved paintings support a single-command CPU replay. [Character study and replay commands](examples/characters/mara-fen/README.md)
 
+**Iven Rook study** compares the previous and portrait fitters on a second drawing. Inspect the hands and boots with registered contour, pose-axis, centre-offset and clay overlays. The hair is reconstructed from the orbit as a detachable wig. [Character and results](examples/characters/iven-rook/README.md) · [Portrait controls and img2threejs sources](docs/portrait-correspondence.md)
+
+The project is licensed under [Apache-2.0](LICENSE). [Third-party notices](NOTICE)
+
 ## RPG body builds
 
 Choose **Heroic masculine** or **Heroic feminine**, then open **Body → Shape**. **Heroic musculature** widens the shoulders and adds volume to the deltoids, biceps, triceps, chest and lats. **Hourglass** shapes the waist, hips and upper thighs. **Bust volume** independently controls breast fullness, including forward projection and the lower and outer curves. The three sliders combine on either anatomical basis. **Frame → Upper body** shows the silhouette from shoulders to hips. [Muscular build](shots/body-builds/heroic-masculine.png) · [Heroic feminine at 75%](shots/body-builds/heroic-feminine.png) · [Maximum bust in profile](shots/body-builds/bust-maximum-side.png) · [Blended build](shots/body-builds/mixed.png) · [Jaw and ear close-up](shots/head-details/jaw-and-ear.png)

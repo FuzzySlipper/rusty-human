@@ -1,0 +1,291 @@
+{
+  "status": "mounted",
+  "fitViews": 12,
+  "heldOutViews": 4,
+  "hairGain": 0.8095532707251337,
+  "figureGain": 0.00791568594905312,
+  "before": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "hairIou": 0.06870229007633588,
+      "figureIou": 0.847597988206729,
+      "hairPixels": 320,
+      "modelHairPixels": 240
+    },
+    {
+      "yaw": -30,
+      "role": "fit",
+      "hairIou": 0.06885758998435054,
+      "figureIou": 0.8373414954088325,
+      "hairPixels": 456,
+      "modelHairPixels": 227
+    },
+    {
+      "yaw": -45,
+      "role": "check",
+      "hairIou": 0.04336399474375821,
+      "figureIou": 0.83147381680763,
+      "hairPixels": 570,
+      "modelHairPixels": 224
+    },
+    {
+      "yaw": -60,
+      "role": "fit",
+      "hairIou": 0.035754189944134075,
+      "figureIou": 0.831471228000791,
+      "hairPixels": 707,
+      "modelHairPixels": 220
+    },
+    {
+      "yaw": -90,
+      "role": "fit",
+      "hairIou": 0.032229965156794424,
+      "figureIou": 0.8431317327325213,
+      "hairPixels": 1018,
+      "modelHairPixels": 167
+    },
+    {
+      "yaw": -120,
+      "role": "fit",
+      "hairIou": 0.02813852813852814,
+      "figureIou": 0.8940514469453377,
+      "hairPixels": 1274,
+      "modelHairPixels": 151
+    },
+    {
+      "yaw": -135,
+      "role": "check",
+      "hairIou": 0.02390438247011952,
+      "figureIou": 0.8774638633377135,
+      "hairPixels": 1386,
+      "modelHairPixels": 156
+    },
+    {
+      "yaw": -150,
+      "role": "fit",
+      "hairIou": 0.027308192457737322,
+      "figureIou": 0.8661089737854523,
+      "hairPixels": 1447,
+      "modelHairPixels": 133
+    },
+    {
+      "yaw": -180,
+      "role": "fit",
+      "hairIou": 0.03767349636483807,
+      "figureIou": 0.8636964569011105,
+      "hairPixels": 1466,
+      "modelHairPixels": 104
+    },
+    {
+      "yaw": -210,
+      "role": "fit",
+      "hairIou": 0.033602150537634407,
+      "figureIou": 0.8689024390243902,
+      "hairPixels": 1432,
+      "modelHairPixels": 106
+    },
+    {
+      "yaw": -225,
+      "role": "check",
+      "hairIou": 0.028708133971291867,
+      "figureIou": 0.8880778588807786,
+      "hairPixels": 1370,
+      "modelHairPixels": 135
+    },
+    {
+      "yaw": -240,
+      "role": "fit",
+      "hairIou": 0.02643171806167401,
+      "figureIou": 0.8995871268261698,
+      "hairPixels": 1252,
+      "modelHairPixels": 146
+    },
+    {
+      "yaw": -270,
+      "role": "fit",
+      "hairIou": 0.027124773960216998,
+      "figureIou": 0.8497179981437852,
+      "hairPixels": 985,
+      "modelHairPixels": 151
+    },
+    {
+      "yaw": -300,
+      "role": "fit",
+      "hairIou": 0.03613053613053613,
+      "figureIou": 0.8985149813716744,
+      "hairPixels": 676,
+      "modelHairPixels": 213
+    },
+    {
+      "yaw": -315,
+      "role": "check",
+      "hairIou": 0.047619047619047616,
+      "figureIou": 0.8805804603013218,
+      "hairPixels": 570,
+      "modelHairPixels": 222
+    },
+    {
+      "yaw": -330,
+      "role": "fit",
+      "hairIou": 0.0530421216848674,
+      "figureIou": 0.8620522107866955,
+      "hairPixels": 455,
+      "modelHairPixels": 220
+    }
+  ],
+  "proposed": [
+    {
+      "yaw": 0,
+      "role": "fit",
+      "hairIou": 0.5211538461538462,
+      "figureIou": 0.8508756719264783,
+      "hairPixels": 320,
+      "modelHairPixels": 471
+    },
+    {
+      "yaw": -30,
+      "role": "fit",
+      "hairIou": 0.692967409948542,
+      "figureIou": 0.8417757541263517,
+      "hairPixels": 456,
+      "modelHairPixels": 531
+    },
+    {
+      "yaw": -45,
+      "role": "check",
+      "hairIou": 0.7616959064327485,
+      "figureIou": 0.8375146647414493,
+      "hairPixels": 570,
+      "modelHairPixels": 635
+    },
+    {
+      "yaw": -60,
+      "role": "fit",
+      "hairIou": 0.7682038834951457,
+      "figureIou": 0.8384134233518665,
+      "hairPixels": 707,
+      "modelHairPixels": 750
+    },
+    {
+      "yaw": -90,
+      "role": "fit",
+      "hairIou": 0.8703535811423391,
+      "figureIou": 0.8552911177220569,
+      "hairPixels": 1018,
+      "modelHairPixels": 1045
+    },
+    {
+      "yaw": -120,
+      "role": "fit",
+      "hairIou": 0.9082369942196532,
+      "figureIou": 0.9034408602150538,
+      "hairPixels": 1274,
+      "modelHairPixels": 1367
+    },
+    {
+      "yaw": -135,
+      "role": "check",
+      "hairIou": 0.9152768512341561,
+      "figureIou": 0.8873610849500848,
+      "hairPixels": 1386,
+      "modelHairPixels": 1485
+    },
+    {
+      "yaw": -150,
+      "role": "fit",
+      "hairIou": 0.9108847867600255,
+      "figureIou": 0.8737290033594625,
+      "hairPixels": 1447,
+      "modelHairPixels": 1555
+    },
+    {
+      "yaw": -180,
+      "role": "fit",
+      "hairIou": 0.896319018404908,
+      "figureIou": 0.8693244252999868,
+      "hairPixels": 1466,
+      "modelHairPixels": 1625
+    },
+    {
+      "yaw": -210,
+      "role": "fit",
+      "hairIou": 0.9128205128205128,
+      "figureIou": 0.8760200878844947,
+      "hairPixels": 1432,
+      "modelHairPixels": 1552
+    },
+    {
+      "yaw": -225,
+      "role": "check",
+      "hairIou": 0.9024226110363391,
+      "figureIou": 0.8960150023441162,
+      "hairPixels": 1370,
+      "modelHairPixels": 1457
+    },
+    {
+      "yaw": -240,
+      "role": "fit",
+      "hairIou": 0.8948905109489051,
+      "figureIou": 0.9087674579151399,
+      "hairPixels": 1252,
+      "modelHairPixels": 1344
+    },
+    {
+      "yaw": -270,
+      "role": "fit",
+      "hairIou": 0.863342566943675,
+      "figureIou": 0.862363584147042,
+      "hairPixels": 985,
+      "modelHairPixels": 1033
+    },
+    {
+      "yaw": -300,
+      "role": "fit",
+      "hairIou": 0.8144853875476493,
+      "figureIou": 0.9070196719582301,
+      "hairPixels": 676,
+      "modelHairPixels": 752
+    },
+    {
+      "yaw": -315,
+      "role": "check",
+      "hairIou": 0.8024132730015083,
+      "figureIou": 0.8883679910880059,
+      "hairPixels": 570,
+      "modelHairPixels": 625
+    },
+    {
+      "yaw": -330,
+      "role": "fit",
+      "hairIou": 0.7293497363796133,
+      "figureIou": 0.8681367339709529,
+      "hairPixels": 455,
+      "modelHairPixels": 529
+    }
+  ],
+  "originalDrawing": {
+    "before": [
+      {
+        "yaw": 0,
+        "role": "check",
+        "hairIou": 0.1497584541062802,
+        "figureIou": 0.7915904936014625,
+        "hairPixels": 474,
+        "modelHairPixels": 240
+      }
+    ],
+    "proposed": [
+      {
+        "yaw": 0,
+        "role": "check",
+        "hairIou": 0.16522811344019728,
+        "figureIou": 0.7947377369718609,
+        "hairPixels": 474,
+        "modelHairPixels": 471
+      }
+    ]
+  },
+  "vertices": 2466,
+  "triangles": 4928
+}

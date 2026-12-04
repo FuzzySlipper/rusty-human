@@ -11,7 +11,7 @@ export default defineConfig({
     writeBundle({ dir }) {
       // The portable report uses relative links and can also open directly
       // from the checkout. Preserve its layout in the built studio.
-      const study = 'examples/characters/mara-fen';
+      const study = 'examples/characters';
       if (dir) cpSync(resolve(root, study), resolve(dir, study), { recursive: true });
     },
   }],

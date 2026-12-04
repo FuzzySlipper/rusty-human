@@ -1,0 +1,120 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "device": "auto",
+      "dtype": "default"
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "prompt": "Create a single original full-body hand-painted fantasy RPG character on a uniform saturated bright chroma green background. Iven Rook is an older, lean male upland post rider. Weathered umber-brown face, prominent cheekbones, cloud-white swept-back wavy hair ending in a short thick wave at the nape, clean shaven. A warm rust-red fitted traveling doublet with small dull brass buttons, narrow dark belt, pale buff breeches tucked into dark brown calf-high leather riding boots. Each boot has a distinct short folded tobacco-tan cuff that gently flares outward. Bare empty hands with visible fingers. Use the supplied mannequin only for a straight-on, full-length standing portrait at the same scale, stance and elevation. The arms hang a little away from the sides; palms face the thighs, thumbs forward, fingers relaxed. Stand evenly on flat soles, heels under the hips and both toes turned modestly outward. Show the complete boots and head. Classic painted storybook realism with matte gouache, quiet studio light, readable angular garment folds. No hat, bag, held item, floor, drop shadow or lettering. Image 1 is Iven's fitted three-dimensional guide. Follow its camera and body shape, with bare hands hanging palms toward his thighs, thumbs forward, heels evenly planted, toes pointing the same way as the guide, and the flared folded cuffs at the guide's boot height. Image 2 is Iven's original painting. Preserve his face, swept silver-white hair, costume identity and palette from image 2. Paint one complete person in matte gouache on the same uniform green.",
+      "negative_prompt": "",
+      "resolution": 768,
+      "images.image_1": [
+        "101",
+        0
+      ],
+      "images.image_2": [
+        "102",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "5",
+        1
+      ],
+      "latent_image": [
+        "5",
+        2
+      ],
+      "seed": 714863,
+      "steps": 24,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "7",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ],
+      "filename_prefix": "rusty-human/iven-rook/repaint"
+    }
+  },
+  "101": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "front-guide.png"
+    }
+  },
+  "102": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "drawing.png"
+    }
+  }
+}

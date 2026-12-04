@@ -1,0 +1,23 @@
+# Portrait posture, regional overlays and wigs
+
+The studio opens in **Portrait**. It rolls each forearm and wrist around its own measured axis, points the palms toward the thighs and gives the relaxed fingers one closure value. The shoes turn outward around the vertical axis. A compensating ankle rotation keeps the soles level when the legs spread. **A-pose** is the anatomical bind pose. The library exposes the named portrait through `human.setPose('portrait')`; saved absolute joint poses and the original Mara study remain usable.
+
+**Pose → Portrait stance** adjusts palm facing, leg spread and toe turnout. Zero palm angle aims toward the thigh. **Outfit → Footwear** exposes boot shaft height, folded cuff height and cuff flare. The riding boot takes transverse sections of the actual foot. Its leather upper and sole share the same welt, the shaft follows the calf and the lower edge of the folded cuff flares independently. A zero cuff height and zero flare select the original straight boot. The two-angle study recipe used for Mara still replays its original geometry. [Anatomical pose](../src/core/rig/portrait.ts) · [Boot construction](../src/core/mesh/riding-boot.ts)
+
+## Using the overlays
+
+In the Iven study, choose a hand or both boots and lower the overlay opacity to inspect the original painting. **Registered contours** marks observed edges in amber and model edges in cyan. **Palm and toe axes** adds the posed mesh directions in pink. **Centre offsets** draws the displacement from the mesh centre to the corresponding painted region. Both columns use the identical camera and crop. The JSON includes the residual in pixels, the silhouette IoU and the mean left/right contour error over shared scanlines. [Interactive study](../examples/characters/iven-rook/review.html) · [Measurements](../examples/characters/iven-rook/portrait-check.json)
+
+The fitter uses the local measurements alongside the whole figure. The prior supplies the sign of palm facing when the painting is ambiguous. A generated orbit can propose a better side profile while moving a hand away from its defining drawing. In that case the fitter tries retaining the first fit's controls for that region, records the decision, and checks the combined body on reserved orbit views. Missing or occluded features carry no regional score.
+
+## Hair as an accessory
+
+An orbit-hair recipe samples head silhouettes and visible hair pigment from the paintings. The reconstruction carves an outer envelope around the fitted scalp, measures the hairline around the skull and closes the underside. The output can be removed or replaced on the same character. Use `createHuman({ wig })` or `human.setWig(readWigSurface(data))` to mount it, and `human.setWig(null)` to return to procedural hair. A saved character document can reference a sibling wig JSON file. The studio accepts the document through `?config=`; the CLI accepts it through `--params`. [Wig representation](../src/core/mesh/wig.ts) · [Capture and confidence measurements](../authoring/orbit/wig.ts)
+
+## What came from img2threejs
+
+The implementation draws on the following Apache-2.0 sources at revision `0c0c49bc168e648dbaf9c8c080474de0b3a941b6`.
+
+- The registered pass comparison computes overlap per semantic region. Its per-feature review keeps an important feature visible even when the global score is high. Rusty Human uses visible hand IDs, fixed foot and cuff regions, signed pixel offsets and a soft choice between usable fits. [Registered-pass comparator](https://github.com/img2threejs/img2threejs/blob/0c0c49bc168e648dbaf9c8c080474de0b3a941b6/forge/stage4_review/compare_region_passes.py) · [Per-feature evaluator](https://github.com/img2threejs/img2threejs/blob/0c0c49bc168e648dbaf9c8c080474de0b3a941b6/forge/stage4_review/per_feature.py)
+- The landmark tool overlays a proportion grid. Its guide lines are starting points for inspection. Our overlays project actual rig directions and measure observed centres from pixels; they expose uncertain or hidden features. [Landmark overlay](https://github.com/img2threejs/img2threejs/blob/0c0c49bc168e648dbaf9c8c080474de0b3a941b6/forge/stage1_intake/extract_landmarks.py)
+- The visual-hull implementation intersects orthographic silhouettes and emits an exterior mesh. Our TypeScript adaptation samples calibrated orbit cameras along scalp rays, tolerates one inconsistent silhouette in a dense bank and checks the wig on reserved paintings. Hidden concavities and individual strands remain underdetermined. [Upstream visual hull](https://github.com/img2threejs/img2threejs/blob/0c0c49bc168e648dbaf9c8c080474de0b3a941b6/forge/stage3_build/visual_hull.py) · [Project attribution](../NOTICE)

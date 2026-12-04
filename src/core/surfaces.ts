@@ -6,6 +6,7 @@ import { buildHand } from './mesh/hands';
 import { buildFace, buildHead, type FaceBuild } from './mesh/head';
 import { buildOutfit } from './mesh/clothes';
 import { buildHair } from './mesh/hair';
+import { buildWig, type WigSurface } from './mesh/wig';
 import { shapeEars } from './mesh/ears';
 import { roundJaw } from './mesh/jaw';
 import { buildNeck, buildTorso } from './mesh/torso';
@@ -53,7 +54,7 @@ export function disposeSurfaces(s: Pick<Surfaces, 'body' | 'headDetails' | 'mate
 /** Allocate a complete replacement before installing it on the live rig. */
 export function buildSurfaces(
   anatomy: Anatomy, rig: BuiltSkeleton, quality: HumanQuality, mode: SurfaceMode,
-  settings: { textures: boolean; seed: number; castShadow: boolean; receiveShadow: boolean },
+  settings: { textures: boolean; seed: number; castShadow: boolean; receiveShadow: boolean }, wig?: WigSurface,
 ): Surfaces {
   const blockout = mode === 'blockout';
   const profile = QUALITY[quality];
@@ -129,7 +130,7 @@ export function buildSurfaces(
     const face = buildFace(anatomy, materials, blockout);
     headDetails.add(face.group);
     if (!blockout) {
-      const hair = buildHair(anatomy, materials);
+      const hair = wig ? new Group().add(buildWig(anatomy,wig,materials.hair)) : buildHair(anatomy, materials);
       hair.name = 'hair';
       headDetails.add(hair);
       if (hair.children[0] instanceof Mesh) meshes.hair = hair.children[0];

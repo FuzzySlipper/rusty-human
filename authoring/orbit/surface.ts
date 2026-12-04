@@ -1,10 +1,13 @@
 import { Mesh, Vector3 } from 'three';
-import { createHuman, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type SurfaceMode } from '../../src/core';
+import { studyParameters } from '../../src/core/rig/portrait';
+import { createHuman, PORTRAIT_STANCE, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type PortraitStance, type SurfaceMode, type WigSurface } from '../../src/core';
 
 export interface BodyRecipe {
   params: Partial<HumanParams>;
+  hairCapture?: 'orbit';
+  wig?: WigSurface;
   /** Symmetric pose offsets in degrees, positive away from the body. */
-  stance: { arms: number; legs: number };
+  stance: { arms: number; legs: number; profile?: 'portrait' } & Partial<PortraitStance>;
 }
 
 export interface Framing {
@@ -15,7 +18,9 @@ export interface Framing {
   frames: number;
 }
 
-export function stancePose({ arms, legs }: BodyRecipe['stance']): PoseSpec {
+export function stancePose(stance: BodyRecipe['stance']): PoseSpec {
+  const { arms, legs, profile, ...detail } = stance;
+  if (profile === 'portrait') return { name: 'Portrait', portrait: { ...PORTRAIT_STANCE, arms, legs, ...detail } };
   return { rotations: {
     'upperarm.L': [0, 0, arms], 'upperarm.R': [0, 0, -arms],
     'thigh.L': [0, 0, legs], 'thigh.R': [0, 0, -legs],
@@ -24,7 +29,8 @@ export function stancePose({ arms, legs }: BodyRecipe['stance']): PoseSpec {
 }
 
 export function buildSubject(recipe: BodyRecipe, quality: HumanQuality = 'low', surfaceMode: SurfaceMode = 'styled') {
-  const h = createHuman({ params: recipe.params, quality, surfaceMode, textures: false, seed: 1 });
+  const params = studyParameters(recipe.params,recipe.stance);
+  const h = createHuman({ params, quality, surfaceMode, wig: recipe.wig, textures: false, seed: 1 });
   h.setPose(stancePose(recipe.stance));
   return h;
 }
@@ -95,13 +101,25 @@ export function project(surface: Surface, f: Framing, yaw: number, size: number)
   return out;
 }
 
-export interface Raster { mask: Uint8Array; depth: Float32Array; shade: Uint8Array; rgb?: Uint8ClampedArray }
+export interface Raster { mask: Uint8Array; depth: Float32Array; shade: Uint8Array; rgb?: Uint8ClampedArray; ids?: Uint8Array }
+/** IDs used only for registered feature passes. Zero includes body and background. */
+function featureId(mesh: Mesh) {
+  if (mesh.name === 'body.hand.L') return 1;
+  if (mesh.name === 'body.hand.R') return 2;
+  if (/^outfit\.(shoe|sole)\.L$/.test(mesh.name)) return 3;
+  if (/^outfit\.(shoe|sole)\.R$/.test(mesh.name)) return 4;
+  if (mesh.name === 'wig' || /^(hair|bang|ponytail)/.test(mesh.name)) return 5;
+  return 0;
+}
 
 /** Orthographic, outward-facing triangle rasterizer shared by fitting, guide
  * movies and texture visibility. Pixel centres and depth match Puppet Studio. */
-export function raster(surface: Surface, f: Framing, yaw: number, size: number, shaded = false, vertexRgb?: Float32Array): Raster {
+export function raster(surface: Surface, f: Framing, yaw: number, size: number, shaded = false, vertexRgb?: Float32Array, featurePass = false): Raster {
   const screen = project(surface, f, yaw, size), ix = surface.faces;
-  const mask = new Uint8Array(size * size), depth = new Float32Array(shaded ? mask.length : 0).fill(-Infinity);
+  const mask = new Uint8Array(size * size), depth = new Float32Array(shaded || featurePass ? mask.length : 0).fill(-Infinity);
+  const ids = featurePass ? new Uint8Array(mask.length) : undefined;
+  const tags = featurePass ? new Uint8Array(screen.length/3) : undefined;
+  if (tags) for (const part of surface.parts) tags.fill(featureId(part.mesh),part.start,part.start+part.count);
   const shade = new Uint8Array(shaded ? mask.length : 0);
   const rgb = vertexRgb ? new Uint8ClampedArray(size * size * 3) : undefined;
   const light = new Float32Array(shaded ? screen.length / 3 : 0);
@@ -127,12 +145,14 @@ export function raster(surface: Surface, f: Framing, yaw: number, size: number, 
       if (u < 0 || v < 0 || u + v > 1) continue;
       const i = y * size + x;
       mask[i] = 1;
-      if (!shaded) continue;
+      if (!shaded && !featurePass) continue;
       const w = 1 - u - v, z = w * screen[a + 2] + u * screen[b + 2] + v * screen[c + 2];
       if (z <= depth[i]) continue;
-      depth[i] = z; shade[i] = Math.round(w * light[ix[t]] + u * light[ix[t + 1]] + v * light[ix[t + 2]]);
+      depth[i] = z;
+      if (ids && tags) ids[i] = tags[ix[t]];
+      if (shaded) shade[i] = Math.round(w * light[ix[t]] + u * light[ix[t + 1]] + v * light[ix[t + 2]]);
       if (rgb && vertexRgb) for (let k = 0; k < 3; k++) rgb[i * 3 + k] = w * vertexRgb[a + k] + u * vertexRgb[b + k] + v * vertexRgb[c + k];
     }
   }
-  return { mask, depth, shade, rgb };
+  return { mask, depth, shade, rgb, ids };
 }

@@ -1,0 +1,99 @@
+{
+  "originalDrawing": {
+    "control": {
+      "figure": 0.798794622160408,
+      "hands": 0.3731,
+      "feet": 0.54635,
+      "cuffs": 0.8362499999999999,
+      "palmAngle": 78.25050597018642,
+      "toeOut": 0,
+      "heelSpanMm": 278.7637579288132,
+      "soleFloorMm": 1.1146191024777712
+    },
+    "first": {
+      "figure": 0.7843007915567283,
+      "hands": 0.6023000000000001,
+      "feet": 0.83785,
+      "cuffs": 0.94415,
+      "palmAngle": 10.49828012120573,
+      "toeOut": 26.000000000000007,
+      "heelSpanMm": 216.18083065534984,
+      "soleFloorMm": 1.3452593031327714e-8
+    },
+    "final": {
+      "figure": 0.7911132345914954,
+      "hands": 0.6023000000000001,
+      "feet": 0.83785,
+      "cuffs": 0.9391,
+      "palmAngle": 10.49828012120573,
+      "toeOut": 26.000000000000007,
+      "heelSpanMm": 216.18083065534984,
+      "soleFloorMm": 1.3452593031327714e-8
+    }
+  },
+  "maraFrontTransfer": {
+    "control": {
+      "figure": 0.7742346938775511,
+      "hands": 0.58215,
+      "feet": 0.3911,
+      "cuffs": 0.7231000000000001,
+      "palmAngle": 78.25050597018642,
+      "toeOut": 0,
+      "heelSpanMm": 281.003045881725,
+      "soleFloorMm": 1.0159372844605556
+    },
+    "first": {
+      "figure": 0.8469890510948905,
+      "hands": 0.63445,
+      "feet": 0.7362,
+      "cuffs": 0.87495,
+      "palmAngle": 18.210576069758716,
+      "toeOut": 26.000000000000004,
+      "heelSpanMm": 326.5110512994883,
+      "soleFloorMm": 9.775640931628752e-8
+    }
+  },
+  "orbitReserved": {
+    "control": {
+      "figure": 0.8081863592899043,
+      "hands": 0.21521249999999997,
+      "feet": 0.5788625,
+      "cuffs": 0.7829625
+    },
+    "final": {
+      "figure": 0.8773737707898881,
+      "hands": 0.36705,
+      "feet": 0.8311375000000001,
+      "cuffs": 0.8545625
+    }
+  },
+  "hair": {
+    "fitViews": 12,
+    "checkViews": 4,
+    "baseline": 0.0358988897010543,
+    "proposed": 0.845452160426188,
+    "originalDrawing": {
+      "before": [
+        {
+          "yaw": 0,
+          "role": "check",
+          "hairIou": 0.1497584541062802,
+          "figureIou": 0.7915904936014625,
+          "hairPixels": 474,
+          "modelHairPixels": 240
+        }
+      ],
+      "proposed": [
+        {
+          "yaw": 0,
+          "role": "check",
+          "hairIou": 0.16522811344019728,
+          "figureIou": 0.7947377369718609,
+          "hairPixels": 474,
+          "modelHairPixels": 471
+        }
+      ]
+    },
+    "decision": "mounted"
+  }
+}
