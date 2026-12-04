@@ -2,7 +2,8 @@ import { Vector3, type BufferGeometry } from 'three';
 import type { Anatomy } from '../anatomy';
 import type { BoneId, Side } from '../rig/bones';
 import { MeshBuilder, smoothstep, type WeightEntry } from './geometry';
-import { fairMeasuredRings } from './loft-fairing';
+import { fairSocket } from './loft-fairing';
+import { torsoWeightsWithShoulders } from '../rig/weights';
 import { contourRadiusRatio, interpolate, patchDepth, sectionAt } from '../recipes/measured';
 
 export type BodyPartId = 'body.torso' | 'body.neck' | 'body.head' | `body.${'arm' | 'leg' | 'hand' | 'foot'}.${Side}`;
@@ -17,7 +18,7 @@ export interface BodySeam {
 /** The rim of a rectangular opening in the torso's ring grid, outward wound. */
 export function shoulderHole(anatomy: Anatomy, side: Side, sides: number) {
   const middle = sides * (side === 'L' ? 0.25 : 0.75);
-  const halfSpan = Math.round(sides * 0.115);
+  const halfSpan = Math.round(sides * (anatomy.measured ? 0.084 : 0.115));
   const left = Math.round(middle) - halfSpan;
   const right = Math.round(middle) + halfSpan;
   const { bottom, top } = anatomy.shoulderOpening;
@@ -26,7 +27,13 @@ export function shoulderHole(anatomy: Anatomy, side: Side, sides: number) {
   for (let r = bottom; r < top; r++) rim.push(r * sides + right);
   for (let i = right; i > left; i--) rim.push(top * sides + i);
   for (let r = top; r > bottom; r--) rim.push(r * sides + left);
-  return { rim, contains: (r: number, i: number) => r >= bottom && r < top && i >= left && i < right };
+  // Use the corresponding front corner on both sides so each sample has the
+  // same anatomical meaning. The mirrored strip is wound on assembly.
+  const ordered = side === 'L' ? rim : rim.map(index => {
+    const row = Math.floor(index / sides), column = index % sides;
+    return row * sides + left + right - column;
+  });
+  return { rim: ordered, contains: (r: number, i: number) => r >= bottom && r < top && i >= left && i < right };
 }
 
 export function hipOpenings(torso: MeshBuilder, anatomy: Anatomy, sides: number): Record<Side, number[]> {
@@ -52,8 +59,14 @@ export function hipOpenings(torso: MeshBuilder, anatomy: Anatomy, sides: number)
   return { L: [...arch, ...left], R: [...arch].reverse().concat(right) };
 }
 
-/** Triangulate two ordered loops at their native resolutions. Each rim edge
- * appears exactly once, including when torso and limb quality differ. */
+/** Normalized distance around a closed contour, starting at the anterior midline. */
+export function loopLengths(points: Vector3[]): number[] {
+  const lengths = [0];
+  for (let i = 0; i < points.length; i++) lengths.push(lengths[i] + points[i].distanceTo(points[(i + 1) % points.length]));
+  return lengths.map(length => length / lengths[points.length]);
+}
+
+/** Join ordered loops at their native resolutions, using every rim edge. */
 function bridge(surface: MeshBuilder, a: number[], b: number[]): void {
   let i = 0, j = 0;
   while (i < a.length || j < b.length) {
@@ -73,17 +86,21 @@ export function joinLimb(
   const sign = side === 'L' ? 1 : -1;
   const arm = region === 'arm';
   // First vertex is the lower/front armhole corner or an end of the crotch arch.
-  const phase = Math.round(sides * (side === 'L' ? -0.11 : 0.39));
-  const limbIndices = Array.from({ length: sides }, (_, i) => (phase - i + 2 * sides) % sides);
+  const mirror = arm && side === 'R';
+  const phase = Math.round(sides * (arm || side === 'L' ? -0.11 : 0.39));
+  const limbIndices = Array.from({ length: sides }, (_, i) => ((mirror ? i - phase : phase - i) + 2 * sides) % sides);
   const edge = limbIndices.map(index => torso.copyVertex(limb, index));
   const moving: BoneId = arm ? `upperarm.${side}` : `thigh.${side}`;
   const base: BoneId = arm ? `clavicle.${side}` : 'hips';
   const direction = arm ? anatomy.arms[side].upperDirection : anatomy.legs[side].thighDirection;
   const transitionStart = torso.vertexCount;
+  const firstIndex = torso.indices.length;
   let previous = opening;
   // Cubic longitudinal sections leave the torso tangentially and join the
   // limb along its axis. The same interpolation distributes the skin load.
-  for (const t of [0.2, 0.4, 0.6, 0.8]) {
+  const sections = arm ? 9 : 5;
+  for (let section = 1; section < sections; section++) {
+    const t = section / sections;
     const row: number[] = [];
     for (let i = 0; i < sides; i++) {
       const u = i * opening.length / sides;
@@ -94,6 +111,14 @@ export function joinLimb(
       const c1 = a.clone().lerp(b, arm ? 0.44 : 0.18);
       c1.y = arm ? a.y + (b.y - a.y) * 0.22 : a.y + (b.y - a.y) * 0.34;
       const c2 = b.clone().addScaledVector(direction, -anatomy.height * (arm ? 0.024 : 0.018));
+      if (arm) {
+        const reach = a.distanceTo(b);
+        const terminal = b.clone().sub(limb.positionAt(sides + limbIndices[i])).normalize();
+        c2.copy(b).addScaledVector(terminal, reach * 0.33);
+        c1.x += sign * reach * 0.16 * outer;
+        c1.y += anatomy.height * (0.008 + 0.016 * anatomy.build.muscle) * outer;
+        c2.y += anatomy.height * (0.011 + 0.010 * anatomy.build.muscle) * outer;
+      }
       if (!arm) c2.y = b.y + (a.y - b.y) * 0.32;
       c2.x += sign * anatomy.height * (arm ? 0.005 : 0.002) * outer;
       const inv = 1 - t;
@@ -105,7 +130,8 @@ export function joinLimb(
           marker[2] + (p.z - pivot.z) / basis.unit);
         if (top !== undefined) {
           const lift = pivot.y + (top - marker[1]) * basis.unit - p.y;
-          p.y += Math.tanh(lift / (anatomy.height * 0.023)) * anatomy.height * 0.023 * outer * Math.sin(Math.PI * t);
+          p.y += (Math.tanh(lift / (anatomy.height * 0.023)) * anatomy.height * 0.023
+            + anatomy.height * 0.009 * anatomy.build.muscle) * outer * Math.sin(Math.PI * t);
         }
       }
       if (!arm && anatomy.measured) {
@@ -129,14 +155,22 @@ export function joinLimb(
         }
       }
       const influence = t * t * (3 - 2 * t);
-      const weights: WeightEntry[] = [{ bone: base, weight: 1 - influence }, { bone: moving, weight: influence }];
+      const weights: WeightEntry[] = arm
+        ? [...torsoWeightsWithShoulders(p.x, p.y, anatomy, side).map(w => ({ ...w, weight: w.weight * (1 - t) * (1 - influence) })),
+          { bone: base, weight: t * (1 - influence) }, { bone: moving, weight: influence }]
+        : [{ bone: base, weight: 1 - influence }, { bone: moving, weight: influence }];
       row.push(torso.vertex(p.x, p.y, p.z, i / sides, t, [0.985, 0.985, 0.985], weights));
     }
     bridge(torso, previous, row);
     previous = row;
   }
-  if (anatomy.measured && arm) fairMeasuredRings(torso, transitionStart, 4, sides, 3, true);
   bridge(torso, previous, edge);
+  if (mirror) {
+    for (let i = firstIndex; i < torso.indices.length; i += 3) {
+      const b = torso.indices[i + 1]; torso.indices[i + 1] = torso.indices[i + 2]; torso.indices[i + 2] = b;
+    }
+  }
+  if (arm) fairSocket(torso, opening, transitionStart, edge, limb, limbIndices, direction);
   return { sourcePart: 'body.torso', targetPart: `body.${region}.${side}`, sourceIndices: edge, targetIndices: limbIndices };
 }
 

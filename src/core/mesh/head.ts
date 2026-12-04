@@ -15,13 +15,14 @@ import { headWeights } from '../rig/weights';
 import {
   buildVerticalLoftWithBones,
   gaussian,
+  smoothstep,
   hash01,
   superellipse,
   type MeshBuilder,
   type VerticalRing,
 } from './geometry';
 import { curvedTube, withVertexColor } from './feature';
-import { fairMeasuredRings } from './loft-fairing';
+import { fairMeasuredRings, softenRim } from './loft-fairing';
 import { lipSection } from '../face-surface';
 
 const TAU = Math.PI * 2;
@@ -154,7 +155,11 @@ export function buildHead(
     },
     boneIndex,
   );
-  if (anatomy.measured) fairMeasuredRings(skull, 0, rings.length, sides * 2, 4);
+  if (anatomy.measured) {
+    fairMeasuredRings(skull, 0, rings.length, sides * 2, 4);
+    const underJaw = Math.max(3, Math.round(count * 0.065));
+    softenRim(skull, 0, underJaw, sides * 2, r => 1 - smoothstep(0, underJaw - 1, r));
+  }
   return skull;
 }
 

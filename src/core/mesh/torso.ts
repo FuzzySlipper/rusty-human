@@ -1,9 +1,10 @@
+import { Vector3, CatmullRomCurve3 } from 'three';
 import type { Anatomy } from '../anatomy';
 import type { BoneId } from '../rig/bones';
-import { torsoWeightsWithShoulders } from '../rig/weights';
-import { fairMeasuredRings } from './loft-fairing';
+import { headWeights, torsoWeights, torsoWeightsWithShoulders } from '../rig/weights';
+import { fairMeasuredRings, softenRim } from './loft-fairing';
 import { buildArm, buildLeg } from './limbs';
-import { hipOpenings, joinLimb, shoulderHole, type BodySeam } from './junctions';
+import { hipOpenings, joinLimb, loopLengths, shoulderHole, type BodySeam } from './junctions';
 import {
   buildVerticalLoftWithBones,
   gaussian,
@@ -19,48 +20,6 @@ function angleDistance(a: number, b: number): number {
   return d > Math.PI ? TAU - d : d;
 }
 
-/** Shared mass displacement used by skin and by every garment shell. */
-export function torsoDriverOffset(
-  angle: number,
-  ring: { pec?: number; glute?: number; belly?: number; lat?: number },
-  height: number,
-  fat: number,
-): { x: number; z: number } {
-  const h = height;
-  const side = Math.sign(Math.sin(angle));
-  angle = Math.acos(Math.cos(angle));
-  const pec = ring.pec ?? 0;
-  const glute = ring.glute ?? 0;
-  const belly = ring.belly ?? 0;
-  const lat = ring.lat ?? 0;
-  const front = Math.max(0, Math.cos(angle));
-  let dx = 0;
-  let dz = 0;
-
-  if (pec > 0.001) {
-    const lobe = gaussian(angleDistance(angle, 0), 0.7) + gaussian(angleDistance(angle, 0.62), 0.33);
-    const mass = lobe * pec * front;
-    dz += mass * h * 0.0085;
-    dz -= pec * h * 0.0075 * gaussian(angle, 0.14);
-    dx += Math.sin(angle) * pec * h * 0.0025 * front;
-  }
-  if (belly > 0.001) {
-    const mass = (gaussian(angle, 0.62) + gaussian(angle, 0.2) * 0.35) * belly;
-    dz += mass * h * 0.012;
-    if (fat > 0.5) dz += mass * (fat - 0.5) * h * 0.01;
-  }
-  if (glute > 0.001) {
-    const mass = gaussian(angleDistance(angle, Math.PI - 0.55), 0.36)
-      + gaussian(angleDistance(angle, Math.PI + 0.55), 0.36);
-    dz -= mass * glute * h * 0.0135;
-    dz += glute * h * 0.0035 * gaussian(angleDistance(angle, Math.PI), 0.12);
-  }
-  if (lat > 0.001) {
-    dx += Math.sin(angle) * lat * h * 0.006 * gaussian(angleDistance(Math.abs(angle), Math.PI / 2), 0.55);
-  }
-  return { x: side * dx, z: dz };
-}
-
 /**
  * Torso sculptor. Rings carry the gross section; the drivers here add the
  * pectoral shelf, belly, glutes, lats and sternum/spine grooves.
@@ -69,33 +28,9 @@ export function buildTorso(
   anatomy: Anatomy,
   boneIndex: ReadonlyMap<BoneId, number>,
   sides: number,
-  limbSides: number,
+  armSides: number, legSides: number,
 ) {
-  const h = anatomy.height;
-  const fat = anatomy.params['body.fat'];
-  const rings: VerticalRing[] = anatomy.torsoRings.map((ring) => {
-    if (ring.outline) return ring;
-    const t = (ring.y - anatomy.torsoBottomY) / Math.max(0.0001, anatomy.torsoTopY - anatomy.torsoBottomY);
-    return {
-      ...ring,
-      displace: (angle) => {
-        const offset = torsoDriverOffset(angle, ring, h, fat);
-        const back = Math.max(0, -Math.cos(angle));
-        const lumbar = Math.exp(-((t - 0.4) ** 2) / 0.008);
-        offset.z -= back * lumbar * (0.002 + fat * 0.004) * h;
-        const front = Math.max(0, Math.cos(angle));
-        const lowPelvis = 1 - smoothRange(ring.y, anatomy.torsoBottomY, anatomy.hipY + h * 0.045);
-        const y = -h * lowPelvis * (0.024 * front * front + 0.012 * back * back);
-        const x = Math.abs(Math.sin(angle));
-        const relief = 0.48 + anatomy.params['body.muscle'] * (1 - fat);
-        const abdomen = gaussian(t - 0.46, 0.14) * (gaussian(x - 0.30, 0.23) - 0.4 * gaussian(x, 0.095));
-        const ribArch = gaussian(t - (0.48 + 0.13 * (1 - x)), 0.042) * gaussian(x - 0.45, 0.32);
-        offset.z += h * relief * front * (0.0065 * abdomen - 0.0048 * ribArch);
-        return { ...offset, y };
-      },
-    };
-  });
-
+  const rings = anatomy.torsoCage;
   const yMin = anatomy.torsoBottomY;
   const yMax = anatomy.torsoTopY;
   const shoulders = { L: shoulderHole(anatomy, 'L', sides), R: shoulderHole(anatomy, 'R', sides) };
@@ -159,20 +94,36 @@ export function buildTorso(
   if (anatomy.measured) {
     const { bottom, top } = anatomy.shoulderOpening;
     fairMeasuredRings(torso, bottom * sides, top - bottom + 1, sides, 1);
+    const collarRows = rings.length - top - 1;
+    softenRim(torso, (top + 1) * sides, collarRows, sides, r => smoothRange(r, 0, collarRows - 1));
   }
+  const cageIndexCount = torso.indices.length;
   const hips = hipOpenings(torso, anatomy, sides);
   const limbs: Record<string, MeshBuilder> = {};
   const seams: BodySeam[] = [];
   for (const side of ['L', 'R'] as const) {
     for (const region of ['arm', 'leg'] as const) {
       const arm = region === 'arm';
+      const limbSides = arm ? armSides : legSides;
       const limb = (arm ? buildArm : buildLeg)(anatomy, side, boneIndex, limbSides);
       const seam = joinLimb(torso, arm ? shoulders[side].rim : hips[side], limb, limbSides, region, side, anatomy);
       limbs[seam.targetPart] = limb;
       seams.push(seam);
     }
   }
-  return { torso, limbs, seams };
+  for (const mesh of [torso, limbs['body.leg.L'], limbs['body.leg.R']]) shapePelvis(mesh, anatomy);
+  return { torso, limbs, seams, cageIndexCount };
+}
+
+function shapePelvis(mesh: MeshBuilder, anatomy: Anatomy) {
+  const { build, height, hipY, shoulderY } = anatomy;
+  if (!build.curves && !build.muscle) return;
+  for (let i = 0; i < mesh.positions.length; i += 3) {
+    const t = (mesh.positions[i + 1] - hipY) / (shoulderY - hipY);
+    if (t < -0.85 || t > 0.6) continue;
+    const p = build.pelvisPoint(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2], hipY, shoulderY - hipY, height);
+    mesh.positions[i] = p.x; mesh.positions[i + 2] = p.z;
+  }
 }
 
 function clamp(value: number): number {
@@ -184,59 +135,50 @@ function smoothRange(value: number, a: number, b: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Neck column, tucked into both the torso and the skull. */
+/** Join corresponding meridians on the actual collar and mandible. The jaw
+ * rises toward the nape, so each column has its own length and skin gradient. */
 export function buildNeck(
-  anatomy: Anatomy,
-  boneIndex: ReadonlyMap<BoneId, number>,
-  sides: number,
+  anatomy: Anatomy, boneIndex: ReadonlyMap<BoneId, number>,
+  torso: MeshBuilder, torsoSides: number, head: MeshBuilder, sides: number,
 ): MeshBuilder {
-  const h = anatomy.height;
-  const head = anatomy.head;
-  const rings: VerticalRing[] = [];
-  const bottomY = anatomy.torsoTopY + h * 0.002;
-  const topY = anatomy.chinY - h * 0.004;
-  const steps = 7;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const y = bottomY + (topY - bottomY) * t;
-    if (anatomy.measured) {
-      const section = anatomy.head.sectionAt((anatomy.crownY - y) / head.height);
-      const girth = anatomy.params['body.neckGirth'];
-      rings.push({ ...section, outline: angle => {
-        const p = section.outline!(angle);
-        return { x: p.x * girth, y: p.y, z: p.z * girth };
-      } });
-      continue;
+  const collar = anatomy.torsoRings.length - 1;
+  // The torso charts run across the chest and the skull charts run around
+  // the head. Match distance around the rims before drawing neck meridians.
+  const collarRim = Array.from({ length: torsoSides }, (_, i) => torso.positionAt(collar * torsoSides + i));
+  const collarCurve = new CatmullRomCurve3(collarRim, true);
+  const jaw = Array.from({ length: sides }, (_, i) => head.positionAt(i));
+  const jawU = loopLengths(jaw);
+  const columns = jaw.map((b, i) => {
+    const a = collarCurve.getPointAt(jawU[i]);
+    const front = Math.max(0, Math.cos(i * TAU / sides));
+    const rise = b.y - a.y, spread = b.x - a.x, depth = b.z - a.z;
+    const c = new Vector3(a.x + spread * 0.20, a.y + rise * (0.37 + 0.31 * front), a.z + depth * (0.22 - 0.16 * front));
+    const d = new Vector3(b.x - spread * 0.36, b.y - rise * (0.30 - 0.22 * front), b.z - depth * 0.35);
+    if (!anatomy.measured) {
+      d.x -= Math.sin(i * TAU / sides) * anatomy.height * 0.003;
+      d.z -= Math.cos(i * TAU / sides) * anatomy.height * 0.004;
     }
-    const radius = anatomy.neckRadius * (0.99 - 0.12 * Math.sin(t * Math.PI) - 0.14 * t);
-    rings.push({
-      y, halfWidth: radius, frontDepth: radius * (0.93 - 0.12 * t), backDepth: radius * (1.0 + 0.08 * t),
-      centerZ: -h * 0.006 * t, exponent: 2.1,
-      displace: angle => ({ x: 0, z: 0, y: head.height * 0.105 * t * (1 - Math.cos(angle)) / 2 }),
-    });
-  }
-  return buildVerticalLoftWithBones(
-    rings,
-    {
-      sides,
-      capTop: false,
-      capBottom: false,
-      weightAt: (_x, y) => {
-        const t = smoothRange(y, anatomy.neckBaseY, anatomy.chinY);
-        return [
-          { bone: 'neck', weight: Math.max(0.1, 1 - t * 0.8) },
-          { bone: 'head', weight: t * 0.8 },
-          { bone: 'chest', weight: Math.max(0, 0.15 - t * 0.15) },
-        ];
-      },
-      colorAt: (angle, _ring, _index, x, y) => {
-        const noise = (hash01(Math.round(x * 900), Math.round(y * 900), 3, 11) - 0.5) * 0.02;
-        let shade = 0.98 + noise;
-        if (angle > Math.PI * 0.8 && angle < Math.PI * 1.2) shade -= 0.025;
-        if (y > anatomy.chinY - h * 0.01) shade -= 0.04;
-        return [clamp(shade), clamp(shade), clamp(shade * 1.005)];
-      },
+    return { a, b, c, d, indexedCollar: collarCurve.getPoint(i / sides), base: torsoWeights(a.y, anatomy), jaw: headWeights(b.y, anatomy) };
+  });
+  const steps = 12;
+  const rings: VerticalRing[] = Array.from({ length: steps - 1 }, (_, row) => {
+    const t = (row + 1) / steps, u = 1 - t;
+    return { y: 0, halfWidth: 0, frontDepth: 0, backDepth: 0, centerZ: 0, exponent: 2,
+      outline: angle => {
+        const { a, b, c, d, indexedCollar } = columns[Math.round(angle * sides / TAU) % sides];
+        // Start on the collar's fixed index correspondence, then distribute
+        // the meridians by physical distance as they approach the wider jaw.
+        return indexedCollar.clone().sub(a).multiplyScalar(1 - smoothRange(t, 0, 0.78))
+          .addScaledVector(a, u ** 3).addScaledVector(c, 3 * u * u * t)
+          .addScaledVector(d, 3 * u * t * t).addScaledVector(b, t ** 3);
+      } };
+  });
+  return buildVerticalLoftWithBones(rings, { sides,
+    weightAt: (_x, _y, _z, row, angle) => {
+      const { base, jaw } = columns[Math.round(angle * sides / TAU) % sides];
+      const t = smoothRange((row + 1) / steps, 0, 1);
+      return [...base.map(w => ({ ...w, weight: w.weight * (1 - t) })),
+        ...jaw.map(w => ({ ...w, weight: w.weight * t }))];
     },
-    boneIndex,
-  );
+  }, boneIndex);
 }

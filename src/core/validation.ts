@@ -2,11 +2,12 @@ import { AnimationClip, AnimationMixer, Quaternion, QuaternionKeyframeTrack, Vec
 import { createHuman, type HumanOptions } from './human';
 import { inspectHuman, type Diagnostic } from './inspection';
 import { inspectHand } from './hand-inspection';
+import { inspectBodyBuild } from './build-inspection';
 import { inspectAnkle } from './ankle-inspection';
 import { inspectFistSilhouette } from './hand-silhouette';
 import { SIDES } from './rig/bones';
 
-export const BLOCKOUT_PRESETS = ['heavy', 'willow', 'measured-hm08'] as const;
+export const BLOCKOUT_PRESETS = ['heavy', 'willow', 'measured-hm08', 'heroic-masculine', 'heroic-feminine'] as const;
 export const BLOCKOUT_POSES = ['a-pose', 'wave', 'sit'] as const;
 
 export function elbowTestClip(): AnimationClip {
@@ -44,6 +45,17 @@ export function validateBlockout(options: HumanOptions = {}) {
         issues.push({ check: 'pose', part: 'sit/foot.L', message: 'seated leg did not flex and reach the floor' });
       }
       return { pose, wristAboveShoulder, kneeForwardOfHip, handTravel, footTravel, soleHeights, bounds: report.bounds, seams: report.seams };
+    });
+    human.resetPose();
+    const bodyBuild = (['rest', 'look-and-lift', 'wave'] as const).map(pose => {
+      if (pose === 'wave') human.setPose('wave');
+      if (pose === 'look-and-lift') human.setPose({ rotations: { head: [-8, 24, -5], neck: [0, 8, 2], 'upperarm.L': [0, 0, 32] } });
+      const report = inspectBodyBuild(human);
+      for (const [part, turns] of [['neck', report.neck], ...report.shoulders.map(s => [`shoulder.${s.side}`, s] as const)] as const) {
+        if (turns.foldedEdges) issues.push({ check: 'seam', part: `${pose}/${part}`,
+          message: `${turns.foldedEdges} skin edges folded past 90°, maximum turn ${turns.maxTurnDeg.toFixed(1)}°` });
+      }
+      return { pose, ...report };
     });
     human.resetPose();
     const hands = SIDES.map(side => {
@@ -102,7 +114,7 @@ export function validateBlockout(options: HumanOptions = {}) {
       issues.push({ check: 'clip', part: 'forearm.L', message: 'named track did not bend the elbow and move the skinned hand' });
     }
     return { rigProfile: human.rigProfile, basis: human.anatomy.measured?.recipe.id ?? 'procedural',
-      heightMetres: h, poses, hands, ankles, clip: { degrees, handTravel: travel }, issues };
+      heightMetres: h, poses, bodyBuild, hands, ankles, clip: { degrees, handTravel: travel }, issues };
   } finally {
     mixer.stopAllAction();
     mixer.uncacheRoot(human.root);

@@ -33,6 +33,7 @@ export { makePalette, tintRatio } from './palette';
 export { exportGLB } from './export';
 export { inspectHuman, seatedSupport } from './inspection';
 export { inspectHand } from './hand-inspection';
+export { inspectBodyBuild } from './build-inspection';
 export { inspectAnkle } from './ankle-inspection';
 export { inspectFistSilhouette } from './hand-silhouette';
 export type { Diagnostic } from './inspection';

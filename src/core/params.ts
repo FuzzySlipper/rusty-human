@@ -77,6 +77,8 @@ export interface HumanParams {
   'frame.armLength': number;
 
   'body.muscle': number;
+  'body.heroicMuscle': number;
+  'body.hourglass': number;
   'body.fat': number;
   'body.shoulderWidth': number;
   'body.chestWidth': number;
@@ -247,6 +249,14 @@ export const PARAMS: readonly ParamDef[] = [
       display: 'percent',
       handle: { landmark: 'bicep.L', axis: 'x', gain: 1.35 },
     }),
+  n('body.heroicMuscle', 'Heroic musculature', 'body', 'Shape', 0, 0, 1, 0.01,
+    'Builds a V-taper with rounded shoulders, upper arms and a fuller upper chest.',
+    'Clavicle span, deltoids, biceps, triceps, pectorals, lats and thigh volume.',
+    { display: 'percent' }),
+  n('body.hourglass', 'Hourglass', 'body', 'Shape', 0, 0, 1, 0.01,
+    'Shapes a narrower waist between a fuller bust and wider hips.',
+    'Paired bust contours, waist, pelvis, glutes and upper thighs.',
+    { display: 'percent' }),
   n('body.fat', 'Body fat', 'body', 'Shape', 0.3, 0, 1, 0.01,
     'Soft tissue volume layered over the muscle frame.',
     'Waist, belly, hips, upper arms, thighs and face fullness.',

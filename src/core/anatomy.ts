@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { BodyBuild, proceduralTrunk } from './body-build';
 import { facialRelief, MOUTH_LEVEL, type FacePlanes } from './face-surface';
 import { MeasuredBasis, placeMeasuredHandles } from './recipes/basis';
 import { hm08 } from './recipes/hm08';
@@ -69,7 +70,7 @@ export interface ArmSpec {
   upperLength: number;
   foreLength: number;
   stations: ArmStation[];
-  radiusAt: (t: number) => number;
+  radiusAt: (t: number, angle?: number) => number;
 }
 
 export interface LegStation {
@@ -91,7 +92,7 @@ export interface LegSpec {
   thighLength: number;
   shinLength: number;
   stations: LegStation[];
-  radiusAt: (t: number) => number;
+  radiusAt: (t: number, angle?: number) => number;
 }
 
 export interface FingerSpec {
@@ -195,6 +196,7 @@ export interface LandmarkAnchor {
 }
 
 export interface Anatomy {
+  build: BodyBuild;
   extremities: ExtremityRecipe;
   measured?: MeasuredBasis;
   params: HumanParams;
@@ -217,6 +219,7 @@ export interface Anatomy {
   shoulderHalfWidth: number;
   neckRadius: number;
   torsoRings: TorsoRing[];
+  torsoCage: TorsoRing[];
   shoulderOpening: { bottom: number; top: number };
   arms: Record<Side, ArmSpec>;
   legs: Record<Side, LegSpec>;
@@ -272,6 +275,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const headHW = params['head.width'];
   const headHH = params['head.height'];
   const headHD = params['head.depth'];
+  const build = new BodyBuild(params);
   const muscle = params['body.muscle'];
   const fat = params['body.fat'];
   const gluteP = params['body.glutes'];
@@ -312,7 +316,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const shoulderBack = chestBack * 0.86;
 
   const torsoBottomY = hipY - h * 0.023;
-  const torsoTopY = neckBaseY + h * 0.008;
+  const torsoTopY = neckBaseY + h * (measured ? 0.004 : 0.008);
 
   let torsoRings: TorsoRing[] = [];
   const pushRing = (...args: Parameters<typeof torsoRing>): void => {
@@ -354,7 +358,15 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     }
   }
   torsoRings.push(sections[sections.length - 1]);
-  if (measured) torsoRings = torsoRings.map(r => measured.trunkSection(r, hipY, shoulderY, neckBaseY));
+  torsoRings = torsoRings.map(r => {
+    const base = measured ? measured.trunkSection(r, hipY, shoulderY, neckBaseY)
+      : proceduralTrunk(r, h, (r.y - torsoBottomY) / (torsoTopY - torsoBottomY),
+        1 - smoothstep(torsoBottomY, hipY + h * 0.045, r.y), params);
+    return build.trunk(base, (r.y - hipY) / (shoulderY - hipY), h, Math.max(0, chestShape - 0.18));
+  });
+
+  const torsoCage = torsoRings;
+  torsoRings = torsoCage.map(r => build.pelvisSection(r, hipY, shoulderY - hipY, h));
 
   // ── Skeleton positions ────────────────────────────────────────────────────
   const joints = new Map<BoneId, Vector3>();
@@ -390,12 +402,12 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   for (const side of SIDES) {
     const s = sideSign(side);
     const shoulder = new Vector3(
-      measured ? measured.joint('shoulder', side).x * params['body.shoulderWidth'] : s * shoulderHalfWidth,
+      (measured ? measured.joint('shoulder', side).x * params['body.shoulderWidth'] : s * shoulderHalfWidth) * build.shoulderSpan,
       shoulderY - h * 0.004 * (params['body.shoulderSlope'] - (measured ? 0.5 : 0)),
       measured?.joint('shoulder').z ?? 0.004,
     );
     const clavicle = measured?.joint('clavicle', side);
-    addJoint(`clavicle.${side}`, 'chest', clavicle ? clavicle.x * params['body.shoulderWidth'] : s * shoulderHalfWidth * 0.22,
+    addJoint(`clavicle.${side}`, 'chest', (clavicle ? clavicle.x * params['body.shoulderWidth'] : s * shoulderHalfWidth * 0.22) * build.shoulderSpan,
       clavicle ? shoulderY + clavicle.y - measured!.joint('shoulder').y : shoulderY - h * 0.006, clavicle?.z ?? 0);
     addJoint(`upperarm.${side}`, `clavicle.${side}`, shoulder.x, shoulder.y, shoulder.z);
     const upperDirection = (measured ? measured.joint('elbow', side).sub(measured.joint('shoulder', side)) : new Vector3(s * Math.sin(armAngle), -Math.cos(armAngle), 0.006)).normalize();
@@ -427,8 +439,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
       { t: 1.82, radius: armRadiusBase * 0.94, outer: 0 },
       { t: 2.0, radius: armRadiusBase * 0.75, outer: 0 },
     ];
-    const radiusAt = (t: number): number => {
-      if (measured) return measured.meanRadius('arm', t);
+    const armBaseRadius = (t: number): number => {
       const clamped = clamp(t, 0, 2);
       for (let i = 1; i < armStations.length; i += 1) {
         const a = armStations[i - 1];
@@ -441,6 +452,10 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
       return armStations[armStations.length - 1].radius;
     };
 
+    const radiusAt = (t: number, angle?: number) => {
+      const base = measured ? (angle === undefined ? measured.meanRadius('arm', t) : measured.limbRadius('arm', t, angle)) : armBaseRadius(t);
+      return base * build.limbGain('arm', t, angle ?? Math.PI / 2);
+    };
     arms[side] = {
       side, shoulder, elbow, wrist, root, upperDirection, foreDirection,
       upperLength, foreLength, stations: armStations, radiusAt,
@@ -493,8 +508,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
       { t: 1.8, radius: calfRadius * 0.5, front: 0.95, back: 0.9 },
       { t: 2.0, radius: calfRadius * 0.52, front: 1.0, back: 0.9 },
     ];
-    const legRadiusAt = (t: number): number => {
-      if (measured) return measured.meanRadius('leg', t);
+    const legBaseRadius = (t: number): number => {
       const clamped = clamp(t, 0, 2);
       for (let i = 1; i < legStations.length; i += 1) {
         const a = legStations[i - 1];
@@ -507,6 +521,10 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
       return legStations[legStations.length - 1].radius;
     };
 
+    const legRadiusAt = (t: number, angle?: number) => {
+      const base = measured ? (angle === undefined ? measured.meanRadius('leg', t) : measured.limbRadius('leg', t, angle)) : legBaseRadius(t);
+      return base * build.limbGain('leg', t, angle ?? Math.PI / 2);
+    };
     legs[side] = {
       side,
       hip,
@@ -715,8 +733,8 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     const hand = hands[side];
     const suffix = side;
     lm(`shoulder.${suffix}` as LandmarkId, `upperarm.${side}`, new Vector3(s * h * 0.035, -h * 0.008, 0));
-    lm(`waist.${suffix}` as LandmarkId, 'spine', new Vector3(s * waistHalfWidth * 1.01, 0, 0));
-    lm(`hip.${suffix}` as LandmarkId, 'hips', new Vector3(s * hipHalfWidth * 1.01, 0, 0));
+    lm(`waist.${suffix}` as LandmarkId, 'spine', new Vector3(s * torsoRings[5 * shaftSteps].halfWidth, 0, 0));
+    lm(`hip.${suffix}` as LandmarkId, 'hips', new Vector3(s * torsoRings[2 * shaftSteps].halfWidth, 0, 0));
     lm(`bicep.${suffix}` as LandmarkId, `upperarm.${side}`, new Vector3(s * arm.radiusAt(0.2), -arm.upperLength * 0.42, 0));
     lm(`forearm.${suffix}` as LandmarkId, `forearm.${side}`, new Vector3(s * arm.radiusAt(1.3), -arm.foreLength * 0.42, 0));
     lm(`thigh.${suffix}` as LandmarkId, `thigh.${side}`, new Vector3(s * leg.radiusAt(0.3), -leg.thighLength * 0.5, 0));
@@ -730,7 +748,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   }
 
   const plan: Anatomy = {
-    measured, extremities,
+    build, measured, extremities,
     params,
     height: h,
     crownY,
@@ -748,9 +766,9 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     crotchY,
     torsoBottomY,
     torsoTopY,
-    shoulderHalfWidth,
+    shoulderHalfWidth: shoulderHalfWidth * build.shoulderSpan,
     neckRadius,
-    torsoRings,
+    torsoCage, torsoRings,
     shoulderOpening: { bottom: bottomOfArmhole * shaftSteps, top: bottomOfArmhole * shaftSteps + (topOfArmhole - bottomOfArmhole) * subdivisions },
     arms,
     legs,

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
-  BLOCKOUT_PRESETS, BLOCKOUT_RIG_PROFILE, createHuman, inspectHuman, inspectHand, inspectAnkle, inspectFistSilhouette, parameterIssues, readMeasuredRecipe, SIDES,
+  BLOCKOUT_PRESETS, BLOCKOUT_RIG_PROFILE, createHuman, inspectHuman, inspectBodyBuild, inspectHand, inspectAnkle, inspectFistSilhouette, parameterIssues, readMeasuredRecipe, SIDES,
   POSE_BY_ID, PRESET_BY_ID, PARAMS, MATERIAL_ONLY_PARAMS, presetParams, validateBlockout,
   type HumanOptions, type HumanParams, type PoseName, type PoseSpec,
 } from '../src/core';
@@ -90,7 +90,7 @@ async function main() {
         return;
       }
       const report = inspectHuman(human);
-      console.log(JSON.stringify({ ...report, parameters: human.params, pose: human.getPose(),
+      console.log(JSON.stringify({ ...report, bodyBuild: inspectBodyBuild(human), parameters: human.params, pose: human.getPose(),
         hands: SIDES.map(side => inspectHand(human, side)), ankles: SIDES.map(side => inspectAnkle(human, side)),
         fistSilhouettes: SIDES.filter(side => human.getHandCurl(side) === 1).map(side => inspectFistSilhouette(human, side)) }, null, 2));
       if (report.issues.length) process.exitCode = 1;
@@ -118,6 +118,9 @@ async function main() {
       const gap = gaps.length ? (Math.max(...gaps) * 1000).toFixed(3) + ' mm' : 'unmeasurable';
       console.log(`  ${p.pose.padEnd(7)} floor ${(p.bounds.min[1] * 1000).toFixed(2)} mm, maximum joint gap ${gap}`);
     }
+    const shape = report.bodyBuild[0].rest;
+    console.log(`  build   chest/waist/hip widths ${[shape.chest, shape.waist, shape.hips].map(s => s.widthMm.toFixed(0)).join('/')} mm, upper-arm circumference ${shape.bicepsGirthMm.toFixed(0)} mm`);
+    for (const pose of report.bodyBuild) console.log(`  ${pose.pose} neck/left shoulder/right shoulder folded edges ${[pose.neck, ...pose.shoulders].map(s => s.foldedEdges).join('/')}`);
     console.log(`  clip    elbow ${report.clip.degrees.toFixed(1)}°, hand travel ${(report.clip.handTravel * 100).toFixed(1)} cm`);
     for (const { side, sweep, silhouette } of report.hands) {
       const fist = sweep[2], gaps = fist.fingers.map(f => Math.min(f.tipToPalmMm, f.padToPalmMm));

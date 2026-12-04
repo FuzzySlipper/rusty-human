@@ -82,10 +82,14 @@ describe('blockout factory', () => {
     h.setPose('wave');
     const seam = h.seams.find(s => s.targetPart === 'body.arm.R' && s.sourcePart === 'body.torso')!;
     const pos = h.meshes[seam.targetPart].geometry.getAttribute('position');
-    pos.setX(seam.targetIndices[0], pos.getX(seam.targetIndices[0]) + 0.015);
+    const vertex = seam.targetIndices[0], arm = h.meshes[seam.targetPart];
+    const before = arm.getVertexPosition(vertex, new Vector3());
+    pos.setX(vertex, pos.getX(vertex) + 0.015);
+    const posedGap = before.distanceTo(arm.getVertexPosition(vertex, new Vector3()));
     const report = inspectHuman(h);
     const seamName = seam.sourcePart + ' / ' + seam.targetPart;
-    expect(report.seams.find(s => s.part === seamName)!.maxGapMetres).toBeCloseTo(0.015, 4);
+    expect(posedGap).toBeGreaterThan(0.005);
+    expect(report.seams.find(s => s.part === seamName)!.maxGapMetres).toBeCloseTo(posedGap, 5);
     expect(report.issues).toContainEqual(expect.objectContaining({ check: 'seam', part: seamName }));
   });
 

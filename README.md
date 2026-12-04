@@ -4,6 +4,22 @@ A strict TypeScript factory for editable, rigged Three.js humans. The studio ope
 
 **Measured HM08** rebuilds a 1.75 m MakeHuman reference from editable anatomical measurements. Use **Compare recipe** for synchronized source, recipe and original-blockout views, or select **Measured HM08** from the body presets. [Worked recipe and captured comparison](docs/measured-recipe.md)
 
+## RPG body builds
+
+Choose **Heroic masculine** or **Heroic feminine** in the studio, then use **Body → Shape** to edit the build. **Heroic musculature** widens the shoulder frame and adds volume to the deltoids, biceps, triceps, chest and lats. **Hourglass** rounds the bust, narrows the waist and adds volume through the hips, glutes and upper thighs. Both sliders run from 0 to 100% and can be combined on either anatomical basis. **Frame → Upper body** brings the shoulders through the hips into view. [Muscular build](shots/body-builds/heroic-masculine.png) · [Hourglass build](shots/body-builds/heroic-feminine.png) · [Blended build](shots/body-builds/mixed.png) · [Neck profile](shots/body-builds/neck-profile.png)
+
+Recipes store the controls as numbers from 0 to 1. Omitted values default to zero. The fitted shirt, sleeves and trousers follow the shaped skin on the same rig.
+
+```ts
+import { createHuman, inspectBodyBuild, presetParams } from 'parahuman';
+
+const human = createHuman({ params: presetParams('measured-hm08') });
+human.update({ 'body.heroicMuscle': 0.45, 'body.hourglass': 0.35 });
+const { rest, neck, shoulders } = inspectBodyBuild(human);
+```
+
+`rest` reports the shoulder-joint span, chest/waist/hip widths and depths, and left upper-arm circumference in millimetres. The neck and shoulder reports measure adjacent skin triangle angles in the current pose. The studio's **Check current pose**, `pnpm inspect` and `pnpm validate` use the same measurements.
+
 ## Run and inspect
 
 Use Node 22 and the pnpm lockfile. Run these commands from the project directory.
@@ -82,4 +98,4 @@ These are original high-density studio captures. Each seated view includes the m
 | Heavy | [Front](shots/blockout/heavy-front.png) | [Profile](shots/blockout/heavy-profile.png) | [Wave](shots/blockout/heavy-wave.png) | [Sit](shots/blockout/heavy-sit.png) |
 | Willow | [Front](shots/blockout/willow-front.png) | [Profile](shots/blockout/willow-profile.png) | [Wave](shots/blockout/willow-wave.png) | [Sit](shots/blockout/willow-sit.png) |
 
-The shoulders and hips stay joined through the wave and seat checks. The raised upper arm still has a sharp shoulder crease. The brow, eyelids and mouth need stronger definition at character-view distance. The existing styled garments also show skin through the sleeves and waistband in the wave pose. [Athlete head](shots/blockout/athlete-head.png) · [Head profile](shots/blockout/athlete-head-profile.png)
+These earlier captures show the original shoulder and garment construction. The current wave and seat checks exercise the fitted skin and clothing. The brow, eyelids and mouth remain simplified at character-view distance. [Athlete head](shots/blockout/athlete-head.png) · [Head profile](shots/blockout/athlete-head-profile.png)

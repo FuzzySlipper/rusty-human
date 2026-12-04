@@ -39,6 +39,10 @@ export class MeasuredBasis {
     return this.limbScale(region) * radii.reduce((sum, r) => sum + r, 0) / radii.length;
   }
 
+  limbRadius(region: 'arm' | 'leg', t: number, angle: number) {
+    return this.limbScale(region) * radialAt(limbRadii(this.recipe[region], t), angle);
+  }
+
   private headRow(t: number): SkullSection {
     let row = this.headRows.get(t);
     if (!row) {
@@ -152,6 +156,12 @@ export class MeasuredBasis {
     let widthScale = interpolate(shaft, chestScale, smoothstep(0.38, 0.78, t));
     widthScale = interpolate(widthScale, p['body.shoulderWidth'], smoothstep(0.8, 1, t));
     widthScale = interpolate(widthScale, p['body.neckGirth'], smoothstep(0, 1, collar));
+    // Substantial chest edits build on the rib wall. Fade the donor's
+    // original breast prominence into the new pectoral or bust contour.
+    const sculpt = Math.min(1, p['body.heroicMuscle'] + p['body.hourglass']);
+    const chestBand = sculpt * smoothstep(0.54, 0.68, t) * (1 - smoothstep(0.82, 1.0, t));
+    const wallLow = chestBand > 0 ? sectionAt(this.recipe.trunk, interpolate(landmarksMm.hip[1], landmarksMm.shoulder[1], 0.55)) : undefined;
+    const wallHigh = chestBand > 0 ? sectionAt(this.recipe.trunk, interpolate(landmarksMm.hip[1], landmarksMm.shoulder[1], 0.97)) : undefined;
     const middle = (row.front[0] + row.back[0]) / 2;
     const frontScale = 1 + fat * 0.13 + (p['body.belly'] - 0.2) * 0.23 * gaussian(t - 0.37, 0.22)
       + (p['body.chestDepth'] - 1 + (p['body.chestShape'] - 0.18) * 0.12) * gaussian(t - 0.76, 0.22);
@@ -161,7 +171,12 @@ export class MeasuredBasis {
       frontDepth: (row.front[0] - middle) * this.unit * frontScale, backDepth: (middle - row.back[0]) * this.unit * backScale,
       outline: angle => {
         const sin = Math.sin(angle), front = Math.cos(angle) >= 0;
-        return { x: halfWidth * sin, z: (sectionDepth(row, sin, front) - middle) * this.unit * (front ? frontScale : backScale) };
+        let depth = sectionDepth(row, sin, front);
+        if (front && wallLow && wallHigh) {
+          const wall = interpolate(sectionDepth(wallLow, sin, true), sectionDepth(wallHigh, sin, true), (t - 0.55) / 0.42);
+          depth = interpolate(depth, wall, chestBand * smoothstep(0, 0.55, Math.cos(angle)));
+        }
+        return { x: halfWidth * sin, z: (depth - middle) * this.unit * (front ? frontScale : backScale) };
       },
     };
   }
@@ -194,8 +209,13 @@ export function placeMeasuredHandles(plan: Anatomy, basis: MeasuredBasis) {
     place(`waist.${side}`, ringPoint(trunkAt(plan.waistY), angle));
     for (const [label, region, t] of [['bicep','arm',0.43], ['forearm','arm',1.38], ['thigh','leg',0.40], ['calf','leg',1.34]] as const) {
       const axis = region === 'arm' ? limbAxis(arm.shoulder, arm.elbow, arm.wrist, t) : limbAxis(leg.hip, leg.knee, leg.ankle, t);
-      const radius = radialAt(limbRadii(basis.recipe[region], t), Math.PI / 2) * basis.limbScale(region);
-      place(`${label}.${side}`, axis.origin.addScaledVector(axis.u, radius * sign));
+      const radius = (region === 'arm' ? arm : leg).radiusAt(t, Math.PI / 2);
+      const point = axis.origin.addScaledVector(axis.u, radius * sign);
+      if (region === 'leg') {
+        const shaped = plan.build.pelvisPoint(point.x, point.y, point.z, plan.hipY, plan.shoulderY - plan.hipY, plan.height);
+        point.x = shaped.x; point.z = shaped.z;
+      }
+      place(`${label}.${side}`, point);
     }
     place(`heel.${side}`, plan.feet[side].heel);
     place(`toe.${side}`, plan.feet[side].toeTip);

@@ -61,6 +61,7 @@ export interface SkinSection { t: number; ring: number[] }
  * UVs, a multiplicative tint, and four-bone skin data in one place.
  */
 export class MeshBuilder {
+  shadingNormals?: number[];
   thumbSections?: SkinSection[];
   fistOffsets?: number[];
   nailGroup?: { start: number; count: number };
@@ -191,7 +192,8 @@ export class MeshBuilder {
     if (this.surfaceSamples) geometry.userData.surfaceSamples = this.surfaceSamples;
     if (this.surfacePatches) geometry.userData.surfacePatches = this.surfacePatches;
     if (this.thumbSections) geometry.userData.thumbSections = this.thumbSections;
-    geometry.computeVertexNormals();
+    if (this.shadingNormals) geometry.setAttribute('normal', new Float32BufferAttribute(this.shadingNormals, 3));
+    else geometry.computeVertexNormals();
     if (this.fistOffsets) {
       const delta = new Float32BufferAttribute(this.fistOffsets, 3);
       // The fitted endpoint supplies actual posed normals after skinning.
@@ -310,6 +312,7 @@ export function buildVerticalLoftWithBones(
 export interface TubeStation {
   tangent?: Vector3;
   radial?: (angle: number) => number;
+  radiusScale?: (angle: number) => number;
   center: Vector3;
   radiusX: number;
   radiusZ: number;
@@ -375,8 +378,9 @@ export function buildTubeWithBones(
       const sin = Math.sin(angle);
       const cos = Math.cos(angle);
       const radial = station.radial?.(angle);
-      const xLocal = (radial ?? station.radiusX) * Math.sign(sin) * Math.abs(sin) ** power;
-      const zLocal = (radial ?? (cos >= 0 ? station.radiusZ * (station.frontScale ?? 1) : station.radiusZ * (station.backScale ?? 1)))
+      const gain = station.radiusScale?.(angle) ?? 1;
+      const xLocal = gain * (radial ?? station.radiusX) * Math.sign(sin) * Math.abs(sin) ** power;
+      const zLocal = gain * (radial ?? (cos >= 0 ? station.radiusZ * (station.frontScale ?? 1) : station.radiusZ * (station.backScale ?? 1)))
         * Math.sign(cos) * Math.abs(cos) ** power;
       const frontOffset = station.frontOffset ?? 0;
       const x = station.center.x + frame.u.x * xLocal + frame.v.x * (zLocal + frontOffset);

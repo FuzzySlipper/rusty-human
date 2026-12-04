@@ -88,22 +88,24 @@ export function buildSurfaces(
   };
   const index = rig.boneIndex;
   try {
-    const trunk = buildTorso(anatomy, index, profile.torso, profile.limbs);
+    const armSides = anatomy.measured ? profile.limbs * 2 : profile.limbs;
+    const trunk = buildTorso(anatomy, index, profile.torso, armSides, profile.limbs);
     const headSides = anatomy.measured ? Math.round(profile.head * 1.65) : profile.head;
     const head = buildHead(anatomy, index, headSides, palette, blockout);
-    const neck = buildNeck(anatomy, index, profile.limbs);
-    const neckTop = neck.vertexCount - profile.limbs;
+    const neckSides = headSides * 2;
+    const neck = buildNeck(anatomy, index, trunk.torso, profile.torso, head, neckSides);
+    const neckTop = neck.vertexCount - neckSides;
     const torsoTop = (anatomy.torsoRings.length - 1) * profile.torso;
     const bodyParts: Record<string, MeshBuilder> = { 'body.torso': trunk.torso, ...trunk.limbs, 'body.head': head, 'body.neck': neck };
     const seams = trunk.seams;
-    seams.push(connectRims('body.neck', neck, ringIndices(0, profile.limbs, 0, -1),
+    seams.push(connectRims('body.neck', neck, ringIndices(0, neckSides, 0, -1),
       'body.torso', trunk.torso, ringIndices(torsoTop, profile.torso, 0, -1)));
-    seams.push(connectRims('body.neck', neck, ringIndices(neckTop, profile.limbs),
+    seams.push(connectRims('body.neck', neck, ringIndices(neckTop, neckSides),
       'body.head', head, ringIndices(0, headSides * 2)));
     for (const side of ['L', 'R'] as const) {
       const handName = `body.hand.${side}` as const, footName = `body.foot.${side}` as const;
       const armName = `body.arm.${side}` as const, legName = `body.leg.${side}` as const;
-      const wrist = { limb: bodyParts[armName], ring: ringIndices(bodyParts[armName].vertexCount - profile.limbs, profile.limbs) };
+      const wrist = { limb: bodyParts[armName], ring: ringIndices(bodyParts[armName].vertexCount - armSides, armSides) };
       const ankle = { limb: bodyParts[legName], ring: ringIndices(bodyParts[legName].vertexCount - profile.limbs, profile.limbs) };
       const hand = buildHand(anatomy, side, index, profile.hands, wrist);
       const showToes = blockout || anatomy.params['outfit.shoes'] === 'barefoot';
@@ -127,7 +129,7 @@ export function buildSurfaces(
       hair.name = 'hair';
       headDetails.add(hair);
       if (hair.children[0] instanceof Mesh) meshes.hair = hair.children[0];
-      for (const part of buildOutfit(anatomy, index, Math.max(22, profile.torso - 8))) {
+      for (const part of buildOutfit(anatomy, index, Math.max(22, profile.torso - 8), meshes, trunk.cageIndexCount)) {
         add(part.name, part.builder, materials[part.material], part.part);
       }
     }

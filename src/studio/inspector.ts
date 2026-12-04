@@ -4,6 +4,7 @@ import {
   POSE_PRESETS,
   boneLabel,
   inspectHuman,
+  inspectBodyBuild,
   inspectHand,
   type BoneId,
   type EnumParam,
@@ -459,6 +460,9 @@ export class Inspector {
       measurement.value = report.issues.length
         ? report.issues.map(issue => issue.part + ' · ' + issue.message).join('\n')
         : `${report.totals.skinnedVertices.toLocaleString()} skinned vertices · ${gaps.length} joint rims · maximum gap ${(Math.max(...gaps) * 1000).toFixed(3)} mm`;
+      const build = inspectBodyBuild(human);
+      measurement.value += ` · Rest chest / waist / hips ${[build.rest.chest, build.rest.waist, build.rest.hips].map(s => s.widthMm.toFixed(0)).join(' / ')} mm wide`
+        + ` · Upper arm ${build.rest.bicepsGirthMm.toFixed(0)} mm around · Folded edges in neck / left shoulder / right shoulder ${[build.neck, ...build.shoulders].map(s => s.foldedEdges).join(' / ')}`;
       for (const side of ['L', 'R'] as const) {
         if (human.getHandCurl(side) !== 1) continue;
         const hand = inspectHand(human, side);

@@ -91,7 +91,7 @@ leftRail.innerHTML = `
   </div>
   <div class="quality-row">
     <label for="framing">Frame</label>
-    <select id="framing"><option value="figure">Full figure</option><option value="head">Head</option><option value="hand.L">Left hand</option><option value="hand.R">Right hand</option><option value="foot.L">Left foot</option><option value="foot.R">Right foot</option></select>
+    <select id="framing"><option value="figure">Full figure</option><option value="head">Head</option><option value="torso">Upper body</option><option value="hand.L">Left hand</option><option value="hand.R">Right hand</option><option value="foot.L">Left foot</option><option value="foot.R">Right foot</option></select>
   </div>
   <div class="view-grid">
     <button class="view-button is-active" data-view="threeQuarter"><span>◩</span>3/4</button>
@@ -213,12 +213,15 @@ function frameSubject(force = false): void {
     framedHeight = height;
     return;
   }
-  const head = framing.value === 'head';
-  const height = head ? human.anatomy.head.height * 1.28 : Math.max(human.anatomy.height,
+  const head = framing.value === 'head', torso = framing.value === 'torso';
+  const { neckBaseY, hipY } = human.anatomy;
+  const height = head ? human.anatomy.head.height * 1.28 : torso ? (neckBaseY - hipY) * 1.35 : Math.max(human.anatomy.height,
     human.getLandmarkWorld('hand.R').y + human.anatomy.height * 0.035,
     human.getLandmarkWorld('hand.L').y + human.anatomy.height * 0.035);
-  scene.setFrameHeight(height, head ? human.getLandmarkWorld('head.center') : undefined);
-  if (force || head || Math.abs(height - framedHeight) > 0.001) scene.setView(scene.activeCameraView, true);
+  const center = torso ? new THREE.Vector3().lerpVectors(human.getLandmarkWorld('waist.L'), human.getLandmarkWorld('waist.R'), 0.5) : undefined;
+  if (center) center.y += (neckBaseY + hipY) / 2 - human.anatomy.waistY;
+  scene.setFrameHeight(height, head ? human.getLandmarkWorld('head.center') : center);
+  if (force || head || torso || Math.abs(height - framedHeight) > 0.001) scene.setView(scene.activeCameraView, true);
   framedHeight = height;
 }
 framing.addEventListener('change', () => frameSubject(true));

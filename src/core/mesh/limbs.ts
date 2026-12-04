@@ -31,12 +31,20 @@ function measuredLimb(anatomy: Anatomy, region: 'arm' | 'leg', side: Side, index
   const arm = region === 'arm';
   const a = anatomy.arms[side], l = anatomy.legs[side];
   const source = basis.recipe[region];
-  const rows = arm ? source : [...source.filter(row => row.t < LOWER_SHIN), { t: LOWER_SHIN, radii: limbRadii(source, LOWER_SHIN) }];
+  const rows = arm ? source.flatMap((row, i) => {
+    const next = source[i + 1];
+    if (!next || i < 2) return [row];
+    const t = (row.t + next.t) / 2;
+    return [row, { t, radii: limbRadii(source, t) }];
+  }) : [...source.filter(row => row.t < LOWER_SHIN), { t: LOWER_SHIN, radii: limbRadii(source, LOWER_SHIN) }];
   const scale = basis.limbScale(region);
   const stations: TubeStation[] = rows.map(row => {
     const axis = arm ? limbAxis(a.shoulder, a.elbow, a.wrist, row.t) : limbAxis(l.hip, l.knee, l.ankle, row.t);
     return { center: axis.origin, tangent: axis.tangent, radiusX: 0, radiusZ: 0,
-      radial: angle => scale * radialAt(row.radii, side === 'L' ? angle : -angle) };
+      radial: angle => {
+        const local = side === 'L' ? angle : -angle;
+        return scale * radialAt(row.radii, local) * anatomy.build.limbGain(region, row.t, local);
+      } };
   });
   return buildTubeWithBones(stations, { sides, weightAt: (_x, _y, _z, i) => (arm ? armWeights : legWeights)(rows[i].t, side) }, index);
 }
@@ -51,7 +59,12 @@ export function buildArm(
   const arm = anatomy.arms[side];
   const h = anatomy.height;
   const s = side === 'L' ? 1 : -1;
-  const sections = arm.stations.filter(section => section.t >= 0.18);
+  const armRows = arm.stations.filter(section => section.t >= 0.18);
+  const sections = armRows.flatMap((row, i) => {
+    const next = armRows[i + 1];
+    return next ? [row, { t: (row.t + next.t) / 2, radius: (row.radius + next.radius) / 2,
+      outer: (row.outer + next.outer) / 2 }] : [row];
+  });
   const stations: TubeStation[] = sections.map((station) => {
     const center = pointOnPath(arm.shoulder, arm.elbow, arm.wrist, station.t);
     center.x += s * station.outer * 0.55;
@@ -61,7 +74,7 @@ export function buildArm(
       radiusX: radius + station.outer * 0.45,
       radiusZ: radius,
       exponent: 2.02,
-      angleOffset: 0,
+      radiusScale: angle => anatomy.build.limbGain('arm', station.t, s * angle),
     };
   });
 
@@ -121,6 +134,7 @@ export function buildLeg(
       center,
       radiusX: station.radius,
       radiusZ: station.radius,
+      radiusScale: angle => anatomy.build.limbGain('leg', station.t, s * angle),
       frontScale: station.front,
       backScale: station.back,
       exponent: 2.08,
