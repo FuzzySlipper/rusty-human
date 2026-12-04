@@ -25,6 +25,7 @@ export type HairStyle =
 export type TopStyle = 'tee' | 'longsleeve' | 'tank' | 'none';
 export type BottomStyle = 'jeans' | 'shorts' | 'none';
 export type ShoeStyle = 'sneakers' | 'boots' | 'barefoot';
+export const NEUTRAL_BUST_VOLUME = 0.18;
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'beard';
 
 /** Anchors the studio can project to the screen and attach drag handles to. */
@@ -257,6 +258,10 @@ export const PARAMS: readonly ParamDef[] = [
     'Shapes a narrower waist between a fuller bust and wider hips.',
     'Paired bust contours, waist, pelvis, glutes and upper thighs.',
     { display: 'percent' }),
+  n('body.chestShape', 'Bust volume', 'body', 'Shape', NEUTRAL_BUST_VOLUME, 0, 1, 0.01,
+    'Adjusts breast fullness from a shallow chest through to a pronounced heroic profile.',
+    'Paired breast volume, upper slope, lower curve and fitted clothing.',
+    { display: 'percent' }),
   n('body.fat', 'Body fat', 'body', 'Shape', 0.3, 0, 1, 0.01,
     'Soft tissue volume layered over the muscle frame.',
     'Waist, belly, hips, upper arms, thighs and face fullness.',
@@ -279,10 +284,6 @@ export const PARAMS: readonly ParamDef[] = [
       display: 'percent',
       handle: { landmark: 'chest.front', axis: 'z', gain: 1.8 },
     }),
-  n('body.chestShape', 'Chest contour', 'body', 'Torso', 0.18, 0, 1, 0.01,
-    'Rounds the pectoral mass. Low is flat and athletic, high is fuller.',
-    'Chest front profile and lower-pectoral fold.',
-    { display: 'percent' }),
   n('body.waistWidth', 'Waist width', 'body', 'Torso', 1, 0.82, 1.18, 0.005,
     'Narrowest point between ribcage and hips.',
     'Waist ring and the shirt/pants transition.',

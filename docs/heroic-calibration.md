@@ -33,15 +33,17 @@ The torso chart measures paired front-facing depths from the abdomen to the uppe
 
 The dancer’s hip and upper-arm joints register the torso below the hood. The exposed waist sets the width scale. Four chest cuts measure the covered bust envelope, so its width and forward projection are artistic guides. Paired posterior probes run across the outer seat, clear of the hanging centre panel. Five outward spokes at eight femur stations measure the skin visible on the lateral thighs.
 
-The hourglass control lowers the waist, rounds the lower bust and distributes hip fullness across the glutes and upper thighs. The outer thigh tapers independently of the seat and blends back into the base leg before the knee. [Original preset](../shots/heroic-calibration/dancer-before.png) · [Calibrated preset](../shots/heroic-calibration/dancer.png)
+The dancer's proportions correspond to **Heroic feminine** with **Bust volume at 18%** and **Hourglass at 100%**. The preset opens at 75% bust volume, with room to increase the projection and round the underside further. The hips, glutes and upper thighs follow the Hourglass control. [Dancer calibration](../shots/heroic-calibration/dancer.png) · [Current preset](../shots/body-builds/heroic-feminine.png) · [Maximum bust](../shots/body-builds/bust-maximum.png)
 
-| Measurement | Reference | Previous preset | Calibrated preset |
-| --- | ---: | ---: | ---: |
-| Bust / waist | 1.407 | 1.296 | 1.400 |
-| Hips / waist | 1.844 | 2.066 | 1.843 |
-| Bust projection / waist | 0.226 | 0.239 | 0.226 |
-| Seat projection / waist | 0.360 | 0.563 | 0.363 |
-| Waist level, hip to shoulder | 0.375 | 0.449 | 0.391 |
-| Outer thigh / femur length | 0.210 | 0.212 | 0.211 |
+| Measurement | Reference | Previous preset | Dancer setting (18%) | Heroic feminine (75%) |
+| --- | ---: | ---: | ---: | ---: |
+| Bust / waist | 1.407 | 1.296 | 1.402 | 1.447 |
+| Hips / waist | 1.844 | 2.066 | 1.844 | 1.850 |
+| Bust projection / waist | 0.226 | 0.239 | 0.226 | 0.392 |
+| Seat projection / waist | 0.360 | 0.563 | 0.363 | 0.363 |
+| Waist level, hip to shoulder | 0.375 | 0.449 | 0.391 | 0.391 |
+| Outer thigh / femur length | 0.210 | 0.212 | 0.211 | 0.211 |
 
 The previous column uses the same measurement on commit `bf0d737`. All values are dimensionless. Muscle relief is the forward distance of the paired muscle probes relative to the midline, divided by waist width. Waist level runs from zero at the hip joints to one at the shoulders. [Profile regressions](../test/heroic-calibration.test.ts)
+
+For a physical measurement in the studio, choose **Pose → Check current pose**. The factory samples the resting skin halfway across each side of the ribcage. It measures how far the bust projects beyond a line joining the lower ribs and upper chest at that same lateral position. On the 1.75 m Heroic feminine figure at high mesh density, this gives 78 mm at 18%, 89 mm at 50%, 120 mm at 75% and 161 mm at 100%. The chest panel adds samples around and up each breast, with shared vertices along its joins to the original torso. [Maximum side view](../shots/body-builds/bust-maximum-side.png) · [Volume and pose regressions](../test/bust-volume.test.ts)

@@ -114,6 +114,12 @@ export function buildTorso(
   }
   const cageIndexCount = refineAnteriorTorso(torso, anatomy, sides, coarseCageEnd, boneIndex);
   for (const mesh of [torso, limbs['body.leg.L'], limbs['body.leg.R']]) shapePelvis(mesh, anatomy);
+  if (anatomy.bust.gain) for (const mesh of [torso, limbs['body.arm.L'], limbs['body.arm.R']]) {
+    for (let i = 0; i < mesh.positions.length; i += 3) {
+      const p = anatomy.bust.point(mesh.positions[i], mesh.positions[i+1], mesh.positions[i+2]);
+      mesh.positions[i] = p.x; mesh.positions[i+1] = p.y; mesh.positions[i+2] = p.z;
+    }
+  }
   for (const side of ['L', 'R'] as const) fitOuterThigh(limbs[`body.leg.${side}`], anatomy, side);
   return { torso, limbs, seams, cageIndexCount };
 }

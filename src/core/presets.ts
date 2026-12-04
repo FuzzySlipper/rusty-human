@@ -28,7 +28,7 @@ export const PRESETS: readonly HumanPreset[] = [
     'body.waistWidth': 1.16, 'body.shoulderWidth': 0.99, 'body.neckGirth': 1.10, 'head.jawWidth': 1.06, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
   preset('heroic-feminine', 'Heroic feminine', 'Full bust and hips with a defined waist', '1.75 m · heroic hourglass', {
-    'frame.basis': 'hm08', 'frame.height': 1.75, 'body.hourglass': 1, 'body.muscle': 0.35,
+    'frame.basis': 'hm08', 'frame.height': 1.75, 'body.hourglass': 1, 'body.chestShape': 0.75, 'body.muscle': 0.35,
     'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
   preset('athlete', 'Athlete', 'Trained, broad and lean', '1.86 m · muscular · low fat', {

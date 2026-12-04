@@ -120,6 +120,7 @@ async function main() {
     }
     const shape = report.bodyBuild[0].rest;
     console.log(`  build   chest/waist/hip widths ${[shape.chest, shape.waist, shape.hips].map(s => s.widthMm.toFixed(0)).join('/')} mm, upper-arm circumference ${shape.bicepsGirthMm.toFixed(0)} mm`);
+    console.log(`  bust    left/right projection above rib wall ${shape.bust.sides.map(s => s.peak?.projectionMm.toFixed(1) ?? '—').join('/')} mm, ${shape.bust.anteriorTriangles} anterior chest triangles`);
     for (const pose of report.bodyBuild) console.log(`  ${pose.pose} neck/left shoulder/right shoulder folded edges ${[pose.neck, ...pose.shoulders].map(s => s.foldedEdges).join('/')}, jaw rim p95 ${pose.jawJoin.p95TurnDeg.toFixed(1)}°`);
     for (const ear of report.bodyBuild[0].ears) console.log(`  ear.${ear.side}  rim to bowl ${ear.rimToBowlMm.toFixed(1)} mm, posterior return ${ear.posteriorReturnMm.toFixed(1)} mm`);
     console.log(`  clip    elbow ${report.clip.degrees.toFixed(1)}°, hand travel ${(report.clip.handTravel * 100).toFixed(1)} cm`);

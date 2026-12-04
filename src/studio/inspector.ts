@@ -314,7 +314,7 @@ export class Inspector {
           content.appendChild(element('div', 'section-label', currentSection));
         }
         content.appendChild(this.createParamRow(def));
-        if (def.id === 'body.hourglass') {
+        if (def.id === 'body.chestShape') {
           this.reference = new HeroicComparisonControl(this.options.getHuman);
           content.appendChild(this.reference.element);
         }
@@ -474,6 +474,8 @@ export class Inspector {
       measurement.value += ` · Rest chest / waist / hips ${[build.rest.chest, build.rest.waist, build.rest.hips].map(s => s.widthMm.toFixed(0)).join(' / ')} mm wide`
         + ` · Upper arm ${build.rest.bicepsGirthMm.toFixed(0)} mm around · Folded edges in neck / left shoulder / right shoulder ${[build.neck, ...build.shoulders].map(s => s.foldedEdges).join(' / ')}`;
       measurement.value += ` · Jaw-to-neck rim p95 ${build.jawJoin.p95TurnDeg.toFixed(1)}°`;
+      const bust = build.rest.bust.sides.map(s => s.peak?.projectionMm.toFixed(0) ?? '—');
+      measurement.value += ` · Rest bust projection, left / right ${bust.join(' / ')} mm`;
       if (build.ears.length) measurement.value += ` · Left / right ear rim to bowl ${build.ears.map(ear => ear.rimToBowlMm.toFixed(1)).join(' / ')} mm`;
       for (const side of ['L', 'R'] as const) {
         if (human.getHandCurl(side) !== 1) continue;

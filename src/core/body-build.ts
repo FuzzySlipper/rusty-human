@@ -1,6 +1,6 @@
 import type { TorsoRing } from './anatomy';
 import { heroicReferences, warriorFrontRelief, warriorPanelWidth } from './recipes/heroic';
-import type { HumanParams } from './params';
+import { NEUTRAL_BUST_VOLUME, type HumanParams } from './params';
 import { gaussian, smoothstep, superellipse } from './mesh/geometry';
 
 /** Shared mass displacement used by skin and by every garment shell. */
@@ -49,6 +49,8 @@ function torsoDriverOffset(
  * consume the resulting section after the build controls have shaped it. */
 export function proceduralTrunk(ring: TorsoRing, h: number, t: number, lowPelvis: number, params: HumanParams): TorsoRing {
   const fat = params['body.fat'];
+  const shallowChest = (1 - smoothstep(0, NEUTRAL_BUST_VOLUME, params['body.chestShape']))
+    * gaussian(t - 0.67, 0.12) * smoothstep(0.42, 0.54, t);
   return { ...ring, outline: angle => {
     const base = superellipse(angle, ring.halfWidth, ring.frontDepth, ring.backDepth, ring.exponent);
     const offset = torsoDriverOffset(angle, ring, h, fat);
@@ -58,7 +60,8 @@ export function proceduralTrunk(ring: TorsoRing, h: number, t: number, lowPelvis
     const abdomen = gaussian(t - 0.46, 0.14) * (gaussian(x - 0.30, 0.23) - 0.4 * gaussian(x, 0.095));
     const ribArch = gaussian(t - (0.48 + 0.13 * (1 - x)), 0.042) * gaussian(x - 0.45, 0.32);
     return { x: base.x + offset.x, y: -h * lowPelvis * (0.024 * front * front + 0.012 * back * back),
-      z: base.z + offset.z - back * lumbar * (0.002 + fat * 0.004) * h + h * relief * front * (0.0065 * abdomen - 0.0048 * ribArch) };
+      z: base.z + offset.z - back * lumbar * (0.002 + fat * 0.004) * h + h * relief * front * (0.0065 * abdomen - 0.0048 * ribArch)
+        - h * 0.007 * shallowChest * front * gaussian(x - 0.5, 0.28) };
   } };
 }
 
@@ -67,15 +70,22 @@ export function proceduralTrunk(ring: TorsoRing, h: number, t: number, lowPelvis
 export class BodyBuild {
   readonly muscle: number;
   readonly curves: number;
+  private readonly bustVolume: number;
+  readonly bustGain: number;
   readonly shoulderSpan: number;
   readonly heroic: number;
   private readonly definition: number;
+  private readonly wideRibs: number;
 
   constructor(params: HumanParams) {
     this.heroic = params['body.heroicMuscle'];
     this.definition = this.heroic ** 2 * (1 - 0.60 * Math.max(0, params['body.fat'] - 0.30));
     this.muscle = this.heroic + 0.36 * Math.max(0, (params['body.muscle'] - 0.42) / 0.58);
     this.curves = params['body.hourglass'];
+    this.bustVolume = params['body.chestShape'];
+    const fullness = Math.max(0, (this.bustVolume - NEUTRAL_BUST_VOLUME) / (1 - NEUTRAL_BUST_VOLUME));
+    this.bustGain = fullness * fullness * (2 - fullness);
+    this.wideRibs = smoothstep(1, 1.12, params['body.chestWidth']);
     this.shoulderSpan = 1 + 0.16 * this.muscle - 0.050 * this.heroic ** 2 * (1 - this.curves) - 0.025 * this.curves * Math.max(0, 1 - this.muscle);
   }
 
@@ -129,7 +139,7 @@ export class BodyBuild {
 
   /** t runs from the hip joint to the shoulder joint. Width changes follow
    * the ribcage and pelvis. Paired anterior volumes blend into the sternum. */
-  trunk(ring: TorsoRing, t: number, h: number, chestContour: number, shoulderY: number): TorsoRing {
+  trunk(ring: TorsoRing, t: number, h: number, shoulderY: number, shoulderX: number): TorsoRing {
     const m = this.muscle, c = this.curves;
     const collar = 1 - smoothstep(0.99, 1.13, t);
     const waist = gaussian(t - 0.40, 0.16);
@@ -142,6 +152,11 @@ export class BodyBuild {
     const source = heroicReferences.warrior.ratios;
     const refWaist = shoulderY * source.waistPerSupport, v = (t - 0.43) / 0.57;
     const panel = warriorPanelWidth(refWaist, shoulderY * source.shoulderPerSupport, v);
+    const baseBust = c * smoothstep(0, NEUTRAL_BUST_VOLUME, this.bustVolume) * (1 - this.bustGain);
+    // A wide ribcage has to taper underneath its shoulder joint on both
+    // sides of the armhole, including when chest width and muscle are stacked.
+    const armhole = smoothstep(0.57, 0.76, t) * (1 - smoothstep(0.99, 1.14, t));
+    const clearance = this.wideRibs * armhole * Math.max(0, ring.halfWidth * width - shoulderX * 0.83);
     const outline = (angle: number) => {
       const base = ring.outline!(angle);
       const x = Math.sin(angle), cos = Math.cos(angle), front = Math.max(0, cos);
@@ -151,7 +166,6 @@ export class BodyBuild {
       const lowerPole = 0.643 + 0.045 * lateral - 0.145 * gaussian(lateral - 0.54, 0.31);
       const bust = paired(0.575, 0.30) * gaussian(t - (0.658 + 0.048 * lateral), 0.15)
         * smoothstep(lowerPole - 0.031, lowerPole + 0.109, t);
-      const contour = paired(0.55, 0.30) * gaussian(t - (0.725 + 0.025 * x * x), 0.105);
       const pecBase = gaussian(t - (0.80 + 0.07 * x * x), 0.145);
       const insertion = 0.725 + 0.09 * lateral - 0.065 * gaussian(lateral - 0.42, 0.28);
       const pecShelf = smoothstep(insertion - 0.065, insertion + 0.070, t) * (1 - smoothstep(0.83, 1.07, t));
@@ -161,14 +175,15 @@ export class BodyBuild {
       const flank = h * c * 0.010 * gaussian(t - 0.40, 0.19) * Math.max(0, -cos);
       const sternum = gaussian(x, 0.15) * gaussian(t - 0.68, 0.12);
       const clavicle = gaussian(t - (0.99 + 0.052 * lateral), 0.029) * gaussian(lateral - 0.48, 0.30);
-      const z = base.z * depth - flank + detail + h * front * (bust * 0.035 * c + 0.022 * chestContour * contour
-        + 0.026 * m * pec - c * 0.010 * sternum + 0.004 * this.definition * clavicle);
-      const lateralBust = h * 0.011 * c * x ** 3 * smoothstep(-0.55, 0.22, cos) * gaussian(t - 0.655, 0.105)
+      const z = base.z * depth - flank + detail + h * front * (bust * 0.035 * baseBust
+        + 0.026 * m * pec - baseBust * 0.010 * sternum + 0.004 * this.definition * clavicle);
+      const lateralBust = h * 0.011 * baseBust * x ** 3 * smoothstep(-0.55, 0.22, cos) * gaussian(t - 0.655, 0.105)
         * (1 - smoothstep(0.675, 0.84, t));
-      const fullness = c * bust * front;
-      return { x: base.x * width + lateralBust + h * 0.029 * fullness * x,
+      const fullness = baseBust * bust * front;
+      return { x: base.x * width + lateralBust + h * 0.029 * fullness * x
+          - x * Math.sqrt(lateral) * clearance,
         y: (base.y ?? 0) - h * 0.009 * fullness, z };
     };
-    return { ...ring, halfWidth: ring.halfWidth * width, frontDepth: outline(0).z, backDepth: -outline(Math.PI).z, outline };
+    return { ...ring, halfWidth: ring.halfWidth * width - clearance, frontDepth: outline(0).z, backDepth: -outline(Math.PI).z, outline };
   }
 }

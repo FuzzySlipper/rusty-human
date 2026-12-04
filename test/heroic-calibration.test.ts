@@ -16,8 +16,8 @@ describe('reference-calibrated heroic controls', () => {
     }
   });
 
-  test('the dancer matches the bust, exposed waist, lateral seat and thigh profiles', () => {
-    const report = compareHeroicBuild('dancer');
+  test('the dancer setting matches the bust, exposed waist, lateral seat and thigh profiles', () => {
+    const report = compareHeroicBuild('dancer', { params: { 'body.chestShape': 0.18 } });
     expect(report.referenceForward[2]).toBeGreaterThan(0.99);
     for (const m of report.measurements) {
       const tolerance = m.id === 'waistLevel' ? 0.035 : m.id === 'outerThighPerFemur' ? 0.008 : 0.045;

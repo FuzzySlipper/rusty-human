@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { earBed } from './auricle';
 import type { Anatomy, HeadRing, TorsoRing } from '../anatomy';
-import type { HumanParams, LandmarkId } from '../params';
+import { NEUTRAL_BUST_VOLUME, type HumanParams, type LandmarkId } from '../params';
 import type { Side } from '../rig/bones';
 import { gaussian, smoothstep } from '../mesh/geometry';
 import { interpolate, lidHeights, limbAxis, limbRadii, patchDepth, radialAt, sectionAt, sectionDepth, skullRadius, skullSection, type SkullSection, type Marker, type MeasuredRecipe, type XYZ } from './measured';
@@ -164,13 +164,19 @@ export class MeasuredBasis {
     widthScale = interpolate(widthScale, p['body.neckGirth'], smoothstep(0, 1, collar));
     // Substantial chest edits build on the rib wall. Fade the donor's
     // original breast prominence into the new pectoral or bust contour.
-    const sculpt = Math.min(1, p['body.heroicMuscle'] + p['body.hourglass']);
+    const bust = p['body.chestShape'];
+    const sculpt = Math.min(1, p['body.heroicMuscle'] + p['body.hourglass']
+      + (bust < NEUTRAL_BUST_VOLUME ? 1 - smoothstep(0, NEUTRAL_BUST_VOLUME, bust) : smoothstep(NEUTRAL_BUST_VOLUME, 0.85, bust)));
     const chestBand = sculpt * smoothstep(0.54, 0.68, t) * (1 - smoothstep(0.82, 1.0, t));
     const wallLow = chestBand > 0 ? sectionAt(this.recipe.trunk, interpolate(landmarksMm.hip[1], landmarksMm.shoulder[1], 0.55)) : undefined;
     const wallHigh = chestBand > 0 ? sectionAt(this.recipe.trunk, interpolate(landmarksMm.hip[1], landmarksMm.shoulder[1], 0.97)) : undefined;
+    // The source abruptly reaches shoulder breadth where its arm joins the
+    // torso. Continue the anterior rib width smoothly through that interval.
+    const breastBed = smoothstep(NEUTRAL_BUST_VOLUME, 0.75, bust) * smoothstep(0.55, 0.69, t) * (1 - smoothstep(0.9, 0.99, t));
+    const wallWidth = wallLow && wallHigh ? interpolate(wallLow.halfWidth, wallHigh.halfWidth, smoothstep(0.55, 0.97, t)) : row.halfWidth;
     const middle = (row.front[0] + row.back[0]) / 2;
     const frontScale = 1 + fat * 0.13 + (p['body.belly'] - 0.2) * 0.23 * gaussian(t - 0.37, 0.22)
-      + (p['body.chestDepth'] - 1 + (p['body.chestShape'] - 0.18) * 0.12) * gaussian(t - 0.76, 0.22);
+      + (p['body.chestDepth'] - 1) * gaussian(t - 0.76, 0.22);
     const backScale = 1 + fat * 0.1 + (p['body.glutes'] - 0.45) * 0.20 * gaussian(t, 0.24);
     const halfWidth = row.halfWidth * this.unit * widthScale;
     return { ...ring, halfWidth, centerZ: middle * this.unit, exponent: 2,
@@ -182,7 +188,9 @@ export class MeasuredBasis {
           const wall = interpolate(sectionDepth(wallLow, sin, true), sectionDepth(wallHigh, sin, true), (t - 0.55) / 0.42);
           depth = interpolate(depth, wall, chestBand * smoothstep(0, 0.55, Math.cos(angle)));
         }
-        return { x: halfWidth * sin, z: (depth - middle) * this.unit * (front ? frontScale : backScale) };
+        const width = front && breastBed > 0
+          ? interpolate(row.halfWidth, wallWidth, breastBed * smoothstep(0, 0.47, Math.cos(angle))) * this.unit * widthScale : halfWidth;
+        return { x: width * sin, z: (depth - middle) * this.unit * (front ? frontScale : backScale) };
       },
     };
   }
@@ -203,7 +211,6 @@ export function placeMeasuredHandles(plan: Anatomy, basis: MeasuredBasis) {
   place('head.center', plan.head.center);
   place('crown', new Vector3(0, plan.crownY, plan.head.sectionAt(0).centerZ));
   place('nose.tip', ringPoint(plan.head.sectionAt(basis.noseLevel + (plan.params['head.noseLength'] - 1) * 0.14), 0));
-  place('chest.front', ringPoint(trunkAt(plan.chestY), 0));
   place('belly.front', ringPoint(trunkAt(plan.waistY), 0));
   for (const side of ['L', 'R'] as const) {
     const sign = side === 'L' ? 1 : -1, angle = sign * Math.PI / 2;

@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { BodyBuild, proceduralTrunk } from './body-build';
+import { BustPlan } from './bust';
 import { facialRelief, MOUTH_LEVEL, type FacePlanes } from './face-surface';
 import { earWindow, type AuriclePlan } from './recipes/auricle';
 import { MeasuredBasis, placeMeasuredHandles } from './recipes/basis';
@@ -222,6 +223,9 @@ export interface Anatomy {
   neckRadius: number;
   torsoRings: TorsoRing[];
   torsoCage: TorsoRing[];
+  bust: BustPlan;
+  /** Sample the skin plan between original cage rows, before socket fitting. */
+  torsoSectionAt: (row: number) => TorsoRing;
   shoulderOpening: { bottom: number; top: number };
   arms: Record<Side, ArmSpec>;
   legs: Record<Side, LegSpec>;
@@ -282,7 +286,6 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const fat = params['body.fat'];
   const gluteP = params['body.glutes'];
   const bellyP = params['body.belly'];
-  const chestShape = params['body.chestShape'];
 
   const headHeight = (measured ? h - measured.joint('chin').y : h * 0.128) * headSize * headHH;
   const crownY = h;
@@ -304,6 +307,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
 
   const neckRadius = h * 0.031 * params['body.neckGirth'] * (1 + muscle * 0.12 + fat * 0.08);
   const shoulderHalfWidth = h * 0.113 * params['body.shoulderWidth'] * (1 + muscle * 0.055 + fat * 0.012);
+  const shoulderPivotX = (measured ? measured.joint('shoulder').x * params['body.shoulderWidth'] : shoulderHalfWidth) * build.shoulderSpan;
   const chestHalfWidth = h * 0.097 * params['body.chestWidth'] * (1 + muscle * 0.07 + fat * 0.035);
   const waistHalfWidth = h * 0.083 * params['body.waistWidth'] * (1 + fat * 0.18 - muscle * 0.03);
   const hipHalfWidth = h * 0.102 * params['body.hipWidth'] * (1 + fat * 0.09 + muscle * 0.02);
@@ -312,7 +316,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const hipBack = h * 0.072 * (1 + fat * 0.22 + gluteP * 0.22);
   const waistFront = h * 0.068 * (1 + fat * 0.25 + bellyP * 0.28);
   const waistBack = h * 0.066 * (1 + fat * 0.12);
-  const chestFront = h * 0.078 * params['body.chestDepth'] * (1 + muscle * 0.1 + fat * 0.07 + chestShape * 0.06);
+  const chestFront = h * 0.078 * params['body.chestDepth'] * (1.0108 + muscle * 0.1 + fat * 0.07);
   const chestBack = h * 0.074 * params['body.chestDepth'] * (1 + muscle * 0.06 + fat * 0.05);
   const shoulderFront = chestFront * 0.82;
   const shoulderBack = chestBack * 0.86;
@@ -346,29 +350,33 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   const sections = torsoRings.splice(0);
   const subdivisions = 3;
   const shaftSteps = measured ? 8 : subdivisions;
-  for (let i = 0; i + 1 < sections.length; i++) {
+  const armholeRow = bottomOfArmhole * shaftSteps;
+  const lastRow = armholeRow + (sections.length - 1 - bottomOfArmhole) * subdivisions;
+  const torsoSectionAt = (row: number): TorsoRing => {
+    const station = row < armholeRow ? row / shaftSteps : bottomOfArmhole + (row - armholeRow) / subdivisions;
+    const i = Math.min(Math.floor(station), sections.length - 2), t = station - i;
     const a = sections[i], b = sections[i + 1];
     const prev = sections[Math.max(0, i - 1)], next = sections[Math.min(sections.length - 1, i + 2)];
-    const steps = i < bottomOfArmhole ? shaftSteps : subdivisions;
-    for (let j = 0; j < steps; j++) {
-      const t = j / steps;
-      const field = (key: Exclude<keyof TorsoRing, 'outline'>) => sectionValue(prev[key], a[key], b[key], next[key], a.y - prev.y, b.y - a.y, next.y - b.y, t);
-      torsoRings.push(torsoRing(lerp(a.y, b.y, t), field('halfWidth'), field('frontDepth'), field('backDepth'), field('centerZ'), field('exponent'), {
-        pec: field('pec') * (0.55 + muscle * 0.65), lat: field('lat'), trap: field('trap'),
-        belly: field('belly') * (0.18 + 0.52 * fat + 0.62 * bellyP), glute: field('glute') * (0.38 + 0.70 * gluteP),
-      }));
-    }
-  }
-  torsoRings.push(sections[sections.length - 1]);
-  torsoRings = torsoRings.map(r => {
+    const field = (key: Exclude<keyof TorsoRing, 'outline'>) => sectionValue(prev[key], a[key], b[key], next[key], a.y - prev.y, b.y - a.y, next.y - b.y, t);
+    const r = torsoRing(lerp(a.y, b.y, t), field('halfWidth'), field('frontDepth'), field('backDepth'), field('centerZ'), field('exponent'), {
+      pec: field('pec') * (0.55 + muscle * 0.65), lat: field('lat'), trap: field('trap'),
+      belly: field('belly') * (0.18 + 0.52 * fat + 0.62 * bellyP), glute: field('glute') * (0.38 + 0.70 * gluteP),
+    });
     const base = measured ? measured.trunkSection(r, hipY, shoulderY, neckBaseY)
       : proceduralTrunk(r, h, (r.y - torsoBottomY) / (torsoTopY - torsoBottomY),
         1 - smoothstep(torsoBottomY, hipY + h * 0.045, r.y), params);
-    return build.trunk(base, (r.y - hipY) / (shoulderY - hipY), h, Math.max(0, chestShape - 0.18), shoulderY);
-  });
-
-  const torsoCage = torsoRings;
-  torsoRings = torsoCage.map(r => build.pelvisSection(r, hipY, shoulderY - hipY, h));
+    return build.trunk(base, (r.y - hipY) / (shoulderY - hipY), h, shoulderY, shoulderPivotX);
+  };
+  const torsoCage = Array.from({ length: lastRow + 1 }, (_, row) => torsoSectionAt(row));
+  const chestWall = torsoCage[armholeRow];
+  const wallAt = (t: number) => {
+    const ring = torsoCage.find(r => r.y >= hipY + t * (shoulderY - hipY))!;
+    return ring.centerZ + ring.frontDepth;
+  };
+  const bust = new BustPlan(build.bustGain, { height: h, hipY, trunkLength: shoulderY - hipY,
+    halfWidth: Math.min(chestWall.halfWidth, shoulderPivotX), centerZ: chestWall.centerZ,
+    lowerWallZ: wallAt(0.49), upperWallZ: wallAt(0.98) });
+  torsoRings = torsoCage.map(r => bust.section(build.pelvisSection(r, hipY, shoulderY - hipY, h)));
 
   // ── Skeleton positions ────────────────────────────────────────────────────
   const joints = new Map<BoneId, Vector3>();
@@ -736,7 +744,9 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
   lm('eye.R', 'head', new Vector3(-eyeXBase - eyeRadius * 0.9, eyeY - headBoneY, eyeZBase + eyeRadius * 0.5));
   lm('nose.tip', 'head', new Vector3(0, noseTipY - headBoneY, noseTipZ));
   lm('neck', 'neck', new Vector3(0, 0, h * 0.028));
-  lm('chest.front', 'chest', new Vector3(0, h * 0.012, chestFront + h * 0.004));
+  const chestRing = torsoRings.reduce((a, b) => Math.abs(a.y - chestY) < Math.abs(b.y - chestY) ? a : b);
+  const sternum = chestRing.outline!(0);
+  lm('chest.front', 'chest', new Vector3(sternum.x, chestRing.y + (sternum.y ?? 0), chestRing.centerZ + sternum.z).sub(joints.get('chest')!));
   lm('belly.front', 'spine', new Vector3(0, -h * 0.012, waistFront + h * 0.008));
   for (const side of SIDES) {
     const s = sideSign(side);
@@ -780,7 +790,7 @@ export function deriveAnatomy(params: HumanParams, suppliedRecipe?: MeasuredReci
     torsoTopY,
     shoulderHalfWidth: shoulderHalfWidth * build.shoulderSpan,
     neckRadius,
-    torsoCage, torsoRings,
+    torsoCage, torsoSectionAt, torsoRings, bust,
     shoulderOpening: { bottom: bottomOfArmhole * shaftSteps, top: bottomOfArmhole * shaftSteps + (topOfArmhole - bottomOfArmhole) * subdivisions },
     arms,
     legs,

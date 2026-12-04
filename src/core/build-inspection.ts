@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import type { HumanModel } from './human';
 import { inspectEars } from './ear-inspection';
+import { inspectBust } from './bust-inspection';
 import { surfaceTurns } from './surface-turns';
 
 /** Physical cross sections of the generated mesh in bind space, plus crease
@@ -52,5 +53,7 @@ export function inspectBodyBuild(human: HumanModel) {
     return { side, ...surfaceTurns(human, ['body.torso', `body.arm.${side}`], (x, y) =>
       s * (x - pivot.x) > -h * 0.045 && y > pivot.y - h * 0.065 && y < pivot.y + h * 0.05) };
   });
-  return { rest: { shoulderJointWidthMm: 1000 * arm.shoulder.distanceTo(anatomy.arms.R.shoulder), chest: section(anatomy.chestY), waist: section(anatomy.waistY), hips: section(anatomy.hipY), bicepsGirthMm }, neck, jawJoin, shoulders, ears: inspectEars(human) };
+  return { rest: { shoulderJointWidthMm: 1000 * arm.shoulder.distanceTo(anatomy.arms.R.shoulder),
+    chest: section(anatomy.chestY), bust: inspectBust(trunk, anatomy), waist: section(anatomy.waistY),
+    hips: section(anatomy.hipY), bicepsGirthMm }, neck, jawJoin, shoulders, ears: inspectEars(human) };
 }
