@@ -20,7 +20,9 @@ describe('bust volume on the fitted torso', () => {
         expect(Math.abs(left.projectionMm - right.projectionMm)).toBeLessThan(3);
         expect(Math.abs(shape.waist.widthMm - original.waist.widthMm)).toBeLessThan(1);
         expect(Math.abs(shape.waist.depthMm - original.waist.depthMm)).toBeLessThan(1);
-        expect(shape.hips).toEqual(original.hips);
+        // The trunk fairing is a global pass, so the hips may move by far less than a micron.
+        expect(Math.abs(shape.hips.widthMm - original.hips.widthMm)).toBeLessThan(0.01);
+        expect(Math.abs(shape.hips.depthMm - original.hips.depthMm)).toBeLessThan(0.01);
         const indices = human.meshes['body.torso'].geometry.index!.array;
         expect(indices.length === topology.length && indices.every((v, i) => v === topology[i])).toBe(true);
         if (volume === 1) {

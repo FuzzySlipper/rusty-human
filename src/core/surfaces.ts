@@ -12,9 +12,14 @@ import { roundJaw } from './mesh/jaw';
 import { buildNeck, buildTorso } from './mesh/torso';
 import { connectRims, ringIndices, smoothSeam, type BodySeam } from './mesh/junctions';
 import type { MeshBuilder } from './mesh/geometry';
+import { fairSkin } from './mesh/skin-fairing';
 import { IDENTITY_BIND_MATRIX, type BuiltSkeleton } from './rig/skeleton';
 
 export type HumanQuality = 'low' | 'medium' | 'high';
+
+/** Taubin sweeps over the joined trunk and neck (see `fairSkin`). The limb
+ * tubes are coarse lofts without the ripple, and stay pinned at their rims. */
+const SKIN_FAIRING = 30;
 export type SurfaceMode = 'blockout' | 'styled';
 
 const QUALITY = {
@@ -125,6 +130,9 @@ export function buildSurfaces(
       if (seam.sourcePart === 'body.torso') seam.sourceIndices = seam.sourceIndices.map(i => torsoIndex[i]);
       if (seam.targetPart === 'body.torso') seam.targetIndices = seam.targetIndices.map(i => torsoIndex[i]);
     }
+    const faired = ['body.torso', 'body.neck'];
+    fairSkin(faired.map(name => bodyParts[name]),
+      Object.keys(bodyParts).filter(name => !faired.includes(name)).map(name => bodyParts[name]), SKIN_FAIRING);
     for (const [name, builder] of Object.entries(bodyParts)) add(name, builder, materials.skin, name.slice(5));
     for (const seam of seams) smoothSeam(meshes[seam.sourcePart].geometry, meshes[seam.targetPart].geometry, seam);
     const face = buildFace(anatomy, materials, blockout);

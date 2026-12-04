@@ -27,7 +27,7 @@ function panelTile(mesh: MeshBuilder, across: number, up: number, vertex: (x: nu
  * The original ribs, armhole and collar still supply their fitted vertices. */
 export function refineAnteriorTorso(mesh: MeshBuilder, anatomy: Anatomy, sides: number, cageEnd: number,
   boneIndex: ReadonlyMap<BoneId, number>) {
-  const { torsoCage, hipY, shoulderY, shoulderOpening, build } = anatomy;
+  const { torsoCage, hipY, shoulderY, shoulderOpening } = anatomy;
   const level = (y: number) => (y - hipY) / (shoulderY - hipY);
   const first = torsoCage.findIndex(r => level(r.y) >= 0.245);
   const across = Math.max(6, Math.round(sides / 6));
@@ -79,7 +79,10 @@ export function refineAnteriorTorso(mesh: MeshBuilder, anatomy: Anatomy, sides: 
         fine.addScaledVector(fit(corners[k]), bilinear[k]);
       }
       const t = level(ring.y);
-      const detail = Math.max(build.heroic, build.curves, build.bustGain * smoothstep(0.43, 0.55, t)) * smoothstep(0.25, 0.37, t);
+      // Always follow the anatomical section above the lower ribs. Blending
+      // back to the coarse cage left every refined row on a flat facet for
+      // ordinary builds, which shaded as horizontal ripples and seams.
+      const detail = smoothstep(0.25, 0.37, t);
       // The original straight armhole edge bounds the fan. Ease the first
       // inner samples off its fitted triangle so the curved wall cannot
       // overtake the edge on a broad chest.
