@@ -5,6 +5,8 @@ import { footWeights } from '../rig/weights';
 import { MeshBuilder, buildVerticalLoftWithBones, clamp01, smoothstep, type VerticalRing } from './geometry';
 import { buildFittedGarments } from './garment-shell';
 import { ridingBoot } from './riding-boot';
+import { buildCapturedGarments } from './captured-garment';
+import type { CapturedOutfit } from '../capture';
 
 const TAU = Math.PI * 2;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -199,11 +201,15 @@ function buildLaces(
 export function buildOutfit(
   anatomy: Anatomy,
   boneIndex: ReadonlyMap<BoneId, number>,
-  sides: number, skin: Record<string, Mesh>, cageIndexCount: number,
+  sides: number, skin: Record<string, Mesh>, cageIndexCount: number, captured?: CapturedOutfit,
 ): GarmentPart[] {
-  const parts = buildFittedGarments(anatomy, boneIndex, skin, cageIndexCount);
+  // A captured outfit replaces the procedural top and bottom, and the shoes
+  // too when it was measured over the feet.
+  const parts = captured ? buildCapturedGarments(anatomy, boneIndex, skin, captured)
+    : buildFittedGarments(anatomy, boneIndex, skin, cageIndexCount);
   const shoes = anatomy.params['outfit.shoes'];
-  if (shoes !== 'barefoot') {
+  const capturedFeet = captured && (captured.parts['body.foot.L'] || captured.parts['body.foot.R']);
+  if (shoes !== 'barefoot' && !capturedFeet) {
     const boot = shoes === 'boots';
     for (const side of ['L', 'R'] as const) {
       if (boot && (anatomy.params['outfit.bootCuffHeight'] || anatomy.params['outfit.bootFlare'])) {

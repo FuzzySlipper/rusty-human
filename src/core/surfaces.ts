@@ -13,6 +13,7 @@ import { buildNeck, buildTorso } from './mesh/torso';
 import { connectRims, ringIndices, smoothSeam, type BodySeam } from './mesh/junctions';
 import type { MeshBuilder } from './mesh/geometry';
 import { fairSkin } from './mesh/skin-fairing';
+import type { CapturedOutfit } from './capture';
 import { IDENTITY_BIND_MATRIX, type BuiltSkeleton } from './rig/skeleton';
 
 export type HumanQuality = 'low' | 'medium' | 'high';
@@ -60,6 +61,7 @@ export function disposeSurfaces(s: Pick<Surfaces, 'body' | 'headDetails' | 'mate
 export function buildSurfaces(
   anatomy: Anatomy, rig: BuiltSkeleton, quality: HumanQuality, mode: SurfaceMode,
   settings: { textures: boolean; seed: number; castShadow: boolean; receiveShadow: boolean }, wig?: WigSurface,
+  outfit?: CapturedOutfit,
 ): Surfaces {
   const blockout = mode === 'blockout';
   const profile = QUALITY[quality];
@@ -108,6 +110,7 @@ export function buildSurfaces(
     const torsoTop = (anatomy.torsoRings.length - 1) * profile.torso;
     const bodyParts: Record<string, MeshBuilder> = { 'body.torso': trunk.torso, ...trunk.limbs, 'body.head': head, 'body.neck': neck };
     const seams = trunk.seams;
+    const toes = { L: false, R: false };
     seams.push(connectRims('body.neck', neck, ringIndices(0, neckSides, 0, -1),
       'body.torso', trunk.torso, ringIndices(torsoTop, profile.torso, 0, -1)));
     seams.push(connectRims('body.neck', neck, ringIndices(neckTop, neckSides),
@@ -118,8 +121,11 @@ export function buildSurfaces(
       const wrist = { limb: bodyParts[armName], ring: ringIndices(bodyParts[armName].vertexCount - armSides, armSides) };
       const ankle = { limb: bodyParts[legName], ring: ringIndices(bodyParts[legName].vertexCount - profile.limbs, profile.limbs) };
       const hand = buildHand(anatomy, side, index, profile.hands, wrist);
-      const showToes = blockout || anatomy.params['outfit.shoes'] === 'barefoot';
+      // A captured outfit that covers the feet was measured on one foot topology; wear it on the same.
+      const capturedFoot = outfit?.parts[footName];
+      const showToes = capturedFoot ? outfit!.toes : blockout || anatomy.params['outfit.shoes'] === 'barefoot';
       const foot = buildFoot(anatomy, side, index, profile.feet, ankle, showToes);
+      toes[side] = showToes;
       bodyParts[handName] = hand.builder;
       bodyParts[footName] = foot.builder;
       seams.push(connectRims(handName, hand.builder, hand.rim, armName, wrist.limb, wrist.ring));
@@ -134,6 +140,7 @@ export function buildSurfaces(
     fairSkin(faired.map(name => bodyParts[name]),
       Object.keys(bodyParts).filter(name => !faired.includes(name)).map(name => bodyParts[name]), SKIN_FAIRING);
     for (const [name, builder] of Object.entries(bodyParts)) add(name, builder, materials.skin, name.slice(5));
+    for (const side of ['L', 'R'] as const) meshes[`body.foot.${side}`].userData.toes = toes[side];
     for (const seam of seams) smoothSeam(meshes[seam.sourcePart].geometry, meshes[seam.targetPart].geometry, seam);
     const face = buildFace(anatomy, materials, blockout);
     headDetails.add(face.group);
@@ -142,7 +149,7 @@ export function buildSurfaces(
       hair.name = 'hair';
       headDetails.add(hair);
       if (hair.children[0] instanceof Mesh) meshes.hair = hair.children[0];
-      for (const part of buildOutfit(anatomy, index, Math.max(22, profile.torso - 8), meshes, trunk.cageIndexCount)) {
+      for (const part of buildOutfit(anatomy, index, Math.max(22, profile.torso - 8), meshes, trunk.cageIndexCount, outfit)) {
         add(part.name, part.builder, materials[part.material], part.part);
       }
     }

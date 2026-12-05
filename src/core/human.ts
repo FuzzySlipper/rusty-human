@@ -12,6 +12,7 @@ import { applyPose, capturePose, groundSoles, resetPose, type CapturedPose, type
 import { buildSurfaces, disposeSurfaces, type HumanQuality, type SurfaceMode } from './surfaces';
 import { exportGLB } from './export';
 import { readWigSurface, type WigSurface } from './mesh/wig';
+import { readCapturedOutfit, type CapturedOutfit } from './capture';
 import { PORTRAIT_STANCE, type PortraitStance } from './rig/portrait';
 import { exportHandGLB } from './hand-export';
 import { readMeasuredRecipe, type MeasuredRecipe } from './recipes/measured';
@@ -21,6 +22,8 @@ export const BLOCKOUT_RIG_PROFILE = 'parahuman-blockout-v1' as const;
 
 export interface HumanOptions {
   wig?: WigSurface;
+  /** Clothing measured from an image-to-mesh result (see `captureOutfit`). Replaces the procedural top and bottom. */
+  outfit?: CapturedOutfit;
   /** Optional author-supplied reference sections. Built-in bases also round-trip in params. */
   recipe?: MeasuredRecipe;
   params?: Partial<HumanParams>;
@@ -53,11 +56,13 @@ export interface HumanModel {
   readonly quality: HumanQuality;
   readonly surfaceMode: SurfaceMode;
   readonly wig?: WigSurface;
+  readonly outfit?: CapturedOutfit;
   readonly portraitStance?: PortraitStance;
   readonly rigProfile: typeof BLOCKOUT_RIG_PROFILE;
   readonly seams: readonly BodySeam[];
   setSurfaceMode(mode: SurfaceMode): void;
   setWig(wig: WigSurface | null): void;
+  setOutfit(outfit: CapturedOutfit | null): void;
   set<K extends ParamId>(id: K, value: HumanParams[K]): void;
   update(patch: Partial<HumanParams>): void;
   setQuality(quality: HumanQuality): void;
@@ -107,7 +112,8 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
   addSocket('chest', 'chest', 0, 0.03, 0.05);
   const landmarks = [...anatomy.landmarks].map(([id, anchor]) => ({ id, bone: anchor.bone, label: id.replace(/\./g, ' ') }));
   let wig = options.wig && readWigSurface(options.wig);
-  let surfaces = buildSurfaces(anatomy, skeleton, quality, mode, settings, wig);
+  let outfit = options.outfit && readCapturedOutfit(options.outfit);
+  let surfaces = buildSurfaces(anatomy, skeleton, quality, mode, settings, wig, outfit);
   let disposed = false;
   let seated = false;
   let portrait: PoseSpec | undefined, portraitSample: number[] = [];
@@ -123,10 +129,11 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
   }
   attach();
 
-  function rebuild(nextParams: HumanParams, nextQuality: HumanQuality, nextMode: SurfaceMode, nextWig: WigSurface | null = wig ?? null) {
+  function rebuild(nextParams: HumanParams, nextQuality: HumanQuality, nextMode: SurfaceMode, nextWig: WigSurface | null = wig ?? null,
+    nextOutfit: CapturedOutfit | null = outfit ?? null) {
     const refitPortrait = stillPortrait();
     const nextPlan = nextParams === params ? anatomy : deriveAnatomy(nextParams, customRecipe);
-    const replacement = buildSurfaces(nextPlan, skeleton, nextQuality, nextMode, settings, nextWig ?? undefined);
+    const replacement = buildSurfaces(nextPlan, skeleton, nextQuality, nextMode, settings, nextWig ?? undefined, nextOutfit ?? undefined);
     if (nextPlan !== anatomy) refitSkeleton(skeleton, anatomy, nextPlan);
     disposeSurfaces(surfaces);
     surfaces = replacement;
@@ -135,6 +142,7 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     quality = nextQuality;
     mode = nextMode;
     wig = nextWig ?? undefined;
+    outfit = nextOutfit ?? undefined;
     attach();
     if (seated) groundSoles(root, skeleton);
     if (refitPortrait && portrait) { applyPose(root,skeleton,portrait); portraitSample = sampleLocalPose(); }
@@ -153,6 +161,7 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     get quality() { return quality; },
     get surfaceMode() { return mode; },
     get wig() { return wig; },
+    get outfit() { return outfit; },
     get portraitStance() { return stillPortrait() ? { ...PORTRAIT_STANCE, ...portrait?.portrait } : undefined; },
     set(id, value) { api.update({ [id]: value } as Partial<HumanParams>); },
     update(patch) {
@@ -176,6 +185,9 @@ export function createHuman(options: HumanOptions = {}): HumanModel {
     setSurfaceMode(next) { if (next !== mode) rebuild(params, quality, next); },
     setWig(next) {
       if ((next ?? undefined) !== wig) rebuild(params, quality, mode, next && readWigSurface(next));
+    },
+    setOutfit(next) {
+      if ((next ?? undefined) !== outfit) rebuild(params, quality, mode, wig ?? null, next && readCapturedOutfit(next));
     },
     setPose(pose) {
       applyPose(root, skeleton, pose);

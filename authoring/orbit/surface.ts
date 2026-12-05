@@ -1,6 +1,6 @@
 import { Mesh, Vector3 } from 'three';
 import { studyParameters } from '../../src/core/rig/portrait';
-import { createHuman, PORTRAIT_STANCE, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type PortraitStance, type SurfaceMode, type WigSurface } from '../../src/core';
+import { createHuman, PORTRAIT_STANCE, type CapturedOutfit, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type PortraitStance, type SurfaceMode, type WigSurface } from '../../src/core';
 
 export interface BodyRecipe {
   params: Partial<HumanParams>;
@@ -28,9 +28,10 @@ export function stancePose(stance: BodyRecipe['stance']): PoseSpec {
   } };
 }
 
-export function buildSubject(recipe: BodyRecipe, quality: HumanQuality = 'low', surfaceMode: SurfaceMode = 'styled') {
+export function buildSubject(recipe: BodyRecipe, quality: HumanQuality = 'low', surfaceMode: SurfaceMode = 'styled',
+  outfit?: CapturedOutfit) {
   const params = studyParameters(recipe.params,recipe.stance);
-  const h = createHuman({ params, quality, surfaceMode, wig: recipe.wig, textures: false, seed: 1 });
+  const h = createHuman({ params, quality, surfaceMode, wig: recipe.wig, textures: false, seed: 1, outfit });
   h.setPose(stancePose(recipe.stance));
   return h;
 }

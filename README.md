@@ -87,6 +87,16 @@ node --import tsx cli/phm.ts parameters
 
 `inspectHand(human, side)` reports wrist-local fingertip reach, finger-to-palm clearances and thumb contact with the folded index and middle fingers, in millimetres. Its `thumb.shaft` rows compare open and posed widths between the web and the outer thumb joint. `inspectFistSilhouette` measures enclosed openings in radial and knuckle-end projections, in square millimetres. `inspectAnkle` measures turns between neighbouring triangles on the ankle and its join. `pnpm validate` sweeps hand closure and checks both ankles at rest and at ±22° of pitch.
 
+## Capture an outfit
+
+`captureOutfit(human, rawMesh)` measures the clothing on a mesher's reconstruction of this figure dressed, and `createHuman({ outfit })` wears it. The outfit stores one cloth height and one coverage value per skin vertex, so it grades onto any other build at the same quality. The design is in puppet-studio's `docs/clothing-capture.md`, and what is built so far is in [docs/clothing-capture.md](docs/clothing-capture.md).
+
+```sh
+pnpm capture --body recipe.json --mesh dressed.glb --out capture/ --covered body.foot.L,body.foot.R
+```
+
+The command writes `outfit.json`, `capture-report.json` and clay renders of the bare body, the registered mesh and the outfit worn.
+
 ## Extending the factory
 
 1. Define a public handle and its limits in `src/core/params.ts`. Both the inspector and CLI use the same definitions. Put measured joint positions, proportions and cross sections in `src/core/anatomy.ts`.

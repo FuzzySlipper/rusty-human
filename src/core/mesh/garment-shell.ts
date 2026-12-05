@@ -12,6 +12,8 @@ export interface ShellPiece {
   base: Float64Array;
   /** Unit skin normal at that point. */
   normal: Float64Array;
+  /** Skin vertices `a`, `b` and the fraction `t` from a to b that each shell vertex was cut at. */
+  source: Float64Array;
 }
 
 /** Cut a shell on the actual bind surface. Duplicate skin rims already share
@@ -23,7 +25,7 @@ export function cutShell(geometry: BufferGeometry, boneIndex: ReadonlyMap<BoneId
   const joints = geometry.getAttribute('skinIndex'), weights = geometry.getAttribute('skinWeight'), faces = geometry.index!;
   const builder = new MeshBuilder(boneIndex), cache = new Map<number, number>();
   const signed = Float64Array.from({ length: pos.count }, (_, i) => distance(i));
-  const base: number[] = [], normals: number[] = [];
+  const base: number[] = [], normals: number[] = [], source: number[] = [];
   const p = new Vector3(), n = new Vector3(), other = new Vector3();
   const vertex = (a: number, b = a) => {
     const key = Math.min(a, b) * pos.count + Math.max(a, b);
@@ -32,7 +34,7 @@ export function cutShell(geometry: BufferGeometry, boneIndex: ReadonlyMap<BoneId
     const t = a === b ? 0 : signed[a] / (signed[a] - signed[b]);
     n.fromBufferAttribute(normal, a).lerp(other.fromBufferAttribute(normal, b), t).normalize();
     p.fromBufferAttribute(pos, a).lerp(other.fromBufferAttribute(pos, b), t);
-    base.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z);
+    base.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z); source.push(a, b, t);
     p.addScaledVector(n, ease);
     const skin = [a, b].flatMap((i, end) => [0, 1, 2, 3].map(k => ({
       bone: bones[joints.getComponent(i, k)], weight: weights.getComponent(i, k) * (end ? t : 1 - t),
@@ -53,7 +55,7 @@ export function cutShell(geometry: BufferGeometry, boneIndex: ReadonlyMap<BoneId
     }
     for (let j = 1; j < polygon.length - 1; j++) builder.triangle(polygon[0], polygon[j], polygon[j + 1]);
   }
-  return { builder, base: Float64Array.from(base), normal: Float64Array.from(normals) };
+  return { builder, base: Float64Array.from(base), normal: Float64Array.from(normals), source: Float64Array.from(source) };
 }
 
 export interface DrapeOptions {
@@ -65,6 +67,14 @@ export interface DrapeOptions {
   iterations: number;
   /** Optional floor per welded skin point: the height of cloth worn underneath, metres. */
   under?: ReadonlyMap<string, number>;
+  /** Pull toward a band's measured height (its third value) against the
+   * membrane's tension; 0 leaves a pure membrane that settles on the floor
+   * wherever the body is convex. */
+  hold?: number;
+  /** Smooth the height field over the skin instead of the cloth surface. A
+   * measured garment already spans its hollows; relaxing its heights removes
+   * noise without the membrane's pull toward the floor over a convex limb. */
+  heightsOnly?: boolean;
 }
 
 export interface DrapeResult {
@@ -92,11 +102,11 @@ export const weldKey = (b: ArrayLike<number>, i: number) =>
  * skin points, so a sleeve meets its torso without a step and the shading
  * normals agree across the join.
  *
- * `floor` may vary per point (captured clothing supplies its own heights);
- * when omitted, every point uses `options.ease`.
+ * `bandAt` may give a point its own height band (captured clothing supplies
+ * measured heights); other points use `options.ease` up to `options.bridge`.
  */
 export function drapeShell(pieces: ShellPiece[], options: DrapeOptions,
-  floorAt?: (key: string) => number | undefined): DrapeResult {
+  bandAt?: (key: string) => readonly [number, number, number?] | undefined): DrapeResult {
   const ids = new Map<string, number>(), keys: string[] = [];
   const local = pieces.map(piece => {
     const count = piece.base.length / 3, map = new Int32Array(count);
@@ -126,30 +136,36 @@ export function drapeShell(pieces: ShellPiece[], options: DrapeOptions,
     }
   });
   const adjacency = neighbours.map(s => Int32Array.from(s));
-  const floor = new Float64Array(n);
+  const floor = new Float64Array(n), ceiling = new Float64Array(n), rest = new Float64Array(n).fill(NaN);
   for (let i = 0; i < n; i++) {
-    floor[i] = floorAt?.(keys[i]) ?? options.ease;
+    const band = bandAt?.(keys[i]);
+    if (band?.[2] !== undefined) rest[i] = band[2];
+    floor[i] = band ? band[0] : options.ease;
     const below = options.under?.get(keys[i]);
     if (below !== undefined) floor[i] = Math.max(floor[i], below + options.ease * 0.5);
+    ceiling[i] = Math.max(floor[i], band ? band[1] : options.bridge);
   }
-  const ceiling = Float64Array.from(floor, f => Math.max(f, options.bridge));
   // Projected successive over-relaxation, the usual solver for a membrane
   // held off an obstacle: update in place, overshoot by `omega`, then clamp
   // to the allowed band. Plain Jacobi sweeps need hundreds of passes before a
   // hollow a few vertices wide starts to fill.
-  const height = Float64Array.from(floor), omega = 1.7;
+  const hold = options.hold ?? 0;
+  const height = Float64Array.from(floor, (f, i) => Number.isNaN(rest[i]) ? f : Math.min(ceiling[i], Math.max(f, rest[i])));
+  const omega = 1.7;
   for (let sweep = 0; sweep < options.iterations; sweep++) {
     for (let i = 0; i < n; i++) {
       const around = adjacency[i];
       if (!around.length) continue;
       const nx = normal[i * 3], ny = normal[i * 3 + 1], nz = normal[i * 3 + 2];
       let lift = 0;
-      for (const j of around) {
+      if (options.heightsOnly) for (const j of around) lift += height[j];
+      else for (const j of around) {
         lift += (base[j * 3] + normal[j * 3] * height[j] - base[i * 3]) * nx
           + (base[j * 3 + 1] + normal[j * 3 + 1] * height[j] - base[i * 3 + 1]) * ny
           + (base[j * 3 + 2] + normal[j * 3 + 2] * height[j] - base[i * 3 + 2]) * nz;
       }
-      const target = lift / around.length;
+      const target = hold && !Number.isNaN(rest[i])
+        ? (lift / around.length + hold * rest[i]) / (1 + hold) : lift / around.length;
       height[i] = Math.min(ceiling[i], Math.max(floor[i], height[i] + omega * (target - height[i])));
     }
   }
@@ -183,6 +199,32 @@ export function drapeShell(pieces: ShellPiece[], options: DrapeOptions,
   let maxHeight = 0, sum = 0;
   for (let i = 0; i < n; i++) { heights.set(keys[i], height[i]); maxHeight = Math.max(maxHeight, height[i]); sum += height[i]; }
   return { heights, maxHeight, meanHeight: n ? sum / n : 0 };
+}
+
+/** Shade the pieces with normals welded on shared positions, so a sleeve and
+ * the body it is joined to meet without a lighting seam. */
+export function weldShading(builders: MeshBuilder[]): void {
+  const sums = new Map<string, Vector3>(), a = new Vector3(), b = new Vector3(), c = new Vector3();
+  for (const builder of builders) {
+    const p = builder.positions, ix = builder.indices;
+    for (let t = 0; t < ix.length; t += 3) {
+      a.fromArray(p, ix[t] * 3); b.fromArray(p, ix[t + 1] * 3).sub(a); c.fromArray(p, ix[t + 2] * 3).sub(a);
+      b.cross(c);
+      for (let j = 0; j < 3; j++) {
+        const key = weldKey(p, ix[t + j]);
+        const sum = sums.get(key);
+        if (sum) sum.add(b); else sums.set(key, b.clone());
+      }
+    }
+  }
+  for (const builder of builders) {
+    const out: number[] = [];
+    for (let i = 0; i < builder.vertexCount; i++) {
+      const n = sums.get(weldKey(builder.positions, i))?.clone().normalize() ?? new Vector3(0, 1, 0);
+      out.push(n.x, n.y, n.z);
+    }
+    builder.shadingNormals = out;
+  }
 }
 
 /** Cut lines for one limb tube: positive inside the sleeve or trouser leg. */

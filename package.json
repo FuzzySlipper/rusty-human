@@ -19,6 +19,7 @@
     "inspect": "node --import tsx cli/phm.ts inspect",
     "hand:export": "node --import tsx cli/phm.ts export-hand",
     "validate": "node --import tsx cli/phm.ts validate",
+    "capture": "node --import tsx cli/capture.ts",
     "recipe:heroic": "node --import tsx cli/heroic.ts",
     "recipe:measure": "node --import tsx cli/recipe.ts measure",
     "recipe:compare": "node --import tsx cli/recipe.ts compare"
