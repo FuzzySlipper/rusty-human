@@ -2,5 +2,4 @@ node_modules/
 dist/
 .DS_Store
 Thumbs.db
-/examples/bodies/dancer.glb
-/examples/bodies/warrior character 3d model.glb
+/examples/bodies/
