@@ -4,7 +4,7 @@ import { captureOutfit, createHuman, readCapturedOutfit, registerRaw, type Human
 
 // A dressed figure stands in for a mesher's output: only its outer hull, in a
 // frame that has drifted from ours (meshers return their own scale and yaw).
-const params = { 'outfit.top': 'longsleeve', 'outfit.bottom': 'jeans', 'outfit.shoes': 'boots', 'outfit.fit': 0.6,
+const params = { 'frame.basis': 'procedural', 'outfit.top': 'longsleeve', 'outfit.bottom': 'jeans', 'outfit.shoes': 'boots', 'outfit.fit': 0.6,
   'style.hairStyle': 'buzz' } as const;
 const COVERED = ['body.torso', 'body.arm.L', 'body.arm.R', 'body.leg.L', 'body.leg.R', 'body.foot.L', 'body.foot.R'];
 

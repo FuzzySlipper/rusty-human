@@ -87,7 +87,7 @@ function modelErrors(source: ReferenceMesh, recipe: MeasuredRecipe, human: Human
 }
 
 export function compareFit(source: ReferenceMesh, recipe: MeasuredRecipe) {
-  const options = { params: { 'frame.height': recipe.heightMm / 1000 }, surfaceMode: 'blockout' as const };
+  const options = { params: { 'frame.basis': 'procedural' as const, 'frame.height': recipe.heightMm / 1000 }, surfaceMode: 'blockout' as const };
   const original = createHuman(options), measured = createHuman({ ...options, recipe });
   try {
     const a = modelErrors(source, recipe, original), b = modelErrors(source, recipe, measured);

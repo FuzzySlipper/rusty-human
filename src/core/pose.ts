@@ -2,6 +2,14 @@ import { SkinnedMesh, Vector3, type Group, type Bone } from 'three';
 import type { BuiltSkeleton } from './rig/skeleton';
 import { handBones, SIDES, type BoneId, type Side } from './rig/bones';
 import { portraitRotations, type PortraitStance } from './rig/portrait';
+import {
+  applyTwistAndHelperSolve,
+  getMpfbPublicBoneEuler,
+  getSkinnedVertex8,
+  resetLiveMpfbRig,
+  setMpfbPublicBoneEuler,
+} from './kernel/builder';
+import { loadMpfbMesh } from './kernel/pack-reader';
 
 export type PoseName =
   | 'portrait'
@@ -208,6 +216,10 @@ export const POSE_BY_ID: ReadonlyMap<PoseName, PosePreset> = new Map(
 const DEG = Math.PI / 180;
 
 export function resetPose(skeleton: BuiltSkeleton): void {
+  if (skeleton.mpfbRig) {
+    resetLiveMpfbRig(skeleton.mpfbRig);
+    return;
+  }
   const rootBone = skeleton.rootBone;
   rootBone.position.set(0, 0, 0);
   rootBone.rotation.set(0, 0, 0);
@@ -232,7 +244,7 @@ export function applyPose(
   // Validate the complete pose before moving a live rig. A bad track in a
   // saved document must not erase the current pose or install a NaN joint.
   const finiteTriple = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(n => typeof n === 'number' && Number.isFinite(n));
-  if (spec.portrait && Object.values(spec.portrait).some(v => !Number.isFinite(v))) throw new Error('Portrait stance angles and hand closure must be finite.');
+  if (spec.portrait && Object.values(spec.portrait).some(v => v !== undefined && !Number.isFinite(v))) throw new Error('Portrait stance angles and hand closure must be finite.');
   const portrait = spec.portrait ? portraitRotations(skeleton, spec.portrait) : undefined;
   const rotations = portrait ? { ...portrait.rotations, ...spec.rotations }
     : spec.rotations === undefined && spec.handCurl !== undefined ? {} : spec.rotations;
@@ -250,16 +262,45 @@ export function applyPose(
   }
   resetPose(skeleton);
   if (spec.rootOffset) {
-    skeleton.rootBone.position.set(...spec.rootOffset);
+    if (skeleton.mpfbRig) {
+      const restRoot = skeleton.mpfbRig.restLocalPos.get(skeleton.rootBone.name)!;
+      skeleton.rootBone.position.set(
+        restRoot.x + spec.rootOffset[0],
+        restRoot.y + spec.rootOffset[1],
+        restRoot.z + spec.rootOffset[2],
+      );
+    } else {
+      skeleton.rootBone.position.set(...spec.rootOffset);
+    }
   }
+  const fingerSpread = spec.portrait?.fingerSpread;
   for (const side of SIDES) {
     const value = spec.handCurl?.[side] ?? portrait?.handCurl?.[side];
-    if (value !== undefined) skeleton.handControls[side].set(value);
+    if (value !== undefined) skeleton.handControls[side].set(value, fingerSpread);
+    else if (fingerSpread !== undefined) skeleton.handControls[side].set(0, fingerSpread);
   }
-  for (const [boneId, rotation] of Object.entries(rotations)) {
-    const bone = skeleton.bones.get(boneId as BoneId)!;
-    const [x, y, z] = rotation as BoneRotation;
-    bone.rotation.set(x * DEG, y * DEG, z * DEG);
+  if (skeleton.mpfbRig) {
+    const mpfbRotations: Partial<Record<BoneId, BoneRotation>> = { ...rotations };
+    // MPFB rest A-pose arms hang ~50 deg below horizontal (vs ~74.5 deg on legacy blockout),
+    // and overhead arm abduction naturally engages the clavicle (scapulo-humeral rhythm).
+    if (pose === 't-pose') {
+      mpfbRotations['upperarm.L'] = [0, 0, 50];
+      mpfbRotations['upperarm.R'] = [0, 0, -50];
+    } else if (pose === 'wave') {
+      mpfbRotations['clavicle.R'] = [0, 0, -24];
+      mpfbRotations['upperarm.R'] = [0, 12, -80];
+      mpfbRotations['forearm.R'] = [0, -14, -28];
+    }
+    for (const [boneId, rotation] of Object.entries(mpfbRotations)) {
+      setMpfbPublicBoneEuler(skeleton.mpfbRig, boneId as BoneId, rotation as BoneRotation);
+    }
+    applyTwistAndHelperSolve(skeleton.mpfbRig);
+  } else {
+    for (const [boneId, rotation] of Object.entries(rotations)) {
+      const bone = skeleton.bones.get(boneId as BoneId)!;
+      const [x, y, z] = rotation as BoneRotation;
+      bone.rotation.set(x * DEG, y * DEG, z * DEG);
+    }
   }
   skeleton.rootBone.updateMatrixWorld(true);
   root.updateMatrixWorld(true);
@@ -270,12 +311,35 @@ export function groundSoles(root: Group, skeleton: BuiltSkeleton): void {
   // Ground the posed sole, including its pitch and the different leg lengths.
   const p = new Vector3();
   let lowest = Infinity;
-  root.traverse(mesh => {
-    if (!(mesh instanceof SkinnedMesh) || !/^(body\.foot|outfit\.sole)\./.test(mesh.name)) return;
-    for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
-      lowest = Math.min(lowest, mesh.getVertexPosition(i, p).y);
-    }
-  });
+  if (skeleton.mpfbRig) {
+    const mpfbMesh = loadMpfbMesh();
+    root.traverse((mesh) => {
+      if (!(mesh instanceof SkinnedMesh)) return;
+      if (mesh.userData.part === 'mannequin-foot') {
+        const vCount = mesh.geometry.getAttribute('position').count;
+        for (let r = 0; r < vCount; r++) {
+          lowest = Math.min(lowest, getSkinnedVertex8(mesh, r, p).y);
+        }
+        return;
+      }
+      if (mesh.name !== 'body.skin') return;
+      const vCount = mesh.geometry.getAttribute('position').count;
+      const regions = mesh.geometry.userData.mpfbRegions as Uint8Array | undefined;
+      for (let r = 0; r < vCount; r++) {
+        const reg = regions ? regions[r] : mpfbMesh.regions[mpfbMesh.uvMap[r]];
+        if (reg !== 9 && reg !== 10) continue;
+        lowest = Math.min(lowest, getSkinnedVertex8(mesh, r, p).y);
+      }
+    });
+  } else {
+    root.traverse((mesh) => {
+      if (!(mesh instanceof SkinnedMesh)) return;
+      if (!/^(body\.foot|outfit\.sole|mannequin\.foot)\./.test(mesh.name)) return;
+      for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
+        lowest = Math.min(lowest, mesh.getVertexPosition(i, p).y);
+      }
+    });
+  }
   if (Number.isFinite(lowest)) skeleton.rootBone.position.y -= lowest;
   root.updateMatrixWorld(true);
 }
@@ -293,15 +357,18 @@ export function capturePose(skeleton: BuiltSkeleton): CapturedPose {
   }
   for (const [id, bone] of skeleton.bones) {
     if (driven.has(id)) continue;
-    const x = (bone.rotation.x * 180) / Math.PI;
-    const y = (bone.rotation.y * 180) / Math.PI;
-    const z = (bone.rotation.z * 180) / Math.PI;
+    const [x, y, z] = skeleton.mpfbRig
+      ? getMpfbPublicBoneEuler(skeleton.mpfbRig, id)
+      : [(bone.rotation.x * 180) / Math.PI, (bone.rotation.y * 180) / Math.PI, (bone.rotation.z * 180) / Math.PI];
     if (Math.abs(x) + Math.abs(y) + Math.abs(z) > 0.0001) rotations[id] = [x, y, z];
   }
+  const restRoot = skeleton.mpfbRig
+    ? skeleton.mpfbRig.restLocalPos.get(skeleton.rootBone.name)!
+    : new Vector3();
   const rootOffset: [number, number, number] = [
-    skeleton.rootBone.position.x,
-    skeleton.rootBone.position.y,
-    skeleton.rootBone.position.z,
+    skeleton.rootBone.position.x - restRoot.x,
+    skeleton.rootBone.position.y - restRoot.y,
+    skeleton.rootBone.position.z - restRoot.z,
   ];
   return {
     name: 'Custom pose',

@@ -1,14 +1,24 @@
 # Parahuman
 
-A strict TypeScript factory for editable, rigged Three.js humans. The studio opens on a bare clay figure. Choose **Surface → Styled** to compare the same build with its hair, clothing and materials. The public library defaults to the styled model.
+A strict TypeScript factory for editable, rigged Three.js humans built around an **MPFB2 morph kernel + 123-bone rig** (with legacy HM08 and procedural bases preserved). The browser studio opens on a bare clay figure; switch **Surface** between **Clay blockout**, **Styled**, **Pose mannequin**, and **Stick figure**. The public library defaults to the styled MPFB model.
 
-**Measured HM08** rebuilds a 1.75 m MakeHuman reference from editable anatomical measurements. Use **Compare recipe** for synchronized source, recipe and original-blockout views, or select **Measured HM08** from the body presets. [Worked recipe and captured comparison](docs/measured-recipe.md)
-
-**Mara Fen study** follows a new character from the initial painting through an automatic front fit, guided repaint, painted orbit and rigged export. Use the study link in the studio to compare individual views. The saved paintings support a single-command CPU replay. [Character study and replay commands](examples/characters/mara-fen/README.md)
-
-**Iven Rook study** compares the previous and portrait fitters on a second drawing. Inspect the hands and boots with registered contour, pose-axis, centre-offset and clay overlays. The hair is reconstructed from the orbit as a detachable wig. [Character and results](examples/characters/iven-rook/README.md) · [Portrait controls and img2threejs sources](docs/portrait-correspondence.md)
+- **[Agent Testing & Puppet Studio Integration Guide](docs/agent-integration.md)** — quick-start API, 8-weight CPU skinning (`getSkinnedVertex8` / `snapshot()`), pose-guide render modes (`mannequin` / `stick`), complete wardrobe/hair enum reference, LOD budgets, CLI flags, and `.rvdtm` notes.
+- **Measured HM08 (legacy)** rebuilds a 1.75 m MakeHuman reference from editable anatomical measurements. Use **Compare recipe** for synchronized source, recipe and original-blockout views, or select **Measured HM08** from the body presets. [Worked recipe and captured comparison](docs/measured-recipe.md)
+- **Mara Fen study** follows a new character from the initial painting through an automatic front fit, guided repaint, painted orbit and rigged export. [Character study and replay commands](examples/characters/mara-fen/README.md)
+- **Iven Rook study** compares the previous and portrait fitters on a second drawing. [Character and results](examples/characters/iven-rook/README.md) · [Portrait controls and img2threejs sources](docs/portrait-correspondence.md)
 
 The project is licensed under [Apache-2.0](LICENSE). [Third-party notices](NOTICE)
+
+## MPFB morph kernel, wardrobe, hair & pose guides
+
+The default basis (`frame.basis: 'mpfb'`) evaluates deterministic MPFB2 macro/detail/archetype morphs on a canonical watertight quad mesh with a **123-bone skeleton** (`mpfb-123-v1`: core body, clavicles, twist helpers, structural breast bones, and 15 finger joints per hand) and **8-weight skinning** (`skinIndex`/`skinWeight` + `JOINTS_1`/`WEIGHTS_1`):
+
+- **Mesh density LODs (`quality`):** `'low'` (CC0 MakeHuman `male1591`/`female1605` proxies, ~3.1k tris), `'medium'` (canonical 26.8k tris, default), and `'high'` (Catmull-Clark subdivided 107k tris).
+- **2D sewing-pattern wardrobe & Track 2 plate armor:** Every non-bare `outfit.top` (`tee`, `longsleeve` wrist-length, `tank`, `shirt`, `tunic`, `robe`, `jerkin`), `outfit.bottom` (`trousers`, `jeans`, `breeches`, `shorts`, `skirt`), `outfit.shoes` (`sneakers`, `boots`, `riding-boots`), `outfit.cloak` (`short`, `long`, `tabard`), `outfit.belt` (`cinched`, `sash`), and `outfit.armor` (`scout`, `plate`) renders deterministically on a shared layered `BodyField` SDF. Use `body.nippleProjection` (`0` = smooth bra-flat dome, `0.5` = neutral, `1.0` = accentuated) to control bust projection under draped cloth.
+- **Hybrid sculpted & 1D-draped hair:** 13 styles (`bald`, `buzz`, `crop`, `bob`, `long`, `half-up`, `ponytail`, `braid`, `twin-braids`, `bun`, `topknot`, `curly`, `mohawk`) with mix-and-match `style.hairPart`, `style.hairBangs`, `style.hairLength`, HM08-anchored eyebrows/facial hair (`stubble`, `moustache`, `beard`), and Track 2 MakeHuman `.mhclo` wig fitting.
+- **Pose-guide render modes (`surfaceMode: 'mannequin' | 'stick'`):** Featureless matte-clay artist mannequin (`~5.6k` verts, `~210 ms`) and minimal stick armature (`~7.1k` verts, `~230 ms`) bound to the **exact same live skeleton, pose, and hand curl**—designed for Pass 1 image-gen/ControlNet pose guides that stay locked (`0.00 mm` bone drift) when flipping back to `'styled'` for Pass 2 character fitting. [Pose-guide visual proof](shots/mpfb-kernel/mannequin-stick-modes.png)
+
+> **CPU / headless rendering note:** Because MPFB meshes use 8 bone weights per vertex, always evaluate CPU vertex positions with `getSkinnedVertex8(mesh, i, target)` or `snapshot(human)` in [authoring/orbit/surface.ts](authoring/orbit/surface.ts) rather than raw Three.js `mesh.getVertexPosition`. See [docs/agent-integration.md](docs/agent-integration.md) for details.
 
 ## RPG body builds
 
@@ -36,10 +46,16 @@ Use Node 22 and the pnpm lockfile. Run these commands from the project directory
 pnpm install
 pnpm dev
 pnpm validate
-pnpm inspect --preset heavy --pose sit
+pnpm inspect --preset mpfb-paladin --pose portrait --surface mannequin
+pnpm boundaries --preset mpfb-wayfarer --front source.png --json
+pnpm fit --preset mpfb-wayfarer --front source.png --out fitted.json --report fit.json
+pnpm match:hair --preset mpfb-wayfarer --front source.png --carve-wig auto --out fitted.json --wig-out wig.json
+pnpm carve:cloth --params fitted.json --framing manifest.json --front f00.png --orbit-view 90:f18.png --out outfit.json
+pnpm export:vdtm --preset mpfb-paladin --quality medium --out proxy.glb --meta parametric_parts.json
 pnpm docs:handles
 pnpm typecheck
 pnpm test
+pnpm build:lib && pnpm build
 ```
 
 The studio runs on port 5180. **Frame → Head** keeps the face centered while switching between **Front**, **Side** and **3/4**. **Pose → Check current pose** measures the visible model without moving it. The measured rims join the shoulders, hips, wrists, ankles and both ends of the neck. **Sit** places both soles on the floor and shows a seat guide at the measured underside of the pelvis. The **Floor** control also hides the guide for an unobstructed inspection.
@@ -81,6 +97,7 @@ pnpm hand:export --params saved-human.json --side R --out right-hand.glb
 ```sh
 node --import tsx cli/phm.ts validate --json
 node --import tsx cli/phm.ts inspect --params saved-human.json
+node --import tsx cli/phm.ts inspect --preset mpfb-paladin --pose portrait --surface mannequin --left-curl 0 --right-curl 1
 node --import tsx cli/phm.ts inspect --preset measured-hm08 --pose wave --left-curl 1 --right-curl 0.3
 node --import tsx cli/phm.ts parameters
 ```

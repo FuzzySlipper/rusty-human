@@ -6,7 +6,8 @@
  *   scene.add(human.root);
  *   human.set('body.shoulderWidth', 1.1);
  */
-export { createHuman, BLOCKOUT_RIG_PROFILE } from './human';
+export { createHuman, BLOCKOUT_RIG_PROFILE, MPFB_RIG_PROFILE } from './human';
+export * from './kernel';
 export { readMeasuredRecipe } from './recipes/measured';
 export type { MeasuredRecipe } from './recipes/measured';
 export type { HumanModel, HumanOptions, HumanQuality, SurfaceMode, LandmarkInfo } from './human';
@@ -21,7 +22,7 @@ export {
 } from './params';
 export type {
   HumanParams, ParamId, ParamValue, ParamDef, ParamGroupId, RangeParam, ColorParam, EnumParam,
-  HairStyle, TopStyle, BottomStyle, ShoeStyle, FacialHair, LandmarkId, HandleSpec,
+  HairStyle, HairPart, HairBangs, TopStyle, CloakStyle, ArmorStyle, BeltStyle, BottomStyle, ShoeStyle, FacialHair, LandmarkId, HandleSpec,
 } from './params';
 export { PRESETS, PRESET_BY_ID, presetParams, randomParams, diffFromDefaults } from './presets';
 export type { HumanPreset, RandomizedHuman } from './presets';
@@ -35,6 +36,27 @@ export { FINGERS, SIDES, FINGER_SEGMENTS, boneLabel, handBones } from './rig/bon
 export type { BoneId, Side, FingerId, FingerBoneId, FingerSegment } from './rig/bones';
 export { makePalette, tintRatio } from './palette';
 export { exportGLB } from './export';
+export {
+  exportVdtmProfile,
+  mapSourceBoneToVdtmRuntime,
+  VDTM_RUNTIME_BONES,
+  VDTM_RUNTIME_PARENTS,
+  VDTM_RUNTIME_BONE_INDEX,
+  VDTM_GARMENT_IDS,
+} from './vdtm-export';
+export type {
+  VdtmRuntimeBone,
+  VdtmGarmentName,
+  VdtmGarmentId,
+  VdtmClothPieceType,
+  VdtmClothPiece,
+  VdtmPartRange,
+  VdtmExportStats,
+  VdtmSourceBuild,
+  VdtmMetadata,
+  VdtmExportOptions,
+  VdtmExportResult,
+} from './vdtm-export';
 export { inspectHuman, seatedSupport } from './inspection';
 export { inspectHand } from './hand-inspection';
 export { compareHeroicBuild, type HeroicComparison } from './heroic-inspection';

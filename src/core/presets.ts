@@ -18,20 +18,155 @@ const preset = (
   params: Partial<HumanParams>,
 ): HumanPreset => ({ id, name, tagline, notes, params });
 
+const BARE_OUTFIT: Partial<HumanParams> = {
+  'outfit.top': 'none',
+  'outfit.bottom': 'none',
+  'outfit.shoes': 'barefoot',
+  'outfit.belt': 'none',
+};
+
 export const PRESETS: readonly HumanPreset[] = [
-  preset('everyday', 'Everyday', 'The neutral baseline', '1.78 m · average build', {}),
-  preset('measured-hm08', 'Measured HM08', 'Reconstructed from MakeHuman sections', '1.75 m · measured anatomy', {
+  preset('mpfb-neutral', 'MPFB Neutral', '13,380-vert MPFB2 morph kernel + 123-bone rig', '1.76 m · canonical UVs · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.76, 'body.archetype': 'neutral', 'body.gender': 0.5, 'body.age': 0.5, 'body.muscle': 0.45,
+    'body.fat': 0.38, 'body.proportions': 0.6, 'body.chestShape': 0.25, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-warrior', 'MPFB Heroic Warrior', 'Conan barbarian calibrated from m_warrior', '1.90 m · hyper-muscular · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.90, 'body.archetype': 'heroic-warrior', 'body.gender': 1.0, 'body.age': 0.55,
+    'body.muscle': 1.0, 'body.fat': 0.30, 'body.proportions': 0.90, 'body.heroicMuscle': 0.85, 'body.shoulderWidth': 1.06,
+    'body.chestDepth': 1.08, 'body.armGirth': 1.08, 'body.legGirth': 1.06, 'body.waistWidth': 0.96, 'body.neckGirth': 1.08,
+    'head.jawWidth': 1.08, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-innkeeper', 'MPFB Stout Innkeeper', 'Barrel-chested heavy belly calibrated from m_innkeeper', '1.74 m · stout belly · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.74, 'body.archetype': 'stout-innkeeper', 'body.gender': 1.0, 'body.age': 0.66,
+    'body.muscle': 0.48, 'body.fat': 0.92, 'body.proportions': 0.30, 'body.belly': 0.72, 'body.waistWidth': 1.12,
+    'body.chestDepth': 1.08, 'body.neckGirth': 1.10, 'head.jawWidth': 1.08, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-soldier', 'MPFB Soldier', 'Sturdy athletic RPG infantry calibrated from m_soldier', '1.80 m · athletic male · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.80, 'body.archetype': 'soldier', 'body.gender': 1.0, 'body.age': 0.52,
+    'body.muscle': 0.68, 'body.fat': 0.34, 'body.proportions': 0.65, 'body.heroicMuscle': 0.25, 'body.shoulderWidth': 1.03,
+    'head.jawWidth': 1.04, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-dancer', 'MPFB Heroic Dancer', 'Natural curvy athletic build calibrated from f_dancer_full', '1.74 m · natural heavy bust · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.74, 'body.archetype': 'heroic-dancer', 'body.gender': 0.0, 'body.age': 0.48,
+    'body.muscle': 0.52, 'body.fat': 0.38, 'body.proportions': 0.80, 'body.hourglass': 0.30, 'body.chestShape': 0.92,
+    'body.hipWidth': 1.02, 'body.legGirth': 1.04, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-fae', 'MPFB Heroic Fae', 'Dramatic lifted fantasy hourglass calibrated from f_fae', '1.76 m · stylized hourglass · pointed ears', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.76, 'body.archetype': 'heroic-fae', 'body.gender': 0.0, 'body.age': 0.44,
+    'body.muscle': 0.36, 'body.fat': 0.28, 'body.proportions': 1.0, 'body.hourglass': 0.62, 'body.chestShape': 0.88,
+    'body.waistWidth': 0.92, 'body.hipWidth': 1.05, 'head.earPointed': 0.95, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-rogue', 'MPFB Agile Rogue', 'Sleek lean RPG heroine calibrated from f_rogue', '1.68 m · agile athletic · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.68, 'body.archetype': 'agile-rogue', 'body.gender': 0.0, 'body.age': 0.45,
+    'body.muscle': 0.48, 'body.fat': 0.18, 'body.proportions': 0.88, 'body.hourglass': 0.22, 'body.chestShape': 0.64,
+    'body.waistWidth': 0.95, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-elder', 'MPFB Elder', 'Weathered older adult on the MPFB2 age macro axis', '1.72 m · elder · 123 bones', {
+    ...BARE_OUTFIT,
+    'frame.basis': 'mpfb', 'frame.height': 1.72, 'body.archetype': 'neutral', 'body.gender': 0.85, 'body.age': 0.92, 'body.muscle': 0.35,
+    'body.fat': 0.38, 'body.proportions': 0.5, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
+  }),
+  preset('mpfb-paladin', 'MPFB Warrior (Clothed)', 'Heroic Warrior in belted tunic, trousers, riding boots & long cloak', '1.90 m · full outfit · 123 bones', {
+    'frame.basis': 'mpfb', 'frame.height': 1.90, 'body.archetype': 'heroic-warrior', 'body.gender': 1.0, 'body.age': 0.55,
+    'body.muscle': 1.0, 'body.fat': 0.30, 'body.proportions': 0.90, 'body.heroicMuscle': 0.85, 'body.shoulderWidth': 1.06,
+    'body.chestDepth': 1.08, 'body.armGirth': 1.08, 'body.legGirth': 1.06, 'body.waistWidth': 0.96, 'body.neckGirth': 1.08,
+    'head.jawWidth': 1.08, 'style.hairStyle': 'crop', 'style.hairColor': '#4a3324', 'style.facialHair': 'beard',
+    'outfit.top': 'tunic', 'outfit.topColor': '#3f4f61', 'outfit.bottom': 'trousers', 'outfit.bottomColor': '#262930',
+    'outfit.belt': 'cinched', 'outfit.accentColor': '#8f673b', 'outfit.cloak': 'long', 'outfit.cloakColor': '#6b2a2a',
+    'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#3b291e', 'outfit.bootHeight': 0.95, 'outfit.bootCuffHeight': 0.20, 'outfit.bootFlare': 0.22,
+    'outfit.fit': 0.45,
+  }),
+  preset('mpfb-mage', 'MPFB Fae Mage (Clothed)', 'Heroic Fae in flowing long robe, cloth sash, short cape & boots', '1.76 m · robe + sash + cape · pointed ears', {
+    'frame.basis': 'mpfb', 'frame.height': 1.76, 'body.archetype': 'heroic-fae', 'body.gender': 0.0, 'body.age': 0.44,
+    'body.muscle': 0.36, 'body.fat': 0.28, 'body.proportions': 1.0, 'body.hourglass': 0.62, 'body.chestShape': 0.88,
+    'body.nippleProjection': 0.08,
+    'body.waistWidth': 0.92, 'body.hipWidth': 1.05, 'head.earPointed': 0.95, 'style.hairStyle': 'half-up', 'style.hairBangs': 'curtain', 'style.hairColor': '#d6cbb8', 'style.facialHair': 'none',
+    'outfit.top': 'robe', 'outfit.topColor': '#4c3e66', 'outfit.bottom': 'none', 'outfit.belt': 'sash', 'outfit.accentColor': '#b9924c',
+    'outfit.cloak': 'short', 'outfit.cloakColor': '#2b3d34', 'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#312529',
+    'outfit.bootHeight': 0.72, 'outfit.bootCuffHeight': 0.0, 'outfit.bootFlare': 0.08, 'outfit.fit': 0.40,
+  }),
+  preset('mpfb-crusader', 'MPFB Soldier Crusader', 'Soldier in long-sleeved shirt, open-sided heraldic tabard, trousers & tall boots', '1.80 m · shirt + tabard + trousers', {
+    'frame.basis': 'mpfb', 'frame.height': 1.80, 'body.archetype': 'soldier', 'body.gender': 1.0, 'body.age': 0.52,
+    'body.muscle': 0.68, 'body.fat': 0.34, 'body.proportions': 0.65, 'body.heroicMuscle': 0.25, 'body.shoulderWidth': 1.03,
+    'head.jawWidth': 1.04, 'style.hairStyle': 'crop', 'style.hairColor': '#2e241d', 'style.facialHair': 'stubble',
+    'outfit.top': 'shirt', 'outfit.topColor': '#d8d0c0', 'outfit.bottom': 'trousers', 'outfit.bottomColor': '#2d323a',
+    'outfit.belt': 'cinched', 'outfit.accentColor': '#5c3c24', 'outfit.cloak': 'tabard', 'outfit.cloakColor': '#2d4768',
+    'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#2e221b', 'outfit.bootHeight': 1.05, 'outfit.bootCuffHeight': 0.22, 'outfit.bootFlare': 0.20,
+    'outfit.fit': 0.50,
+  }),
+  preset('mpfb-wayfarer', 'MPFB Rogue Wayfarer', 'Agile Rogue in sleeveless jerkin, cuffed breeches, riding boots & short cape', '1.68 m · jerkin + breeches + cape', {
+    'frame.basis': 'mpfb', 'frame.height': 1.68, 'body.archetype': 'agile-rogue', 'body.gender': 0.0, 'body.age': 0.45,
+    'body.muscle': 0.48, 'body.fat': 0.18, 'body.proportions': 0.88, 'body.hourglass': 0.22, 'body.chestShape': 0.64,
+    'body.nippleProjection': 0.08,
+    'body.waistWidth': 0.95, 'style.hairStyle': 'bob', 'style.hairColor': '#6c3a28', 'style.facialHair': 'none',
+    'outfit.top': 'jerkin', 'outfit.topColor': '#3c4a3b', 'outfit.bottom': 'breeches', 'outfit.bottomColor': '#4a3c30',
+    'outfit.belt': 'cinched', 'outfit.accentColor': '#8c6239', 'outfit.cloak': 'short', 'outfit.cloakColor': '#2a2b30',
+    'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#36261d', 'outfit.bootHeight': 1.02, 'outfit.bootCuffHeight': 0.26, 'outfit.bootFlare': 0.28,
+    'outfit.fit': 0.55,
+  }),
+  preset('mpfb-dancer-clad', 'MPFB Dancer (Jerkin & Skirt)', 'Heroic Dancer in fitted jerkin, flared A-line skirt, cloth sash & boots', '1.74 m · jerkin + skirt + sash', {
+    'frame.basis': 'mpfb', 'frame.height': 1.74, 'body.archetype': 'heroic-dancer', 'body.gender': 0.0, 'body.age': 0.48,
+    'body.muscle': 0.52, 'body.fat': 0.38, 'body.proportions': 0.80, 'body.hourglass': 0.30, 'body.chestShape': 0.92,
+    'body.nippleProjection': 0.08,
+    'body.hipWidth': 1.02, 'body.legGirth': 1.04, 'style.hairStyle': 'braid', 'style.hairBangs': 'wispy', 'style.hairColor': '#34231b', 'style.facialHair': 'none',
+    'outfit.top': 'jerkin', 'outfit.topColor': '#7c3333', 'outfit.bottom': 'skirt', 'outfit.bottomColor': '#362e3d',
+    'outfit.belt': 'sash', 'outfit.accentColor': '#c4984c', 'outfit.cloak': 'none',
+    'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#3b2920', 'outfit.bootHeight': 0.85, 'outfit.bootCuffHeight': 0.16, 'outfit.bootFlare': 0.18,
+    'outfit.fit': 0.48,
+  }),
+  preset('mpfb-knight', 'MPFB Knight (Full Plate)', 'Heroic Warrior in Track 2 steel plate armor layered over tunic, trousers, boots & cloak', '1.90 m · full steel plate · 123 bones', {
+    'frame.basis': 'mpfb', 'frame.height': 1.90, 'body.archetype': 'heroic-warrior', 'body.gender': 1.0, 'body.age': 0.55,
+    'body.muscle': 1.0, 'body.fat': 0.30, 'body.proportions': 0.90, 'body.heroicMuscle': 0.85, 'body.shoulderWidth': 1.06,
+    'body.chestDepth': 1.08, 'body.armGirth': 1.08, 'body.legGirth': 1.06, 'body.waistWidth': 0.96, 'body.neckGirth': 1.08,
+    'head.jawWidth': 1.08, 'style.hairStyle': 'crop', 'style.hairColor': '#3a2c22', 'style.facialHair': 'beard',
+    'outfit.top': 'tunic', 'outfit.topColor': '#2e3c4d', 'outfit.bottom': 'trousers', 'outfit.bottomColor': '#22252b',
+    'outfit.armor': 'plate', 'outfit.armorColor': '#9aa4b0', 'outfit.belt': 'cinched', 'outfit.accentColor': '#7a5630',
+    'outfit.cloak': 'long', 'outfit.cloakColor': '#6b2323', 'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#2c2019',
+    'outfit.bootHeight': 0.92, 'outfit.bootCuffHeight': 0.0, 'outfit.bootFlare': 0.08, 'outfit.fit': 0.50,
+  }),
+  preset('mpfb-valkyrie', 'MPFB Valkyrie (Gold Plate)', 'Heroic Dancer in burnished gold plate armor over fitted bodice, flared skirt & boots', '1.74 m · valkyrie plate · 123 bones', {
+    'frame.basis': 'mpfb', 'frame.height': 1.74, 'body.archetype': 'heroic-dancer', 'body.gender': 0.0, 'body.age': 0.48,
+    'body.muscle': 0.52, 'body.fat': 0.38, 'body.proportions': 0.80, 'body.hourglass': 0.30, 'body.chestShape': 0.92,
+    'body.nippleProjection': 0.08,
+    'body.hipWidth': 1.02, 'body.legGirth': 1.04, 'style.hairStyle': 'long', 'style.hairColor': '#c9a662', 'style.facialHair': 'none',
+    'outfit.top': 'jerkin', 'outfit.topColor': '#6b2828', 'outfit.bottom': 'skirt', 'outfit.bottomColor': '#2f2938',
+    'outfit.armor': 'plate', 'outfit.armorColor': '#b99752', 'outfit.belt': 'cinched', 'outfit.accentColor': '#6c4928',
+    'outfit.cloak': 'short', 'outfit.cloakColor': '#5c2222', 'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#34241c',
+    'outfit.bootHeight': 0.86, 'outfit.bootCuffHeight': 0.0, 'outfit.bootFlare': 0.08, 'outfit.fit': 0.50,
+  }),
+  preset('mpfb-merc', 'MPFB Scout Mercenary', 'Agile Rogue in Track 2 dark-iron scout pauldrons & bracers over jerkin, breeches & boots', '1.68 m · scout armor · 123 bones', {
+    'frame.basis': 'mpfb', 'frame.height': 1.68, 'body.archetype': 'agile-rogue', 'body.gender': 0.0, 'body.age': 0.45,
+    'body.muscle': 0.48, 'body.fat': 0.18, 'body.proportions': 0.88, 'body.hourglass': 0.22, 'body.chestShape': 0.64,
+    'body.nippleProjection': 0.08,
+    'body.waistWidth': 0.95, 'style.hairStyle': 'twin-braids', 'style.hairPart': 'center', 'style.hairColor': '#1f1a18', 'style.facialHair': 'none',
+    'outfit.top': 'jerkin', 'outfit.topColor': '#344236', 'outfit.bottom': 'breeches', 'outfit.bottomColor': '#3d332a',
+    'outfit.armor': 'scout', 'outfit.armorColor': '#4a4f57', 'outfit.belt': 'cinched', 'outfit.accentColor': '#7d5934',
+    'outfit.cloak': 'short', 'outfit.cloakColor': '#26282e', 'outfit.shoes': 'riding-boots', 'outfit.shoeColor': '#2f221a',
+    'outfit.bootHeight': 0.98, 'outfit.bootCuffHeight': 0.24, 'outfit.bootFlare': 0.24, 'outfit.fit': 0.55,
+  }),
+  preset('everyday', 'Everyday (legacy)', 'Legacy procedural blockout baseline', '1.78 m · legacy procedural', {
+    'frame.basis': 'procedural',
+  }),
+  preset('measured-hm08', 'Measured HM08 (legacy)', 'Reconstructed from MakeHuman sections', '1.75 m · legacy HM08 sections', {
     'frame.basis': 'hm08', 'frame.height': 1.75, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
-  preset('heroic-masculine', 'Heroic masculine', 'Broad shoulders and a muscular V-taper', '1.86 m · heroic musculature', {
+  preset('heroic-masculine', 'Heroic masculine (legacy)', 'Broad shoulders and a muscular V-taper', '1.86 m · legacy HM08', {
     'frame.basis': 'hm08', 'frame.height': 1.86, 'body.heroicMuscle': 1, 'body.muscle': 0.82, 'body.fat': 0.20,
     'body.waistWidth': 1.16, 'body.shoulderWidth': 0.99, 'body.neckGirth': 1.10, 'head.jawWidth': 1.06, 'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
-  preset('heroic-feminine', 'Heroic feminine', 'Full bust and hips with a defined waist', '1.75 m · heroic hourglass', {
+  preset('heroic-feminine', 'Heroic feminine (legacy)', 'Full bust and hips with a defined waist', '1.75 m · legacy HM08', {
     'frame.basis': 'hm08', 'frame.height': 1.75, 'body.hourglass': 1, 'body.chestShape': 0.75, 'body.muscle': 0.35,
     'style.hairStyle': 'bald', 'style.facialHair': 'none',
   }),
-  preset('athlete', 'Athlete', 'Trained, broad and lean', '1.86 m · muscular · low fat', {
+  preset('athlete', 'Athlete (legacy)', 'Trained, broad and lean', '1.86 m · legacy procedural', {
+    'frame.basis': 'procedural',
     'frame.height': 1.86,
     'body.muscle': 0.82,
     'body.fat': 0.16,
@@ -57,7 +192,8 @@ export const PRESETS: readonly HumanPreset[] = [
     'outfit.accentColor': '#5d8a84',
     'outfit.fit': 0.8,
   }),
-  preset('heavy', 'Heavy', 'Broad, soft and grounded', '1.74 m · high fat · beard', {
+  preset('heavy', 'Heavy (legacy)', 'Broad, soft and grounded', '1.74 m · legacy procedural', {
+    'frame.basis': 'procedural',
     'frame.height': 1.74,
     'body.muscle': 0.38,
     'body.fat': 0.82,
@@ -87,7 +223,8 @@ export const PRESETS: readonly HumanPreset[] = [
     'outfit.accentColor': '#c08a4a',
     'outfit.fit': 0.25,
   }),
-  preset('willow', 'Willow', 'Tall, narrow and quiet', '1.82 m · low muscle · long hair', {
+  preset('willow', 'Willow (legacy)', 'Tall, narrow and quiet', '1.82 m · legacy procedural', {
+    'frame.basis': 'procedural',
     'frame.height': 1.82,
     'frame.legLength': 1.06,
     'body.muscle': 0.2,

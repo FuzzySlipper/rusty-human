@@ -1,0 +1,5180 @@
+{
+  "format": "parahuman-mpfb-manifest/1",
+  "generatedAt": "2026-12-05T07:48:26.107Z",
+  "sources": {
+    "mpfb2": {
+      "path": "makehumancommunity/mpfb2",
+      "license": "CC0-1.0"
+    },
+    "meshTailor": {
+      "path": "khelevaster-ship-it/MeshTailor",
+      "license": "MIT"
+    }
+  },
+  "counts": {
+    "skinVerts": 13380,
+    "renderVerts": 14517,
+    "triangles": 26756,
+    "macroTargets": 276,
+    "detailTargets": 235,
+    "bonesBase": 121,
+    "bonesTotal": 123,
+    "breastVertsL": 135,
+    "breastVertsR": 135
+  },
+  "targets": [
+    {
+      "id": "race-female-child",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-female-child.target.gz",
+        "macrodetails/asian-female-child.target.gz",
+        "macrodetails/caucasian-female-child.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 414.79
+    },
+    {
+      "id": "universal-female-child-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 7703,
+      "maxDisplacementMm": 44.17
+    },
+    {
+      "id": "height-female-child-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 50.5
+    },
+    {
+      "id": "proportions-female-child-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 7958,
+      "maxDisplacementMm": 15.79
+    },
+    {
+      "id": "height-female-child-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 8688,
+      "maxDisplacementMm": 77.1
+    },
+    {
+      "id": "height-female-child-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3970,
+      "maxDisplacementMm": 13.4
+    },
+    {
+      "id": "height-female-child-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-female-child-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3357,
+      "maxDisplacementMm": 17.42
+    },
+    {
+      "id": "height-female-child-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3950,
+      "maxDisplacementMm": 18.67
+    },
+    {
+      "id": "height-female-child-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3901,
+      "maxDisplacementMm": 28.41
+    },
+    {
+      "id": "height-female-child-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-child-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-child-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3800,
+      "maxDisplacementMm": 16.46
+    },
+    {
+      "id": "height-female-child-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-child-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-child-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.6
+    },
+    {
+      "id": "proportions-female-child-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-child-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "race-female-young",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-female-young.target.gz",
+        "macrodetails/asian-female-young.target.gz",
+        "macrodetails/caucasian-female-young.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 102.86
+    },
+    {
+      "id": "universal-female-young-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13140,
+      "maxDisplacementMm": 68.56
+    },
+    {
+      "id": "height-female-young-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.72
+    },
+    {
+      "id": "proportions-female-young-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 2757,
+      "maxDisplacementMm": 34.11
+    },
+    {
+      "id": "height-female-young-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6180,
+      "maxDisplacementMm": 97.13
+    },
+    {
+      "id": "height-female-young-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4051,
+      "maxDisplacementMm": 30.11
+    },
+    {
+      "id": "height-female-young-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-female-young-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3355,
+      "maxDisplacementMm": 21.23
+    },
+    {
+      "id": "height-female-young-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4044,
+      "maxDisplacementMm": 33.03
+    },
+    {
+      "id": "height-female-young-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 54.78
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3778,
+      "maxDisplacementMm": 27.22
+    },
+    {
+      "id": "height-female-young-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.34
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-young-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-young-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4132,
+      "maxDisplacementMm": 61.82
+    },
+    {
+      "id": "height-female-young-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-young-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-young-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-young-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-young-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "race-female-old",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-female-old.target.gz",
+        "macrodetails/asian-female-old.target.gz",
+        "macrodetails/caucasian-female-old.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 122.95
+    },
+    {
+      "id": "universal-female-old-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 8506,
+      "maxDisplacementMm": 56.51
+    },
+    {
+      "id": "height-female-old-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 2757,
+      "maxDisplacementMm": 34.11
+    },
+    {
+      "id": "height-female-old-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.71
+    },
+    {
+      "id": "proportions-female-old-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6098,
+      "maxDisplacementMm": 95.4
+    },
+    {
+      "id": "height-female-old-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4039,
+      "maxDisplacementMm": 34.79
+    },
+    {
+      "id": "height-female-old-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13368,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-female-old-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 719.55
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3829,
+      "maxDisplacementMm": 16.69
+    },
+    {
+      "id": "height-female-old-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13371,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4028,
+      "maxDisplacementMm": 40.05
+    },
+    {
+      "id": "height-female-old-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3769,
+      "maxDisplacementMm": 28.08
+    },
+    {
+      "id": "height-female-old-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-female-old-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 49.79
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "universal-female-old-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-female-old-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4112,
+      "maxDisplacementMm": 62.38
+    },
+    {
+      "id": "height-female-old-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1721,
+      "maxDisplacementMm": 16.63
+    },
+    {
+      "id": "height-female-old-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/female-old-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13366,
+      "maxDisplacementMm": 51.28
+    },
+    {
+      "id": "proportions-female-old-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/female-old-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 12678,
+      "maxDisplacementMm": 20.76
+    },
+    {
+      "id": "race-male-child",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-male-child.target.gz",
+        "macrodetails/asian-male-child.target.gz",
+        "macrodetails/caucasian-male-child.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 311.31
+    },
+    {
+      "id": "universal-male-child-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6365,
+      "maxDisplacementMm": 47.72
+    },
+    {
+      "id": "height-male-child-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3445,
+      "maxDisplacementMm": 24.96
+    },
+    {
+      "id": "height-male-child-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 7134,
+      "maxDisplacementMm": 72.24
+    },
+    {
+      "id": "height-male-child-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3675,
+      "maxDisplacementMm": 12.71
+    },
+    {
+      "id": "height-male-child-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-male-child-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3597,
+      "maxDisplacementMm": 12.78
+    },
+    {
+      "id": "height-male-child-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3736,
+      "maxDisplacementMm": 16.86
+    },
+    {
+      "id": "height-male-child-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4055,
+      "maxDisplacementMm": 15.98
+    },
+    {
+      "id": "height-male-child-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-child-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-child-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4252,
+      "maxDisplacementMm": 24.1
+    },
+    {
+      "id": "height-male-child-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-child-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-child-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 576.4
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6277,
+      "maxDisplacementMm": 23.6
+    },
+    {
+      "id": "proportions-male-child-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-child-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "race-male-young",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-male-young.target.gz",
+        "macrodetails/asian-male-young.target.gz",
+        "macrodetails/caucasian-male-young.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 112.73
+    },
+    {
+      "id": "universal-male-young-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4725,
+      "maxDisplacementMm": 66.31
+    },
+    {
+      "id": "height-male-young-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3585,
+      "maxDisplacementMm": 49.99
+    },
+    {
+      "id": "height-male-young-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 7275,
+      "maxDisplacementMm": 141.24
+    },
+    {
+      "id": "height-male-young-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3627,
+      "maxDisplacementMm": 25.42
+    },
+    {
+      "id": "height-male-young-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6540,
+      "maxDisplacementMm": 43.28
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6638,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-male-young-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6484,
+      "maxDisplacementMm": 44.8
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6638,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3707,
+      "maxDisplacementMm": 28.68
+    },
+    {
+      "id": "height-male-young-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6414,
+      "maxDisplacementMm": 43.19
+    },
+    {
+      "id": "proportions-male-young-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6638,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4011,
+      "maxDisplacementMm": 41.24
+    },
+    {
+      "id": "height-male-young-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3911,
+      "maxDisplacementMm": 40.06
+    },
+    {
+      "id": "height-male-young-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-young-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-young-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4667,
+      "maxDisplacementMm": 75.53
+    },
+    {
+      "id": "height-male-young-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-young-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-young-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-young-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-young-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "race-male-old",
+      "group": "macro",
+      "sources": [
+        "macrodetails/african-male-old.target.gz",
+        "macrodetails/asian-male-old.target.gz",
+        "macrodetails/caucasian-male-old.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 108.48
+    },
+    {
+      "id": "universal-male-old-minmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-minmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4727,
+      "maxDisplacementMm": 66.31
+    },
+    {
+      "id": "height-male-old-minmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-minmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-minmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-minmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-minmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-minmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3535,
+      "maxDisplacementMm": 20.19
+    },
+    {
+      "id": "height-male-old-minmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-minmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-minmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-minmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-minmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-minmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 7275,
+      "maxDisplacementMm": 141.24
+    },
+    {
+      "id": "height-male-old-minmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-minmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-minmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-minmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-minmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-minmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-averagemuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-averagemuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3647,
+      "maxDisplacementMm": 25.42
+    },
+    {
+      "id": "height-male-old-averagemuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-averagemuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-averagemuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-averagemuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 0,
+      "maxDisplacementMm": 0
+    },
+    {
+      "id": "height-male-old-averagemuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-averagemuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-averagemuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-averagemuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3705,
+      "maxDisplacementMm": 16.69
+    },
+    {
+      "id": "height-male-old-averagemuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-averagemuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-averagemuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-averagemuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-averagemuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-maxmuscle-minweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-maxmuscle-minweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3989,
+      "maxDisplacementMm": 41.24
+    },
+    {
+      "id": "height-male-old-maxmuscle-minweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-minweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-maxmuscle-minweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-minweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-minweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-minweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-minweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-minweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-maxmuscle-averageweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-maxmuscle-averageweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3911,
+      "maxDisplacementMm": 42.44
+    },
+    {
+      "id": "height-male-old-maxmuscle-averageweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-averageweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 366.94
+    },
+    {
+      "id": "height-male-old-maxmuscle-averageweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-averageweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-averageweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-averageweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-averageweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-averageweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "universal-male-old-maxmuscle-maxweight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/universal-male-old-maxmuscle-maxweight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4671,
+      "maxDisplacementMm": 72.57
+    },
+    {
+      "id": "height-male-old-maxmuscle-maxweight-minheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-maxweight-minheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 473,
+      "maxDisplacementMm": 13.28
+    },
+    {
+      "id": "height-male-old-maxmuscle-maxweight-maxheight",
+      "group": "macro",
+      "sources": [
+        "macrodetails/height/male-old-maxmuscle-maxweight-maxheight.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 720.45
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-maxweight-idealproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-maxweight-idealproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6305,
+      "maxDisplacementMm": 34.59
+    },
+    {
+      "id": "proportions-male-old-maxmuscle-maxweight-uncommonproportions",
+      "group": "macro",
+      "sources": [
+        "macrodetails/proportions/male-old-maxmuscle-maxweight-uncommonproportions.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 6660,
+      "maxDisplacementMm": 31.23
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 414,
+      "maxDisplacementMm": 22.63
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 414,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 412,
+      "maxDisplacementMm": 24.03
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 242,
+      "maxDisplacementMm": 16.08
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 210,
+      "maxDisplacementMm": 7.57
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 87.15
+    },
+    {
+      "id": "breast-young-minmuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 23.31
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 23.31
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 23.31
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 250,
+      "maxDisplacementMm": 16.52
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 284,
+      "maxDisplacementMm": 8.18
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 92.43
+    },
+    {
+      "id": "breast-young-minmuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 378,
+      "maxDisplacementMm": 25.05
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 378,
+      "maxDisplacementMm": 26.3
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 378,
+      "maxDisplacementMm": 26.84
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 280,
+      "maxDisplacementMm": 25.33
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 325,
+      "maxDisplacementMm": 19.8
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 576,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 412,
+      "maxDisplacementMm": 92.43
+    },
+    {
+      "id": "breast-young-minmuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-minmuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.77
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.92
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 242,
+      "maxDisplacementMm": 16.08
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 210,
+      "maxDisplacementMm": 7.57
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 455,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 89.64
+    },
+    {
+      "id": "breast-young-averagemuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 250,
+      "maxDisplacementMm": 16.52
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 280,
+      "maxDisplacementMm": 8.18
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 92.43
+    },
+    {
+      "id": "breast-young-averagemuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 402,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 256,
+      "maxDisplacementMm": 16.52
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 280,
+      "maxDisplacementMm": 8.18
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 467,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 92.43
+    },
+    {
+      "id": "breast-young-averagemuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-averagemuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.71
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 408,
+      "maxDisplacementMm": 22.92
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 242,
+      "maxDisplacementMm": 16.96
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 210,
+      "maxDisplacementMm": 7.57
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 465,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 89.64
+    },
+    {
+      "id": "breast-young-maxmuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 78.36
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 434,
+      "maxDisplacementMm": 22.24
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 436,
+      "maxDisplacementMm": 22.24
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 436,
+      "maxDisplacementMm": 22.24
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 250,
+      "maxDisplacementMm": 16.52
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 282,
+      "maxDisplacementMm": 8.7
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 455,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 88.48
+    },
+    {
+      "id": "breast-young-maxmuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 79.09
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 428,
+      "maxDisplacementMm": 23.61
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 428,
+      "maxDisplacementMm": 22.78
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 428,
+      "maxDisplacementMm": 22.67
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 250,
+      "maxDisplacementMm": 16.52
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 282,
+      "maxDisplacementMm": 8.7
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 406,
+      "maxDisplacementMm": 88.48
+    },
+    {
+      "id": "breast-young-maxmuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-young-maxmuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 87.31
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 412,
+      "maxDisplacementMm": 7.85
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 412,
+      "maxDisplacementMm": 7.85
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 412,
+      "maxDisplacementMm": 7.85
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 196,
+      "maxDisplacementMm": 7.11
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 284,
+      "maxDisplacementMm": 8.19
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 387,
+      "maxDisplacementMm": 144.7
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 13380,
+      "maxDisplacementMm": 145.9
+    },
+    {
+      "id": "breast-old-minmuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 370,
+      "maxDisplacementMm": 62.24
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 252,
+      "maxDisplacementMm": 21.05
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 248,
+      "maxDisplacementMm": 11.82
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 391,
+      "maxDisplacementMm": 138.15
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 400,
+      "maxDisplacementMm": 73.61
+    },
+    {
+      "id": "breast-old-minmuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 396,
+      "maxDisplacementMm": 68.76
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 370,
+      "maxDisplacementMm": 26.3
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 370,
+      "maxDisplacementMm": 26.3
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 370,
+      "maxDisplacementMm": 26.3
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 278,
+      "maxDisplacementMm": 26.68
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 367,
+      "maxDisplacementMm": 21.39
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 393,
+      "maxDisplacementMm": 181.78
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 398,
+      "maxDisplacementMm": 84.89
+    },
+    {
+      "id": "breast-old-minmuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-minmuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 75.06
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 346,
+      "maxDisplacementMm": 14.38
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 346,
+      "maxDisplacementMm": 14.38
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 346,
+      "maxDisplacementMm": 14.38
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 260,
+      "maxDisplacementMm": 12.74
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 260,
+      "maxDisplacementMm": 12.74
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 481,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 404,
+      "maxDisplacementMm": 79.94
+    },
+    {
+      "id": "breast-old-averagemuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 456,
+      "maxDisplacementMm": 68.52
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 240,
+      "maxDisplacementMm": 19.68
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 248,
+      "maxDisplacementMm": 11.82
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 400,
+      "maxDisplacementMm": 84.72
+    },
+    {
+      "id": "breast-old-averagemuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 396,
+      "maxDisplacementMm": 68.76
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 240,
+      "maxDisplacementMm": 19.68
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 258,
+      "maxDisplacementMm": 12.74
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.84
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 400,
+      "maxDisplacementMm": 73.62
+    },
+    {
+      "id": "breast-old-averagemuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-averagemuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 396,
+      "maxDisplacementMm": 68.76
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 244,
+      "maxDisplacementMm": 8.16
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 244,
+      "maxDisplacementMm": 8.16
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 244,
+      "maxDisplacementMm": 8.16
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 210,
+      "maxDisplacementMm": 13.73
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 264,
+      "maxDisplacementMm": 8.61
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 136.36
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 400,
+      "maxDisplacementMm": 70.69
+    },
+    {
+      "id": "breast-old-maxmuscle-minweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-minweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 396,
+      "maxDisplacementMm": 64.39
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 296,
+      "maxDisplacementMm": 18.29
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 296,
+      "maxDisplacementMm": 18.29
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 296,
+      "maxDisplacementMm": 18.29
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 246,
+      "maxDisplacementMm": 24.85
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 248,
+      "maxDisplacementMm": 11.82
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 136.36
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 400,
+      "maxDisplacementMm": 91.2
+    },
+    {
+      "id": "breast-old-maxmuscle-averageweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-averageweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 411,
+      "maxDisplacementMm": 71.84
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-mincup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-mincup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-mincup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-mincup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-mincup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-mincup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 561,
+      "maxDisplacementMm": 30.42
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-averagecup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-averagecup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 246,
+      "maxDisplacementMm": 24.85
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-averagecup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-averagecup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 411,
+      "maxDisplacementMm": 64.38
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-maxcup-minfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-maxcup-minfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 463,
+      "maxDisplacementMm": 135.77
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-maxcup-averagefirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-maxcup-averagefirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 411,
+      "maxDisplacementMm": 69.76
+    },
+    {
+      "id": "breast-old-maxmuscle-maxweight-maxcup-maxfirmness",
+      "group": "breast-macro",
+      "sources": [
+        "breast/female-old-maxmuscle-maxweight-maxcup-maxfirmness.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 411,
+      "maxDisplacementMm": 64.38
+    },
+    {
+      "id": "breast.dist.decr",
+      "group": "detail",
+      "sources": [
+        "breast/breast-dist-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 294,
+      "maxDisplacementMm": 33.07
+    },
+    {
+      "id": "breast.dist.incr",
+      "group": "detail",
+      "sources": [
+        "breast/breast-dist-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 290,
+      "maxDisplacementMm": 24.4
+    },
+    {
+      "id": "breast.point.decr",
+      "group": "detail",
+      "sources": [
+        "breast/breast-point-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 278,
+      "maxDisplacementMm": 8.86
+    },
+    {
+      "id": "breast.point.incr",
+      "group": "detail",
+      "sources": [
+        "breast/breast-point-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 200,
+      "maxDisplacementMm": 23.75
+    },
+    {
+      "id": "breast.lift.down",
+      "group": "detail",
+      "sources": [
+        "breast/breast-trans-down.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 583,
+      "maxDisplacementMm": 33
+    },
+    {
+      "id": "breast.lift.up",
+      "group": "detail",
+      "sources": [
+        "breast/breast-trans-up.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 579,
+      "maxDisplacementMm": 17.8
+    },
+    {
+      "id": "breast.volumeVert.down",
+      "group": "detail",
+      "sources": [
+        "breast/breast-volume-vert-down.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 241,
+      "maxDisplacementMm": 14.81
+    },
+    {
+      "id": "breast.volumeVert.up",
+      "group": "detail",
+      "sources": [
+        "breast/breast-volume-vert-up.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 344,
+      "maxDisplacementMm": 18.41
+    },
+    {
+      "id": "breast.nipplePoint.decr",
+      "group": "detail",
+      "sources": [
+        "breast/nipple-point-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 32,
+      "maxDisplacementMm": 4.1
+    },
+    {
+      "id": "breast.nipplePoint.incr",
+      "group": "detail",
+      "sources": [
+        "breast/nipple-point-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 32,
+      "maxDisplacementMm": 7.08
+    },
+    {
+      "id": "torso.shoulderWidth.decr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-shoulder-dist-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4690,
+      "maxDisplacementMm": 13.5
+    },
+    {
+      "id": "torso.shoulderWidth.incr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-shoulder-dist-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4516,
+      "maxDisplacementMm": 24.9
+    },
+    {
+      "id": "torso.chestWidth.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-horiz-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 5822,
+      "maxDisplacementMm": 33.8
+    },
+    {
+      "id": "torso.chestWidth.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-horiz-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 5508,
+      "maxDisplacementMm": 34.2
+    },
+    {
+      "id": "torso.chestDepth.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-depth-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1671,
+      "maxDisplacementMm": 17.4
+    },
+    {
+      "id": "torso.chestDepth.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-depth-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1590,
+      "maxDisplacementMm": 33.6
+    },
+    {
+      "id": "torso.pectorals.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-muscle-pectoral-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 456,
+      "maxDisplacementMm": 6.5
+    },
+    {
+      "id": "torso.pectorals.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-muscle-pectoral-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 472,
+      "maxDisplacementMm": 35.86
+    },
+    {
+      "id": "torso.lats.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-muscle-dorsi-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 468,
+      "maxDisplacementMm": 28.24
+    },
+    {
+      "id": "torso.lats.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-muscle-dorsi-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 468,
+      "maxDisplacementMm": 28.24
+    },
+    {
+      "id": "torso.vShape.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-vshape-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 5036,
+      "maxDisplacementMm": 26.7
+    },
+    {
+      "id": "torso.vShape.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-vshape-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 5006,
+      "maxDisplacementMm": 26.7
+    },
+    {
+      "id": "torso.waistWidth.decr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-waist-circ-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 818,
+      "maxDisplacementMm": 28.11
+    },
+    {
+      "id": "torso.waistWidth.incr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-waist-circ-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 818,
+      "maxDisplacementMm": 28.11
+    },
+    {
+      "id": "torso.hipWidth.decr",
+      "group": "detail",
+      "sources": [
+        "hip/hip-scale-horiz-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1092,
+      "maxDisplacementMm": 37.3
+    },
+    {
+      "id": "torso.hipWidth.incr",
+      "group": "detail",
+      "sources": [
+        "hip/hip-scale-horiz-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1092,
+      "maxDisplacementMm": 37.3
+    },
+    {
+      "id": "torso.hipDepth.decr",
+      "group": "detail",
+      "sources": [
+        "hip/hip-scale-depth-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1186,
+      "maxDisplacementMm": 33.8
+    },
+    {
+      "id": "torso.hipDepth.incr",
+      "group": "detail",
+      "sources": [
+        "hip/hip-scale-depth-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1190,
+      "maxDisplacementMm": 37.1
+    },
+    {
+      "id": "torso.hipCirc.decr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-hips-circ-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 692,
+      "maxDisplacementMm": 18.02
+    },
+    {
+      "id": "torso.hipCirc.incr",
+      "group": "detail",
+      "sources": [
+        "torso/measure-hips-circ-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 707,
+      "maxDisplacementMm": 36.14
+    },
+    {
+      "id": "torso.length.decr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-vert-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 9999,
+      "maxDisplacementMm": 43.1
+    },
+    {
+      "id": "torso.length.incr",
+      "group": "detail",
+      "sources": [
+        "torso/torso-scale-vert-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 9816,
+      "maxDisplacementMm": 102.8
+    },
+    {
+      "id": "torso.belly.decr",
+      "group": "detail",
+      "sources": [
+        "stomach/stomach-pregnant-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 140,
+      "maxDisplacementMm": 15.58
+    },
+    {
+      "id": "torso.belly.incr",
+      "group": "detail",
+      "sources": [
+        "stomach/stomach-pregnant-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 346,
+      "maxDisplacementMm": 98.03
+    },
+    {
+      "id": "torso.stomachTone.decr",
+      "group": "detail",
+      "sources": [
+        "stomach/stomach-tone-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 199,
+      "maxDisplacementMm": 44.49
+    },
+    {
+      "id": "torso.stomachTone.incr",
+      "group": "detail",
+      "sources": [
+        "stomach/stomach-tone-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 173,
+      "maxDisplacementMm": 8.5
+    },
+    {
+      "id": "torso.glutes.decr",
+      "group": "detail",
+      "sources": [
+        "buttocks/buttocks-volume-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 197,
+      "maxDisplacementMm": 19.88
+    },
+    {
+      "id": "torso.glutes.incr",
+      "group": "detail",
+      "sources": [
+        "buttocks/buttocks-volume-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 491,
+      "maxDisplacementMm": 21.5
+    },
+    {
+      "id": "neck.girth.decr",
+      "group": "detail",
+      "sources": [
+        "neck/measure-neck-circ-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 358,
+      "maxDisplacementMm": 10.68
+    },
+    {
+      "id": "neck.girth.incr",
+      "group": "detail",
+      "sources": [
+        "neck/measure-neck-circ-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 636,
+      "maxDisplacementMm": 10.68
+    },
+    {
+      "id": "arm.deltoid.decr",
+      "group": "detail",
+      "sources": [
+        "arms/l-upperarm-shoulder-muscle-decr.target.gz",
+        "arms/r-upperarm-shoulder-muscle-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 100,
+      "maxDisplacementMm": 14.22
+    },
+    {
+      "id": "arm.deltoid.incr",
+      "group": "detail",
+      "sources": [
+        "arms/l-upperarm-shoulder-muscle-incr.target.gz",
+        "arms/r-upperarm-shoulder-muscle-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 326,
+      "maxDisplacementMm": 16.26
+    },
+    {
+      "id": "arm.upperMuscle.decr",
+      "group": "detail",
+      "sources": [
+        "arms/l-upperarm-muscle-decr.target.gz",
+        "arms/r-upperarm-muscle-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 424,
+      "maxDisplacementMm": 12.04
+    },
+    {
+      "id": "arm.upperMuscle.incr",
+      "group": "detail",
+      "sources": [
+        "arms/l-upperarm-muscle-incr.target.gz",
+        "arms/r-upperarm-muscle-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 418,
+      "maxDisplacementMm": 20.37
+    },
+    {
+      "id": "arm.lowerMuscle.decr",
+      "group": "detail",
+      "sources": [
+        "arms/l-lowerarm-muscle-decr.target.gz",
+        "arms/r-lowerarm-muscle-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 452,
+      "maxDisplacementMm": 6.89
+    },
+    {
+      "id": "arm.lowerMuscle.incr",
+      "group": "detail",
+      "sources": [
+        "arms/l-lowerarm-muscle-incr.target.gz",
+        "arms/r-lowerarm-muscle-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 310,
+      "maxDisplacementMm": 12.53
+    },
+    {
+      "id": "arm.girth.decr",
+      "group": "detail",
+      "sources": [
+        "arms/measure-upperarm-circ-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 522,
+      "maxDisplacementMm": 17.27
+    },
+    {
+      "id": "arm.girth.incr",
+      "group": "detail",
+      "sources": [
+        "arms/measure-upperarm-circ-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 522,
+      "maxDisplacementMm": 17.27
+    },
+    {
+      "id": "arm.length.decr",
+      "group": "detail",
+      "sources": [
+        "arms/measure-upperarm-length-decr.target.gz",
+        "arms/measure-lowerarm-length-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4140,
+      "maxDisplacementMm": 84.76
+    },
+    {
+      "id": "arm.length.incr",
+      "group": "detail",
+      "sources": [
+        "arms/measure-upperarm-length-incr.target.gz",
+        "arms/measure-lowerarm-length-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4146,
+      "maxDisplacementMm": 120.39
+    },
+    {
+      "id": "leg.upperMuscle.decr",
+      "group": "detail",
+      "sources": [
+        "legs/l-upperleg-muscle-decr.target.gz",
+        "legs/r-upperleg-muscle-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 562,
+      "maxDisplacementMm": 16.65
+    },
+    {
+      "id": "leg.upperMuscle.incr",
+      "group": "detail",
+      "sources": [
+        "legs/l-upperleg-muscle-incr.target.gz",
+        "legs/r-upperleg-muscle-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 524,
+      "maxDisplacementMm": 15.81
+    },
+    {
+      "id": "leg.lowerMuscle.decr",
+      "group": "detail",
+      "sources": [
+        "legs/l-lowerleg-muscle-decr.target.gz",
+        "legs/r-lowerleg-muscle-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 314,
+      "maxDisplacementMm": 16.77
+    },
+    {
+      "id": "leg.lowerMuscle.incr",
+      "group": "detail",
+      "sources": [
+        "legs/l-lowerleg-muscle-incr.target.gz",
+        "legs/r-lowerleg-muscle-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 335,
+      "maxDisplacementMm": 36.83
+    },
+    {
+      "id": "leg.girth.decr",
+      "group": "detail",
+      "sources": [
+        "legs/measure-thigh-circ-decr.target.gz",
+        "legs/measure-calf-circ-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 912,
+      "maxDisplacementMm": 19.53
+    },
+    {
+      "id": "leg.girth.incr",
+      "group": "detail",
+      "sources": [
+        "legs/measure-thigh-circ-incr.target.gz",
+        "legs/measure-calf-circ-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 920,
+      "maxDisplacementMm": 21.23
+    },
+    {
+      "id": "leg.length.decr",
+      "group": "detail",
+      "sources": [
+        "legs/upperlegs-height-decr.target.gz",
+        "legs/lowerlegs-height-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3311,
+      "maxDisplacementMm": 134.01
+    },
+    {
+      "id": "leg.length.incr",
+      "group": "detail",
+      "sources": [
+        "legs/upperlegs-height-incr.target.gz",
+        "legs/lowerlegs-height-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3162,
+      "maxDisplacementMm": 187.27
+    },
+    {
+      "id": "head.width.decr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-horiz-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4160,
+      "maxDisplacementMm": 17
+    },
+    {
+      "id": "head.width.incr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-horiz-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4160,
+      "maxDisplacementMm": 17
+    },
+    {
+      "id": "head.height.decr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-vert-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4211,
+      "maxDisplacementMm": 23.1
+    },
+    {
+      "id": "head.height.incr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-vert-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 4211,
+      "maxDisplacementMm": 23.1
+    },
+    {
+      "id": "head.depth.decr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-depth-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3554,
+      "maxDisplacementMm": 7.7
+    },
+    {
+      "id": "head.depth.incr",
+      "group": "detail",
+      "sources": [
+        "head/head-scale-depth-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3554,
+      "maxDisplacementMm": 11.3
+    },
+    {
+      "id": "head.jawWidth.decr",
+      "group": "detail",
+      "sources": [
+        "chin/chin-width-decr.target.gz",
+        "head/head-angle-in.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 2960,
+      "maxDisplacementMm": 16.12
+    },
+    {
+      "id": "head.jawWidth.incr",
+      "group": "detail",
+      "sources": [
+        "chin/chin-width-incr.target.gz",
+        "head/head-angle-out.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 3209,
+      "maxDisplacementMm": 26.08
+    },
+    {
+      "id": "head.chin.decr",
+      "group": "detail",
+      "sources": [
+        "chin/chin-prominent-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 173,
+      "maxDisplacementMm": 9.1
+    },
+    {
+      "id": "head.chin.incr",
+      "group": "detail",
+      "sources": [
+        "chin/chin-prominent-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 108,
+      "maxDisplacementMm": 11.9
+    },
+    {
+      "id": "head.cheekbones.decr",
+      "group": "detail",
+      "sources": [
+        "cheek/l-cheek-bones-decr.target.gz",
+        "cheek/r-cheek-bones-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 168,
+      "maxDisplacementMm": 2.58
+    },
+    {
+      "id": "head.cheekbones.incr",
+      "group": "detail",
+      "sources": [
+        "cheek/l-cheek-bones-incr.target.gz",
+        "cheek/r-cheek-bones-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 118,
+      "maxDisplacementMm": 8.1
+    },
+    {
+      "id": "head.brow.decr",
+      "group": "detail",
+      "sources": [
+        "forehead/forehead-trans-backward.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 170,
+      "maxDisplacementMm": 15.07
+    },
+    {
+      "id": "head.brow.incr",
+      "group": "detail",
+      "sources": [
+        "forehead/forehead-trans-forward.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 250,
+      "maxDisplacementMm": 14.4
+    },
+    {
+      "id": "head.noseWidth.decr",
+      "group": "detail",
+      "sources": [
+        "nose/nose-scale-horiz-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 312,
+      "maxDisplacementMm": 4.6
+    },
+    {
+      "id": "head.noseWidth.incr",
+      "group": "detail",
+      "sources": [
+        "nose/nose-scale-horiz-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 448,
+      "maxDisplacementMm": 3.4
+    },
+    {
+      "id": "head.noseLength.decr",
+      "group": "detail",
+      "sources": [
+        "nose/nose-scale-vert-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 335,
+      "maxDisplacementMm": 7.7
+    },
+    {
+      "id": "head.noseLength.incr",
+      "group": "detail",
+      "sources": [
+        "nose/nose-scale-vert-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 395,
+      "maxDisplacementMm": 5.5
+    },
+    {
+      "id": "head.noseTip.down",
+      "group": "detail",
+      "sources": [
+        "nose/nose-point-down.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 100,
+      "maxDisplacementMm": 15.39
+    },
+    {
+      "id": "head.noseTip.up",
+      "group": "detail",
+      "sources": [
+        "nose/nose-point-up.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 77,
+      "maxDisplacementMm": 4.6
+    },
+    {
+      "id": "head.eyeSize.decr",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-scale-decr.target.gz",
+        "eyes/r-eye-scale-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 924,
+      "maxDisplacementMm": 3.78
+    },
+    {
+      "id": "head.eyeSize.incr",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-scale-incr.target.gz",
+        "eyes/r-eye-scale-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 930,
+      "maxDisplacementMm": 2.41
+    },
+    {
+      "id": "head.eyeSpacing.in",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-trans-in.target.gz",
+        "eyes/r-eye-trans-in.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 923,
+      "maxDisplacementMm": 3.4
+    },
+    {
+      "id": "head.eyeSpacing.out",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-trans-out.target.gz",
+        "eyes/r-eye-trans-out.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1182,
+      "maxDisplacementMm": 4.6
+    },
+    {
+      "id": "head.eyeTilt.down",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-corner2-down.target.gz",
+        "eyes/r-eye-corner2-down.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 300,
+      "maxDisplacementMm": 2.5
+    },
+    {
+      "id": "head.eyeTilt.up",
+      "group": "detail",
+      "sources": [
+        "eyes/l-eye-corner2-up.target.gz",
+        "eyes/r-eye-corner2-up.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 300,
+      "maxDisplacementMm": 2.5
+    },
+    {
+      "id": "head.mouthWidth.decr",
+      "group": "detail",
+      "sources": [
+        "mouth/mouth-scale-horiz-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 710,
+      "maxDisplacementMm": 5.5
+    },
+    {
+      "id": "head.mouthWidth.incr",
+      "group": "detail",
+      "sources": [
+        "mouth/mouth-scale-horiz-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 834,
+      "maxDisplacementMm": 5.01
+    },
+    {
+      "id": "head.lipThickness.decr",
+      "group": "detail",
+      "sources": [
+        "mouth/mouth-upperlip-volume-decr.target.gz",
+        "mouth/mouth-lowerlip-volume-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 154,
+      "maxDisplacementMm": 2.32
+    },
+    {
+      "id": "head.lipThickness.incr",
+      "group": "detail",
+      "sources": [
+        "mouth/mouth-upperlip-volume-incr.target.gz",
+        "mouth/mouth-lowerlip-volume-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 271,
+      "maxDisplacementMm": 4.79
+    },
+    {
+      "id": "head.earSize.decr",
+      "group": "detail",
+      "sources": [
+        "ears/l-ear-scale-decr.target.gz",
+        "ears/r-ear-scale-decr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1010,
+      "maxDisplacementMm": 10.52
+    },
+    {
+      "id": "head.earSize.incr",
+      "group": "detail",
+      "sources": [
+        "ears/l-ear-scale-incr.target.gz",
+        "ears/r-ear-scale-incr.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 1016,
+      "maxDisplacementMm": 10.85
+    },
+    {
+      "id": "head.earPointed",
+      "group": "detail",
+      "sources": [
+        "ears/l-ear-shape-pointed.target.gz",
+        "ears/r-ear-shape-pointed.target.gz"
+      ],
+      "license": "CC0-1.0",
+      "vertices": 254,
+      "maxDisplacementMm": 23.63
+    }
+  ]
+}

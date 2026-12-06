@@ -30,6 +30,7 @@ function makeGlowTexture(): THREE.CanvasTexture {
 export class StudioScene {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
+  readonly orthoCamera: THREE.OrthographicCamera;
   readonly renderer: THREE.WebGLRenderer;
   readonly controls: OrbitControls;
   readonly keyLight: THREE.DirectionalLight;
@@ -47,6 +48,11 @@ export class StudioScene {
   private readonly rim: THREE.DirectionalLight;
   private readonly frontFill: THREE.DirectionalLight;
   private frameHeight = 1.78;
+  private orthoHalfH = 1.78 * 0.59;
+  private frontOrthoLocked = false;
+  private readonly savedPerspPos = new THREE.Vector3();
+  private readonly savedPerspTarget = new THREE.Vector3();
+  private savedTurntable = false;
   private readonly frameTarget = new THREE.Vector3(0, 0.93, 0);
   private detailViews?: Record<CameraView, THREE.Vector3>;
   private detailUp?: Partial<Record<CameraView, THREE.Vector3>>;
@@ -73,13 +79,25 @@ export class StudioScene {
     this.renderer.setClearColor(0x000000, 0);
     host.appendChild(this.renderer.domElement);
 
+    const aspect = (host.clientWidth || window.innerWidth) / Math.max(1, host.clientHeight || window.innerHeight);
     this.camera = new THREE.PerspectiveCamera(
       33,
-      (host.clientWidth || window.innerWidth) / (host.clientHeight || window.innerHeight),
+      aspect,
       0.04,
       80,
     );
     this.camera.position.set(1.95, 1.3, 2.65);
+
+    this.orthoCamera = new THREE.OrthographicCamera(
+      -this.orthoHalfH * aspect,
+      this.orthoHalfH * aspect,
+      this.orthoHalfH,
+      -this.orthoHalfH,
+      0.05,
+      40,
+    );
+    this.orthoCamera.position.set(0, this.frameHeight * 0.50, 8);
+    this.scene.add(this.orthoCamera);
     // A wrist-local view may look up at the palm. Camera-relative soft light
     // keeps its pads readable while orbiting either hand.
     const detailKey = this.detailKey;
@@ -187,6 +205,83 @@ export class StudioScene {
     return this.activeView;
   }
 
+  get activeCamera(): THREE.PerspectiveCamera | THREE.OrthographicCamera {
+    return this.frontOrthoLocked ? this.orthoCamera : this.camera;
+  }
+
+  get isFrontOrthoLocked(): boolean {
+    return this.frontOrthoLocked;
+  }
+
+  private updateOrthoFrustum(): void {
+    const width = this.host.clientWidth || window.innerWidth;
+    const height = Math.max(1, this.host.clientHeight || window.innerHeight);
+    const aspect = width / height;
+    this.orthoCamera.left = -this.orthoHalfH * aspect;
+    this.orthoCamera.right = this.orthoHalfH * aspect;
+    this.orthoCamera.top = this.orthoHalfH;
+    this.orthoCamera.bottom = -this.orthoHalfH;
+    this.orthoCamera.updateProjectionMatrix();
+  }
+
+  /** Reset Front Ortho framing to center cleanly on the current figure height (0° front, zero parallax). */
+  resetFrontOrtho(heightM = this.frameHeight): void {
+    const h = Math.max(0.5, heightM);
+    this.orthoHalfH = h * 0.59;
+    this.updateOrthoFrustum();
+    const centerY = h * 0.50;
+    this.orthoCamera.position.set(0, centerY, 8);
+    this.orthoCamera.up.set(0, 1, 0);
+    this.orthoCamera.zoom = 1;
+    this.orthoCamera.updateProjectionMatrix();
+    if (this.frontOrthoLocked) {
+      this.controls.target.set(0, centerY, 0);
+      this.controls.update();
+    }
+  }
+
+  /** Lock or unlock straight-on 0° Orthographic front view (pan + zoom allowed, rotation locked). */
+  setFrontOrthoLock(enabled: boolean): void {
+    if (enabled === this.frontOrthoLocked) return;
+    if (enabled) {
+      this.savedPerspPos.copy(this.camera.position);
+      this.savedPerspTarget.copy(this.controls.target);
+      this.savedTurntable = this.controls.autoRotate;
+      this.viewTween = null;
+      this.controls.autoRotate = false;
+      this.frontOrthoLocked = true;
+      this.activeView = 'front';
+      this.orthoCamera.layers.mask = this.camera.layers.mask;
+      this.resetFrontOrtho(this.frameHeight);
+      (this.controls as unknown as { object: THREE.Camera }).object = this.orthoCamera;
+      this.controls.target.set(0, this.frameHeight * 0.50, 0);
+      this.controls.enableRotate = false;
+      this.controls.enablePan = true;
+      this.controls.enableZoom = true;
+      this.controls.minZoom = 0.35;
+      this.controls.maxZoom = 8;
+      this.controls.update();
+    } else {
+      this.frontOrthoLocked = false;
+      (this.controls as unknown as { object: THREE.Camera }).object = this.camera;
+      this.camera.position.copy(this.savedPerspPos);
+      this.controls.target.copy(this.savedPerspTarget);
+      this.controls.enableRotate = true;
+      this.controls.autoRotate = this.savedTurntable;
+      this.controls.update();
+    }
+  }
+
+  projectWorld(point: THREE.Vector3): { x: number; y: number } {
+    const width = this.host.clientWidth || window.innerWidth;
+    const height = this.host.clientHeight || window.innerHeight;
+    const ndc = point.clone().project(this.activeCamera);
+    return {
+      x: (ndc.x * 0.5 + 0.5) * width,
+      y: (-ndc.y * 0.5 + 0.5) * height,
+    };
+  }
+
   setFigureLighting(enabled: boolean) {
     for (const light of this.detailLights) {
       if (enabled) light.layers.disable(1); else light.layers.enable(1);
@@ -198,6 +293,13 @@ export class StudioScene {
 
   setView(view: CameraView, instant = false): void {
     if (view === 'end' && !this.detailViews) view = 'threeQuarter';
+    if (this.frontOrthoLocked) {
+      if (view === 'front') {
+        this.resetFrontOrtho(this.frameHeight);
+        return;
+      }
+      this.setFrontOrthoLock(false);
+    }
     this.activeView = view;
     for (const part of this.detailParts) {
       const behindWrist = view === 'end' && this.detailUp?.end && /^(body\.arm|outfit\.sleeve)\./.test(part.name);
@@ -249,6 +351,7 @@ export class StudioScene {
     this.camera.layers.set(detailViews ? 1 : 0);
     this.camera.near = detailViews ? 0.01 : 0.04;
     this.camera.updateProjectionMatrix();
+    this.orthoCamera.layers.mask = this.camera.layers.mask;
   }
 
   setFloorVisible(visible: boolean): void {
@@ -277,6 +380,7 @@ export class StudioScene {
   }
 
   setTurntable(enabled: boolean): void {
+    if (enabled && this.frontOrthoLocked) this.setFrontOrthoLock(false);
     this.controls.autoRotate = enabled;
     this.controls.autoRotateSpeed = 0.9;
     if (enabled) this.viewTween = null;
@@ -299,14 +403,15 @@ export class StudioScene {
 
   resize(): void {
     const width = this.host.clientWidth || window.innerWidth;
-    const height = this.host.clientHeight || window.innerHeight;
+    const height = Math.max(1, this.host.clientHeight || window.innerHeight);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.updateOrthoFrustum();
     this.renderer.setSize(width, height);
   }
 
   update(dt: number): void {
-    if (this.viewTween) {
+    if (this.viewTween && !this.frontOrthoLocked) {
       this.viewTween.t = Math.min(1, this.viewTween.t + dt / 0.38);
       const k = 1 - Math.pow(1 - this.viewTween.t, 3);
       this.camera.position.lerpVectors(this.viewTween.from, this.viewTween.to, k);
@@ -314,8 +419,9 @@ export class StudioScene {
       if (this.viewTween.t >= 1) this.viewTween = null;
     }
     this.controls.update(dt);
-    if (this.detailViews) this.detailKey.target.position.z = -this.camera.position.distanceTo(this.controls.target);
-    this.renderer.render(this.scene, this.camera);
+    const cam = this.activeCamera;
+    if (this.detailViews) this.detailKey.target.position.z = -cam.position.distanceTo(this.controls.target);
+    this.renderer.render(this.scene, cam);
   }
 
   dispose(): void {

@@ -17,14 +17,22 @@
     "docs:handles": "node --import tsx cli/phm.ts parameters",
     "shot": "node scripts/shot.mjs",
     "inspect": "node --import tsx cli/phm.ts inspect",
+    "boundaries": "node --import tsx cli/phm.ts boundaries",
+    "fit": "node --import tsx cli/phm.ts fit",
+    "match:hair": "node --import tsx cli/phm.ts match-hair",
+    "carve:cloth": "node --import tsx cli/phm.ts carve-cloth",
+    "export:vdtm": "node --import tsx cli/phm.ts export --profile vdtm",
     "hand:export": "node --import tsx cli/phm.ts export-hand",
     "validate": "node --import tsx cli/phm.ts validate",
     "capture": "node --import tsx cli/capture.ts",
     "recipe:heroic": "node --import tsx cli/heroic.ts",
     "recipe:measure": "node --import tsx cli/recipe.ts measure",
-    "recipe:compare": "node --import tsx cli/recipe.ts compare"
+    "recipe:compare": "node --import tsx cli/recipe.ts compare",
+    "kernel:pack": "node --import tsx authoring/pack-mpfb-kernel.ts",
+    "kernel:pack-proxy": "node --import tsx authoring/pack-mpfb-proxy-low.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.3",
     "three": "0.169.0"
   },
   "devDependencies": {

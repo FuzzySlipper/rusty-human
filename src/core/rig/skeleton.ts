@@ -1,5 +1,6 @@
 import { Bone, Matrix4, Skeleton } from 'three';
 import type { Anatomy } from '../anatomy';
+import type { LiveMpfbRig } from '../kernel/rig';
 import { boneLabel, SIDES, type BoneId, type Side } from './bones';
 import { HandCurlControl } from './hand-curl';
 
@@ -11,6 +12,8 @@ export interface BuiltSkeleton {
   /** Stable index used by skinIndex attributes. */
   boneIndex: ReadonlyMap<BoneId, number>;
   restPositions: ReadonlyMap<BoneId, { x: number; y: number; z: number }>;
+  /** Present when using the 123-bone MPFB morph kernel. */
+  mpfbRig?: LiveMpfbRig;
 }
 
 /**

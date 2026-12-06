@@ -2,6 +2,9 @@ import './styles.css';
 import * as THREE from 'three';
 import {
   createHuman,
+  mergeParams,
+  readCapturedOutfit,
+  readWigSurface,
   seatedSupport,
   PRESETS,
   presetParams,
@@ -9,16 +12,29 @@ import {
   type BoneId,
   type HumanModel,
   type HumanParams,
+  type PoseName,
+  type PoseSpec,
+  type SurfaceMode,
 } from '../core';
 import { StudioScene, type CameraView } from './scene';
 import { HandleOverlay } from './handles';
 import { Inspector, type InspectorTab } from './inspector';
 import { RigOverlay } from './rig-overlay';
+import { ReferenceGhostOverlay, type ReferenceLayer } from './ref-overlay';
 import { studioRecipe } from './recipe';
 
 type PresetSelection = string | 'custom' | 'random';
 
 const query = new URLSearchParams(location.search);
+const puppetEmbed = query.get('embed') === 'puppet-studio';
+const puppetChar = query.get('char') ?? '';
+const puppetRole: 'mannequin' | 'proxy' = query.get('role') === 'proxy' ? 'proxy' : 'mannequin';
+const initialRefUrl = query.get('ref');
+const initialWigUrl = query.get('wig');
+const initialOutfitUrl = query.get('outfit');
+const puppetApiUrl =
+  query.get('api') ??
+  (puppetChar ? `../api/pipeline/${encodeURIComponent(puppetChar)}/rusty-human` : '');
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '';
 
@@ -48,20 +64,30 @@ viewport.appendChild(handleHost);
 
 const topbar = document.createElement('header');
 topbar.className = 'topbar';
+const brandSub = puppetEmbed && puppetChar
+  ? `${puppetChar} · ${puppetRole === 'mannequin' ? 'mannequin pose guide' : 'proxy mesh'}`
+  : 'parametric human studio';
 topbar.innerHTML = `
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 34 34"><circle cx="17" cy="10" r="4.2" fill="currentColor"/><path d="M9.5 28c0-6 3.2-9.2 7.5-9.2s7.5 3.2 7.5 9.2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
     </span>
     <span class="brand-name">Parahuman</span>
-    <span class="brand-sub">parametric human studio</span>
+    <span class="brand-sub">${brandSub}</span>
   </div>
   <div class="top-actions">
-    <a class="action-button" href="/examples/characters/iven-rook/review.html">Iven Rook study</a>
-    <a class="action-button" href="/examples/characters/mara-fen/review.html">Mara Fen study</a>
-    <a class="action-button" href="/comparison.html">Compare recipe</a>
+    ${puppetEmbed ? '' : `
+      <a class="action-button" href="./examples/characters/iven-rook/review.html">Iven Rook study</a>
+      <a class="action-button" href="./examples/characters/mara-fen/review.html">Mara Fen study</a>
+      <a class="action-button" href="./comparison.html">Compare recipe</a>
+    `}
+    ${puppetEmbed && puppetApiUrl ? `
+      <button class="action-button action-accent" data-action="save-puppet" title="Save params, pose, and surface preferences to ${puppetChar} (Ctrl+S)">
+        <span class="save-puppet-label">Save to ${puppetChar}</span>
+      </button>
+    ` : ''}
     <button class="action-button" data-action="copy" title="Copy params and pose as JSON">Copy config</button>
-    <button class="action-button action-accent" data-action="export" title="Export the current rig as a binary GLB">
+    <button class="action-button ${puppetEmbed ? '' : 'action-accent'}" data-action="export" title="Export the current rig as a binary GLB">
       <span class="export-label">Export GLB</span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M3 12.8h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
@@ -90,7 +116,7 @@ leftRail.innerHTML = `
   <div class="eyebrow">VIEW</div>
   <div class="quality-row">
     <label for="surface">Surface</label>
-    <select id="surface" data-control="surface"><option value="blockout">Clay blockout</option><option value="styled">Styled</option></select>
+    <select id="surface" data-control="surface"><option value="blockout">Clay blockout</option><option value="styled">Styled</option><option value="mannequin">Pose mannequin</option><option value="stick">Stick figure</option></select>
   </div>
   <div class="quality-row">
     <label for="framing">Frame</label>
@@ -106,18 +132,69 @@ leftRail.innerHTML = `
   <div class="rail-divider"></div>
   <div class="toggle-list">
     <label class="toggle-row" id="detail-lighting" hidden><span>Figure lighting</span><input type="checkbox" data-toggle="figure-light"><i></i></label>
+    <label class="toggle-row"><span>Front Ortho (0°)</span><input type="checkbox" data-toggle="front-ortho"><i></i><kbd>O</kbd></label>
     <label class="toggle-row"><span>3D handles</span><input type="checkbox" data-toggle="handles"><i></i><kbd>H</kbd></label>
     <label class="toggle-row"><span>Rig dots</span><input type="checkbox" data-toggle="rig"><i></i><kbd>G</kbd></label>
     <label class="toggle-row"><span>Wireframe</span><input type="checkbox" data-toggle="wireframe"><i></i></label>
     <label class="toggle-row"><span>Turntable</span><input type="checkbox" data-toggle="turntable"><i></i></label>
     <label class="toggle-row"><span>Floor</span><input type="checkbox" data-toggle="floor" checked><i></i></label>
   </div>
+  <div class="rail-divider"></div>
+  <div class="ref-section">
+    <div class="ref-head">
+      <div class="eyebrow">REFERENCE GHOST</div>
+      <div class="ref-head-actions">
+        <label class="ref-mini-btn" title="Load a local reference painting (PNG/JPG/WebP)">
+          Load<input type="file" id="ref-file-input" accept="image/*" hidden>
+        </label>
+        <button type="button" class="ref-mini-btn" id="ref-auto-align" title="Auto-align sole-to-crown height and centerline to the 3D human" disabled>Auto-align</button>
+      </div>
+    </div>
+    <div class="ref-status" id="ref-status">No reference loaded (?ref=…)</div>
+    <div class="ref-controls" id="ref-controls" hidden>
+      <label class="toggle-row"><span>Show ghost</span><input type="checkbox" data-toggle="ref-visible" checked><i></i></label>
+      <div class="ref-slider-row">
+        <span>Opacity</span>
+        <input type="range" id="ref-opacity" min="0" max="1" step="0.01" value="0.45">
+        <output id="ref-opacity-val">45%</output>
+      </div>
+      <div class="ref-layer-row">
+        <span>Layer</span>
+        <div class="ref-layer-pills">
+          <button type="button" class="ref-mini-btn is-active" data-ref-layer="over">Over 3D</button>
+          <button type="button" class="ref-mini-btn" data-ref-layer="behind">Behind</button>
+          <button type="button" class="ref-mini-btn" id="ref-clear" title="Remove reference ghost">Clear</button>
+        </div>
+      </div>
+      <details class="ref-fine-details">
+        <summary>Fine align (scale / offset)</summary>
+        <div class="ref-fine-body">
+          <div class="ref-slider-row">
+            <span>Scale</span>
+            <input type="range" id="ref-scale" min="0.6" max="1.4" step="0.005" value="1">
+            <output id="ref-scale-val">100%</output>
+          </div>
+          <div class="ref-slider-row">
+            <span>Offset X</span>
+            <input type="range" id="ref-offset-x" min="-0.35" max="0.35" step="0.005" value="0">
+            <output id="ref-offset-x-val">0%</output>
+          </div>
+          <div class="ref-slider-row">
+            <span>Offset Y</span>
+            <input type="range" id="ref-offset-y" min="-0.25" max="0.25" step="0.005" value="0">
+            <output id="ref-offset-y-val">0%</output>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="rail-divider"></div>
   <div class="quality-row">
     <label for="quality">Mesh density</label>
     <select id="quality" data-control="quality">
       <option value="low">Low · fast</option>
-      <option value="medium">Medium</option>
-      <option value="high" selected>High</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High · detail</option>
     </select>
   </div>
   <div class="rail-divider"></div>
@@ -142,6 +219,23 @@ hint.className = 'viewport-hint';
 hint.innerHTML = '<span class="hint-dot"></span>Drag orbit · scroll zoom · click a body part or joint';
 app.appendChild(hint);
 
+const refHud = document.createElement('div');
+refHud.className = 'ref-hud';
+refHud.hidden = true;
+refHud.innerHTML = `
+  <button type="button" class="ref-mini-btn" id="hud-ortho-btn" title="Lock/unlock Front Ortho 0° camera (O)">Front Ortho 0°</button>
+  <span class="ref-hud-sep" data-hud-ref-only></span>
+  <button type="button" class="ref-mini-btn is-active" id="hud-ghost-toggle" data-hud-ref-only title="Toggle reference painting visibility">Ghost</button>
+  <label class="ref-hud-slider" data-hud-ref-only>
+    <span>Opacity</span>
+    <input type="range" id="hud-ref-opacity" min="0" max="1" step="0.01" value="0.45">
+    <output id="hud-ref-opacity-val">45%</output>
+  </label>
+  <button type="button" class="ref-mini-btn" id="hud-layer-toggle" data-hud-ref-only title="Toggle reference Over / Behind 3D">Over 3D</button>
+  <button type="button" class="ref-mini-btn" id="hud-auto-align" data-hud-ref-only title="Auto-align sole-to-crown height and centerline">Auto-align</button>
+`;
+app.appendChild(refHud);
+
 const partTooltip = document.createElement('div');
 partTooltip.className = 'part-tooltip';
 app.appendChild(partTooltip);
@@ -158,23 +252,88 @@ app.appendChild(boot);
 /* ── scene & human ──────────────────────────────────────────────────────── */
 const scene = new StudioScene(viewport, query.get('lighting') === 'figure');
 let startupWarning: string | undefined;
+
+interface PuppetRustyHumanConfig {
+  enabled?: boolean;
+  preset?: string;
+  quality?: 'low' | 'medium' | 'high';
+  mannequin_surface?: SurfaceMode;
+  proxy_surface?: SurfaceMode;
+  params?: Partial<HumanParams>;
+  pose?: PoseSpec | PoseName;
+}
+
+let puppetConfig: PuppetRustyHumanConfig | undefined;
+if (puppetEmbed && puppetApiUrl) {
+  try {
+    const res = await fetch(puppetApiUrl, { cache: 'no-store' });
+    if (res.ok) {
+      const data = (await res.json()) as { config?: PuppetRustyHumanConfig };
+      if (data?.config && typeof data.config === 'object') puppetConfig = data.config;
+    }
+  } catch (error) {
+    startupWarning = 'Could not load Puppet Studio character config: ' + (error as Error).message;
+  }
+}
+
 const saved = await studioRecipe(query.get('config')).catch((error: Error) => { startupWarning = error.message; return undefined; });
-const quality = (query.get('quality') as 'low' | 'medium' | 'high' | null) ?? saved?.options.quality ?? 'high';
+const quality =
+  (query.get('quality') as 'low' | 'medium' | 'high' | null) ??
+  puppetConfig?.quality ??
+  saved?.options.quality;
+const initialStep = query.get('step');
+const parseSurfaceMode = (v: string | null | undefined): SurfaceMode =>
+  v === 'styled' || v === 'mannequin' || v === 'stick' ? v : 'blockout';
+
+const defaultPuppetSurface: SurfaceMode =
+  puppetRole === 'mannequin'
+    ? parseSurfaceMode(puppetConfig?.mannequin_surface ?? 'mannequin')
+    : parseSurfaceMode(puppetConfig?.proxy_surface ?? 'styled');
+
+const initialSurface: SurfaceMode = query.has('surface')
+  ? parseSurfaceMode(query.get('surface'))
+  : puppetEmbed
+    ? defaultPuppetSurface
+    : saved?.options.surfaceMode ?? 'blockout';
+
+const initialPresetId =
+  query.get('preset') ??
+  (puppetConfig?.preset && PRESETS.some((p) => p.id === puppetConfig!.preset) ? puppetConfig.preset : undefined) ??
+  (puppetEmbed ? 'mpfb-paladin' : 'mpfb-neutral');
+
+const initialParams: Partial<HumanParams> = puppetConfig?.params
+  ? mergeParams(presetParams(initialPresetId), puppetConfig.params)
+  : saved?.options.params ?? presetParams(initialPresetId);
+
 let human: HumanModel = createHuman({
   ...saved?.options,
-  params: saved?.options.params ?? presetParams(query.get('preset') ?? 'everyday'),
-  quality,
-  surfaceMode: query.has('surface') ? (query.get('surface') === 'styled' ? 'styled' : 'blockout') : saved?.options.surfaceMode ?? 'blockout',
+  params: initialParams,
+  ...(quality ? { quality } : {}),
+  surfaceMode: initialSurface,
   textures: !query.has('plain'),
+  editLineStep: initialStep !== null && Number.isFinite(Number(initialStep)) ? Number(initialStep) : undefined,
 });
 scene.scene.add(human.root);
-try { human.setPose(saved?.pose ?? 'portrait'); }
+const requestedPose = (query.get('pose') as PoseName | null) ?? undefined;
+const initialPose: PoseSpec | PoseName = requestedPose ?? puppetConfig?.pose ?? saved?.pose ?? 'portrait';
+try { human.setPose(initialPose); }
 catch (error) { startupWarning = (error as Error).message; human.setPose('portrait'); }
 scene.setFrameHeight(human.params['frame.height']);
 scene.setQualityShadows(human.quality);
 scene.setView('threeQuarter', true);
 
-let currentPreset: PresetSelection = saved ? 'custom' : query.get('preset') ?? 'everyday';
+let currentPreset: PresetSelection =
+  puppetConfig?.preset ?? (saved ? 'custom' : initialPresetId);
+let puppetDirty = false;
+let puppetMannequinSurface: SurfaceMode = parseSurfaceMode(puppetConfig?.mannequin_surface ?? 'mannequin');
+let puppetProxySurface: SurfaceMode = parseSurfaceMode(puppetConfig?.proxy_surface ?? 'styled');
+
+function setPuppetDirty(dirty: boolean): void {
+  if (!puppetEmbed || !puppetApiUrl) return;
+  puppetDirty = dirty;
+  const label = document.querySelector<HTMLElement>('.save-puppet-label');
+  if (label) label.textContent = dirty ? `Save to ${puppetChar} •` : `Save to ${puppetChar}`;
+}
 let currentSeed = 0;
 let pendingPatch: Partial<HumanParams> = {};
 let patchRaf = 0;
@@ -229,7 +388,9 @@ function frameSubject(force = false): void {
   const center = torso ? new THREE.Vector3().lerpVectors(human.getLandmarkWorld('waist.L'), human.getLandmarkWorld('waist.R'), 0.5) : undefined;
   if (center) center.y += (neckBaseY + hipY) / 2 - human.anatomy.waistY;
   scene.setFrameHeight(height, head ? human.getLandmarkWorld('head.center') : center);
-  if (force || head || torso || Math.abs(height - framedHeight) > 0.001) scene.setView(scene.activeCameraView, true);
+  if (!scene.isFrontOrthoLocked && (force || head || torso || Math.abs(height - framedHeight) > 0.001)) {
+    scene.setView(scene.activeCameraView, true);
+  }
   framedHeight = height;
 }
 framing.addEventListener('change', () => frameSubject(true));
@@ -261,7 +422,7 @@ function updateStats(): void {
   if (el('stat-height')) el('stat-height')!.textContent = `${human.params['frame.height'].toFixed(2)} m`;
   if (el('stat-verts')) el('stat-verts')!.textContent = verts.toLocaleString();
   if (el('stat-tris')) el('stat-tris')!.textContent = Math.round(tris).toLocaleString();
-  if (el('stat-bones')) el('stat-bones')!.textContent = String(human.skeleton.bones.size);
+  if (el('stat-bones')) el('stat-bones')!.textContent = String(human.skeleton.skeleton.bones.length);
   if (el('stat-seed')) el('stat-seed')!.textContent = currentSeed ? `seed ${currentSeed}` : 'baseline';
   if (el('stat-quality')) el('stat-quality')!.textContent = `${human.quality} quality`;
   const caption = el('preset-caption');
@@ -295,6 +456,14 @@ function onHumanChanged(): void {
   applyWireframe();
   inspector.refreshPose();
   updateStats();
+  if (puppetEmbed) {
+    if (puppetRole === 'mannequin' && (human.surfaceMode === 'mannequin' || human.surfaceMode === 'stick')) {
+      puppetMannequinSurface = human.surfaceMode;
+    } else if (puppetRole === 'proxy' && (human.surfaceMode === 'styled' || human.surfaceMode === 'blockout')) {
+      puppetProxySurface = human.surfaceMode;
+    }
+    setPuppetDirty(true);
+  }
 }
 
 function schedulePatch(patch: Partial<HumanParams>): void {
@@ -375,7 +544,7 @@ const HANDLE_GROUPS: Record<InspectorTab, readonly string[] | null> = {
   body: ['frame', 'body'],
   face: ['head'],
   style: [],
-  outfit: [],
+  outfit: ['outfit'],
   pose: [],
 };
 
@@ -383,7 +552,9 @@ function updateHandleVisibility(): void {
   const tab = inspector.activeTabId;
   handles.setContext(HANDLE_GROUPS[tab]);
   handles.setEnabled(handlesOn && tab !== 'pose' && HANDLE_GROUPS[tab] !== null && HANDLE_GROUPS[tab]!.length > 0);
-  hint.textContent = 'Drag to orbit · scroll to zoom';
+  hint.textContent = scene.isFrontOrthoLocked
+    ? 'Front Ortho (0°) locked · drag 3D handles or right-drag to pan · scroll to zoom'
+    : 'Drag to orbit · scroll to zoom';
 }
 
 /* ── inspector & handles ────────────────────────────────────────────────── */
@@ -400,6 +571,7 @@ const inspector = new Inspector(inspectorPanel, {
     frameSubject();
     inspector.setActivePose(name);
     rig.setSelected(lastSelectedBone);
+    setPuppetDirty(true);
     showToast(`${name.replace('-', ' ')} pose`);
   },
   onPortraitAngle: (key, degrees) => {
@@ -408,8 +580,19 @@ const inspector = new Inspector(inspectorPanel, {
     human.setPose({portrait:{...stance,[key]:degrees},
       handCurl:{L:human.getHandCurl('L') ?? stance.handCurl,R:human.getHandCurl('R') ?? stance.handCurl}});
     rig.update(); handles.update();
+    setPuppetDirty(true);
   },
-  onHandCurl: (side, value) => { human.setHandCurl(side, value); rig.update(); },
+  onPortraitPatch: (patch) => {
+    const stance = human.portraitStance;
+    if (!stance) return;
+    human.setPose({
+      portrait: { ...stance, ...patch },
+      handCurl: { L: human.getHandCurl('L') ?? stance.handCurl, R: human.getHandCurl('R') ?? stance.handCurl },
+    });
+    rig.update(); handles.update();
+    setPuppetDirty(true);
+  },
+  onHandCurl: (side, value) => { human.setHandCurl(side, value); rig.update(); setPuppetDirty(true); },
   onFrameHand: side => {
     framing.value = 'hand.' + side;
     frameSubject(true);
@@ -429,6 +612,7 @@ const inspector = new Inspector(inspectorPanel, {
     scene.setSeatGuide();
     rig.update();
     inspector.setActivePose(null);
+    setPuppetDirty(true);
   },
   onResetPose: () => {
     human.resetPose();
@@ -437,6 +621,7 @@ const inspector = new Inspector(inspectorPanel, {
     frameSubject();
     inspector.setActivePose('a-pose');
     rig.update();
+    setPuppetDirty(true);
     showToast('Pose reset');
   },
   onResetJoint: (bone) => {
@@ -445,6 +630,7 @@ const inspector = new Inspector(inspectorPanel, {
     scene.setSeatGuide();
     inspector.setActivePose(null);
     rig.update();
+    setPuppetDirty(true);
   },
   onHoverParam: () => { /* handle highlighting is handled by Inspector rows */ },
   onTab: (tab: InspectorTab) => {
@@ -455,7 +641,7 @@ const inspector = new Inspector(inspectorPanel, {
 
 const handles = new HandleOverlay(handleHost, {
   getHuman: () => human,
-  getCamera: () => scene.camera,
+  getCamera: () => scene.activeCamera,
   getSize: () => ({ width: viewport.clientWidth, height: viewport.clientHeight }),
   onDragStart: () => {
     scene.controls.enabled = false;
@@ -488,11 +674,12 @@ const pointer = new THREE.Vector2();
 let pointerDown = { x: 0, y: 0, time: 0, active: false };
 
 function canvasPoint(event: PointerEvent): void {
-  raycaster.layers.mask = scene.camera.layers.mask;
+  const cam = scene.activeCamera;
+  raycaster.layers.mask = cam.layers.mask;
   const rect = scene.renderer.domElement.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, scene.camera);
+  raycaster.setFromCamera(pointer, cam);
 }
 
 function ancestorPart(object: THREE.Object3D): string | null {
@@ -616,14 +803,70 @@ function copyConfig(): void {
   );
 }
 
+async function saveToPuppetStudio(): Promise<void> {
+  if (!puppetEmbed || !puppetApiUrl) return;
+  const button = document.querySelector<HTMLButtonElement>('[data-action="save-puppet"]');
+  const label = button?.querySelector<HTMLElement>('.save-puppet-label');
+  if (button) button.disabled = true;
+  if (label) label.textContent = 'Saving…';
+  try {
+    if (puppetRole === 'mannequin' && (human.surfaceMode === 'mannequin' || human.surfaceMode === 'stick')) {
+      puppetMannequinSurface = human.surfaceMode;
+    } else if (puppetRole === 'proxy' && (human.surfaceMode === 'styled' || human.surfaceMode === 'blockout')) {
+      puppetProxySurface = human.surfaceMode;
+    }
+    const payload = {
+      enabled: true,
+      preset: currentPreset,
+      quality: human.quality,
+      mannequin_surface: puppetMannequinSurface,
+      proxy_surface: puppetProxySurface,
+      surface_mode: human.surfaceMode,
+      params: human.serialize(),
+      pose: human.getPose(),
+    };
+    const res = await fetch(puppetApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+    setPuppetDirty(false);
+    showToast(`Saved ${puppetChar} Rusty Human config`);
+    window.parent?.postMessage({
+      type: 'rusty-human-saved',
+      charId: puppetChar,
+      role: puppetRole,
+      config: data.config ?? payload,
+    }, '*');
+  } catch (error) {
+    console.error(error);
+    showToast('Save failed: ' + (error as Error).message);
+    setPuppetDirty(puppetDirty);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 document.querySelectorAll<HTMLElement>('[data-action]').forEach((element) => {
   element.addEventListener('click', () => {
     const action = element.dataset.action;
     if (action === 'randomize') randomize();
     if (action === 'export') void exportCurrent();
     if (action === 'copy') copyConfig();
+    if (action === 'save-puppet') void saveToPuppetStudio();
   });
 });
+
+if (puppetEmbed && puppetApiUrl) {
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      void saveToPuppetStudio();
+    }
+  });
+}
 
 const presetList = leftRail.querySelector<HTMLElement>('.preset-list')!;
 for (const preset of PRESETS) {
@@ -644,12 +887,184 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => 
     document.querySelectorAll('[data-view]').forEach((item) => item.classList.remove('is-active'));
     button.classList.add('is-active');
     scene.setView(button.dataset.view as CameraView);
+    syncToggle('front-ortho', scene.isFrontOrthoLocked);
+    syncRefUi();
+    updateHandleVisibility();
   });
+});
+
+/* ── reference photo ghost overlay & Front Ortho (0°) lock ──────────────── */
+const refStatusEl = leftRail.querySelector<HTMLElement>('#ref-status')!;
+const refControlsEl = leftRail.querySelector<HTMLElement>('#ref-controls')!;
+const refAutoAlignBtn = leftRail.querySelector<HTMLButtonElement>('#ref-auto-align')!;
+const refFileInput = leftRail.querySelector<HTMLInputElement>('#ref-file-input')!;
+const refOpacityInput = leftRail.querySelector<HTMLInputElement>('#ref-opacity')!;
+const refOpacityVal = leftRail.querySelector<HTMLOutputElement>('#ref-opacity-val')!;
+const refScaleInput = leftRail.querySelector<HTMLInputElement>('#ref-scale')!;
+const refScaleVal = leftRail.querySelector<HTMLOutputElement>('#ref-scale-val')!;
+const refOffsetXInput = leftRail.querySelector<HTMLInputElement>('#ref-offset-x')!;
+const refOffsetXVal = leftRail.querySelector<HTMLOutputElement>('#ref-offset-x-val')!;
+const refOffsetYInput = leftRail.querySelector<HTMLInputElement>('#ref-offset-y')!;
+const refOffsetYVal = leftRail.querySelector<HTMLOutputElement>('#ref-offset-y-val')!;
+const refClearBtn = leftRail.querySelector<HTMLButtonElement>('#ref-clear')!;
+const hudOrthoBtn = refHud.querySelector<HTMLButtonElement>('#hud-ortho-btn')!;
+const hudGhostToggle = refHud.querySelector<HTMLButtonElement>('#hud-ghost-toggle')!;
+const hudOpacityInput = refHud.querySelector<HTMLInputElement>('#hud-ref-opacity')!;
+const hudOpacityVal = refHud.querySelector<HTMLOutputElement>('#hud-ref-opacity-val')!;
+const hudLayerToggle = refHud.querySelector<HTMLButtonElement>('#hud-layer-toggle')!;
+const hudAutoAlignBtn = refHud.querySelector<HTMLButtonElement>('#hud-auto-align')!;
+
+function syncRefUi(): void {
+  const s = refOverlay.getState();
+  const hasRef = Boolean(s.url);
+  refControlsEl.hidden = !hasRef;
+  refAutoAlignBtn.disabled = !s.loaded;
+  syncToggle('ref-visible', s.visible);
+  refOpacityInput.value = String(s.opacity);
+  refOpacityVal.textContent = `${Math.round(s.opacity * 100)}%`;
+  refScaleInput.value = String(s.scale);
+  refScaleVal.textContent = `${Math.round(s.scale * 100)}%`;
+  refOffsetXInput.value = String(s.offsetX);
+  refOffsetXVal.textContent = `${Math.round(s.offsetX * 100)}%`;
+  refOffsetYInput.value = String(s.offsetY);
+  refOffsetYVal.textContent = `${Math.round(s.offsetY * 100)}%`;
+  leftRail.querySelectorAll<HTMLButtonElement>('[data-ref-layer]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.refLayer === s.layer);
+  });
+  refHud.hidden = !hasRef && !scene.isFrontOrthoLocked;
+  hudOrthoBtn.classList.toggle('is-active', scene.isFrontOrthoLocked);
+  hudOrthoBtn.textContent = scene.isFrontOrthoLocked ? 'Front Ortho 0° ✓' : 'Front Ortho 0°';
+  refHud.querySelectorAll<HTMLElement>('[data-hud-ref-only]').forEach((el) => {
+    el.hidden = !hasRef;
+  });
+  hudGhostToggle.classList.toggle('is-active', s.visible);
+  hudOpacityInput.value = String(s.opacity);
+  hudOpacityVal.textContent = `${Math.round(s.opacity * 100)}%`;
+  hudLayerToggle.textContent = s.layer === 'over' ? 'Over 3D' : 'Behind 3D';
+  hudAutoAlignBtn.disabled = !s.loaded;
+  if (!hasRef) {
+    refStatusEl.textContent = 'No reference loaded (?ref=…)';
+  } else if (!s.loaded) {
+    refStatusEl.textContent = 'Loading reference…';
+  } else {
+    const fgH = Math.round((s.bounds.v1 - s.bounds.v0) * 100);
+    const label = s.url!.startsWith('blob:') ? 'Local image' : s.url!.split('/').pop()?.split('?')[0] ?? 'Reference';
+    refStatusEl.textContent = `${label} · ${s.bounds.detected ? `auto-fit ${fgH}%` : 'full frame'} (${s.anchorHeightM.toFixed(2)}m)`;
+  }
+}
+
+const refOverlay = new ReferenceGhostOverlay(viewport, {
+  onLoad: () => {
+    refOverlay.autoAlign(human.params['frame.height']);
+    syncRefUi();
+    refOverlay.update((p) => scene.projectWorld(p));
+    showToast(scene.isFrontOrthoLocked ? 'Reference ghost aligned (Front Ortho 0°)' : 'Reference ghost aligned');
+  },
+  onError: (url) => {
+    syncRefUi();
+    refStatusEl.textContent = 'Could not load reference image';
+    showToast(`Reference image failed to load: ${url.split('/').pop() ?? url}`);
+  },
+});
+
+function setFrontOrthoLock(enabled: boolean): void {
+  scene.setFrontOrthoLock(enabled);
+  syncToggle('front-ortho', scene.isFrontOrthoLocked);
+  syncToggle('turntable', scene.turntableEnabled);
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((item) => {
+    item.classList.toggle('is-active', item.dataset.view === scene.activeCameraView);
+  });
+  syncRefUi();
+  updateHandleVisibility();
+  handles.update();
+  refOverlay.update((p) => scene.projectWorld(p));
+}
+
+hudOrthoBtn.addEventListener('click', () => setFrontOrthoLock(!scene.isFrontOrthoLocked));
+hudGhostToggle.addEventListener('click', () => {
+  refOverlay.setVisible(!refOverlay.getState().visible);
+  syncRefUi();
+});
+hudOpacityInput.addEventListener('input', () => {
+  const v = Number(hudOpacityInput.value);
+  refOverlay.setOpacity(v);
+  syncRefUi();
+});
+hudLayerToggle.addEventListener('click', () => {
+  const next: ReferenceLayer = refOverlay.getState().layer === 'over' ? 'behind' : 'over';
+  refOverlay.setLayer(next);
+  syncRefUi();
+});
+hudAutoAlignBtn.addEventListener('click', () => refAutoAlignBtn.click());
+
+refFileInput.addEventListener('change', () => {
+  const file = refFileInput.files?.[0];
+  if (!file) return;
+  refOverlay.setFile(file, human.params['frame.height']);
+  if (!scene.isFrontOrthoLocked) setFrontOrthoLock(true);
+  if (!handlesOn) {
+    handlesOn = true;
+    syncToggle('handles', true);
+    updateHandleVisibility();
+  }
+  syncRefUi();
+  refFileInput.value = '';
+});
+
+refAutoAlignBtn.addEventListener('click', () => {
+  refOverlay.autoAlign(human.params['frame.height']);
+  if (scene.isFrontOrthoLocked) scene.resetFrontOrtho(human.params['frame.height']);
+  syncRefUi();
+  refOverlay.update((p) => scene.projectWorld(p));
+  showToast('Auto-aligned height & center to 3D figure');
+});
+
+refOpacityInput.addEventListener('input', () => {
+  const v = Number(refOpacityInput.value);
+  refOverlay.setOpacity(v);
+  syncRefUi();
+});
+
+refScaleInput.addEventListener('input', () => {
+  const v = Number(refScaleInput.value);
+  refOverlay.setScale(v);
+  refScaleVal.textContent = `${Math.round(v * 100)}%`;
+  refOverlay.update((p) => scene.projectWorld(p));
+});
+
+const updateRefOffsets = (): void => {
+  const ox = Number(refOffsetXInput.value);
+  const oy = Number(refOffsetYInput.value);
+  refOverlay.setOffset(ox, oy);
+  refOffsetXVal.textContent = `${Math.round(ox * 100)}%`;
+  refOffsetYVal.textContent = `${Math.round(oy * 100)}%`;
+  refOverlay.update((p) => scene.projectWorld(p));
+};
+refOffsetXInput.addEventListener('input', updateRefOffsets);
+refOffsetYInput.addEventListener('input', updateRefOffsets);
+
+leftRail.querySelectorAll<HTMLButtonElement>('[data-ref-layer]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const layer: ReferenceLayer = btn.dataset.refLayer === 'behind' ? 'behind' : 'over';
+    refOverlay.setLayer(layer);
+    syncRefUi();
+  });
+});
+
+refClearBtn.addEventListener('click', () => {
+  refOverlay.setImageUrl(null);
+  syncRefUi();
+  showToast('Reference ghost cleared');
 });
 
 document.querySelectorAll<HTMLInputElement>('[data-toggle]').forEach((input) => {
   input.addEventListener('change', () => {
     const name = input.dataset.toggle;
+    if (name === 'front-ortho') setFrontOrthoLock(input.checked);
+    if (name === 'ref-visible') {
+      refOverlay.setVisible(input.checked);
+      syncRefUi();
+    }
     if (name === 'handles') {
       handlesOn = input.checked;
       updateHandleVisibility();
@@ -661,7 +1076,12 @@ document.querySelectorAll<HTMLInputElement>('[data-toggle]').forEach((input) => 
         if (value instanceof THREE.MeshStandardMaterial) value.wireframe = wireframeOn;
       }
     }
-    if (name === 'turntable') scene.setTurntable(input.checked);
+    if (name === 'turntable') {
+      scene.setTurntable(input.checked);
+      syncToggle('front-ortho', scene.isFrontOrthoLocked);
+      syncRefUi();
+      updateHandleVisibility();
+    }
     if (name === 'floor') scene.setFloorVisible(input.checked);
     if (name === 'figure-light') scene.setFigureLighting(input.checked);
   });
@@ -670,16 +1090,20 @@ document.querySelectorAll<HTMLInputElement>('[data-toggle]').forEach((input) => 
 const surfaceControl = leftRail.querySelector<HTMLSelectElement>('#surface')!;
 surfaceControl.value = human.surfaceMode;
 surfaceControl.addEventListener('change', () => {
-  human.setSurfaceMode(surfaceControl.value === 'styled' ? 'styled' : 'blockout');
+  human.setSurfaceMode(parseSurfaceMode(surfaceControl.value));
   onHumanChanged();
 });
 syncToggle('handles', handlesOn);
 syncToggle('figure-light', query.get('lighting') === 'figure');
 
-leftRail.querySelector<HTMLSelectElement>('[data-control="quality"]')?.addEventListener('change', (event) => {
-  const value = (event.target as HTMLSelectElement).value as 'low' | 'medium' | 'high';
-  setQuality(value);
-});
+const qualityControl = leftRail.querySelector<HTMLSelectElement>('[data-control="quality"]');
+if (qualityControl) {
+  qualityControl.value = human.quality;
+  qualityControl.addEventListener('change', (event) => {
+    const value = (event.target as HTMLSelectElement).value as 'low' | 'medium' | 'high';
+    setQuality(value);
+  });
+}
 
 document.addEventListener('keydown', (event) => {
   const target = event.target as HTMLElement;
@@ -696,11 +1120,16 @@ document.addEventListener('keydown', (event) => {
     input.checked = !input.checked;
     input.dispatchEvent(new Event('change'));
   }
+  if (event.key.toLowerCase() === 'o') {
+    setFrontOrthoLock(!scene.isFrontOrthoLocked);
+  }
   const views: Record<string, CameraView> = { '1': 'front', '2': 'threeQuarter', '3': 'side', '4': 'back' };
   if (views[event.key]) {
     document.querySelectorAll('[data-view]').forEach((item) => item.classList.remove('is-active'));
     document.querySelector(`[data-view="${views[event.key]}"]`)?.classList.add('is-active');
     scene.setView(views[event.key]);
+    syncToggle('front-ortho', scene.isFrontOrthoLocked);
+    updateHandleVisibility();
   }
 });
 
@@ -712,7 +1141,7 @@ rig.setVisible(false);
 updateHandleVisibility();
 updateStats();
 inspector.refreshAll();
-inspector.setActivePose(saved?.pose ? null : 'portrait');
+inspector.setActivePose(requestedPose ?? (saved?.pose ? null : 'portrait'));
 if (startupWarning || saved?.warning) showToast(startupWarning ?? saved!.warning!);
 const initialFrame = query.get('frame');
 if (initialFrame && [...framing.options].some(option => option.value === initialFrame)) {
@@ -729,11 +1158,50 @@ if (initialCurl && framing.value.startsWith('hand.') && Number.isFinite(Number(i
   human.setHandCurl(framing.value.endsWith('.L') ? 'L' : 'R', Number(initialCurl));
   inspector.setActivePose(null);
 }
+const initialRefOpacity = query.get('refOpacity');
+if (initialRefOpacity !== null && Number.isFinite(Number(initialRefOpacity))) {
+  refOverlay.setOpacity(Number(initialRefOpacity));
+}
+if (query.get('refLayer') === 'behind') {
+  refOverlay.setLayer('behind');
+}
+if (initialRefUrl) {
+  refOverlay.setImageUrl(initialRefUrl, human.params['frame.height']);
+  if (query.get('ortho') !== '0' && !requestedView) {
+    setFrontOrthoLock(true);
+  }
+  if (!handlesOn) {
+    handlesOn = true;
+    syncToggle('handles', true);
+    updateHandleVisibility();
+  }
+  syncRefUi();
+} else if (query.get('ortho') === '1' || query.get('ortho') === 'true') {
+  setFrontOrthoLock(true);
+}
+if (initialWigUrl) {
+  fetch(initialWigUrl)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((data) => {
+      human.setWig(readWigSurface(data));
+      updateStats();
+    })
+    .catch((err) => showToast(`Could not load wig: ${(err as Error).message}`));
+}
+if (initialOutfitUrl) {
+  fetch(initialOutfitUrl)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((data) => {
+      human.setOutfit(readCapturedOutfit(data));
+      updateStats();
+    })
+    .catch((err) => showToast(`Could not load captured outfit: ${(err as Error).message}`));
+}
 window.setTimeout(() => boot.classList.add('is-done'), 260);
 
 (window as unknown as Record<string, unknown>).__parahuman = {
   scene,
-  camera: scene.camera,
+  get camera() { return scene.activeCamera; },
   renderer: scene.renderer,
   controls: scene.controls,
   THREE,
@@ -742,6 +1210,8 @@ window.setTimeout(() => boot.classList.add('is-done'), 260);
   get inspector() { return inspector; },
   get handles() { return handles; },
   get rig() { return rig; },
+  get refOverlay() { return refOverlay; },
+  setFrontOrthoLock,
   loadPreset,
   randomize,
   exportCurrent,
@@ -755,6 +1225,7 @@ function tick(now: number): void {
   scene.update(dt);
   handles.update();
   rig.update();
+  refOverlay.update((p) => scene.projectWorld(p));
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

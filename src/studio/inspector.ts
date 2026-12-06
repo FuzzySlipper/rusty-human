@@ -15,17 +15,21 @@ import {
   type ParamId,
   type ParamValue,
   type PoseName,
+  type PortraitStance,
   type RangeParam,
   type Side,
 } from '../core';
 
 export type InspectorTab = 'body' | 'face' | 'style' | 'outfit' | 'pose';
 
+export type PortraitAngleKey = 'arms' | 'armPitch' | 'elbowFlex' | 'forearms' | 'palmFacing' | 'toeOut' | 'legs';
+
 export interface InspectorOptions {
   getHuman: () => HumanModel;
   onParam: (id: ParamId, value: ParamValue, commit: boolean) => void;
   onPosePreset: (name: PoseName) => void;
-  onPortraitAngle: (key: 'palmFacing' | 'toeOut' | 'legs', degrees: number) => void;
+  onPortraitAngle: (key: PortraitAngleKey, degrees: number) => void;
+  onPortraitPatch?: (patch: Partial<PortraitStance>) => void;
   onHandCurl: (side: Side, value: number) => void;
   onFrameHand: (side: Side) => void;
   onExportHand: (side: Side) => Promise<void>;
@@ -245,11 +249,13 @@ export class Inspector {
     if (panel) {
       panel.hidden = !stance;
       if (stance)
-        for (const key of ['palmFacing', 'toeOut', 'legs'] as const) {
-          const slider = panel.querySelector<HTMLInputElement>(`[data-portrait-angle="${key}"]`)!;
-          const output = panel.querySelector<HTMLOutputElement>(`[data-angle-value="${key}"]`)!;
-          slider.value = String(stance[key]);
-          output.value = stance[key] + '°';
+        for (const key of ['arms', 'armPitch', 'elbowFlex', 'forearms', 'palmFacing', 'toeOut', 'legs'] as const) {
+          const slider = panel.querySelector<HTMLInputElement>(`[data-portrait-angle="${key}"]`);
+          const output = panel.querySelector<HTMLOutputElement>(`[data-angle-value="${key}"]`);
+          if (slider && output) {
+            slider.value = String(stance[key]);
+            output.value = `${stance[key]}°`;
+          }
         }
     }
     const rotation = human.getBoneRotation(this.selectedBone);
@@ -304,6 +310,10 @@ export class Inspector {
   }
 
   private renderGroups(groupIds: readonly ParamGroupId[]): void {
+    const human = this.options.getHuman();
+    if ((groupIds.includes('frame') || groupIds.includes('outfit')) && human.editLine) {
+      this.renderEditLine(human);
+    }
     for (const groupId of groupIds) {
       const group = GROUP_LABEL.get(groupId);
       if (!group) continue;
@@ -335,6 +345,68 @@ export class Inspector {
       }
       this.bodyEl.appendChild(groupEl);
     }
+  }
+
+  private renderEditLine(human: HumanModel): void {
+    const line = human.editLine;
+    if (!line) return;
+    const panel = element('section', 'param-group');
+    const head = element('div', 'group-head');
+    const dot = element('span', 'group-dot');
+    dot.style.background = '#79c8b4';
+    head.append(
+      dot,
+      element('span', 'group-title', 'Edit Line (MPFB)'),
+      element('span', 'group-count', `${line.evaluatedSteps}/${line.totalSteps}`),
+    );
+    const body = element('div', 'group-body');
+    const strip = element('div', 'enum-group');
+    const top = human.params['outfit.top'];
+    const bot = human.params['outfit.bottom'];
+    const hasGarments = line.steps.some((s) => s.stage === 'garment')
+      || top === 'tunic' || top === 'robe' || top === 'shirt' || top === 'jerkin'
+      || bot === 'trousers' || bot === 'breeches' || bot === 'skirt'
+      || human.params['outfit.cloak'] !== 'none'
+      || human.params['outfit.armor'] !== 'none'
+      || human.params['outfit.shoes'] === 'riding-boots';
+    const labels: Array<[number | null, string]> = hasGarments
+      ? [
+          [0, '0 Base'],
+          [1, '1 Arch'],
+          [2, '2 Macro'],
+          [3, '3 Bust'],
+          [4, '4 Detail'],
+          [6, '6 Body'],
+          [null, 'Full'],
+        ]
+      : [
+          [0, '0 Base'],
+          [1, '1 Arch'],
+          [2, '2 Macro'],
+          [3, '3 Bust'],
+          [4, '4 Detail'],
+          [null, '5 Full'],
+        ];
+    for (const [stepIdx, label] of labels) {
+      const btn = element('button', 'enum-button', label);
+      btn.type = 'button';
+      btn.classList.toggle('is-active', human.editLineStep === stepIdx);
+      btn.addEventListener('click', () => {
+        human.setEditLineStep(stepIdx);
+        this.render();
+      });
+      strip.appendChild(btn);
+    }
+    const summary = element('div', 'param-hint');
+    summary.style.fontSize = '11px';
+    summary.style.opacity = '0.8';
+    summary.style.marginTop = '6px';
+    summary.textContent = line.steps
+      .map((s) => `${s.index}:${s.stage}${s.maxDisplacementMm > 0 ? ` (${s.maxDisplacementMm}mm)` : ''}`)
+      .join(' → ');
+    body.append(strip, summary);
+    panel.append(head, body);
+    this.bodyEl.appendChild(panel);
   }
 
   private renderSearchResults(): void {
@@ -480,6 +552,16 @@ export class Inspector {
     measurement.setAttribute('aria-live', 'polite');
     check.addEventListener('click', () => {
       const human = this.options.getHuman(), report = inspectHuman(human);
+      if (human.skeleton.mpfbRig) {
+        const line = human.editLine;
+        const stepInfo = line
+          ? line.steps.map(s => `${s.index}:${s.stage}(${s.maxDisplacementMm}mm)`).join(' → ')
+          : '';
+        measurement.value = report.issues.length
+          ? report.issues.map(issue => issue.part + ' · ' + issue.message).join('\n')
+          : `${report.totals.skinnedVertices.toLocaleString()} UV-split verts · ${report.totals.triangles.toLocaleString()} tris · ${report.totals.bones} bones (watertight) · Edit Line: ${stepInfo}`;
+        return;
+      }
       const gaps = report.seams.flatMap(seam => seam.maxGapMetres === null ? [] : [seam.maxGapMetres]);
       measurement.value = report.issues.length
         ? report.issues.map(issue => issue.part + ' · ' + issue.message).join('\n')
@@ -502,11 +584,41 @@ export class Inspector {
 
     const portraitPanel = element('section', 'hand-curls');
     portraitPanel.dataset.portraitControls = '';
-    portraitPanel.append(element('h3', 'section-label', 'Portrait stance'));
+    const pHead = element('div', 'curl-heading');
+    pHead.append(element('h3', 'section-label', 'Portrait stance'));
+    const straightBtn = element('button', 'ghost-button', 'Straight arms');
+    straightBtn.type = 'button';
+    straightBtn.title = 'Hang arms straight down along the sides (unbends MPFB rest elbows)';
+    straightBtn.addEventListener('click', () => {
+      const isMpfb = Boolean(this.options.getHuman().skeleton.mpfbRig);
+      const patch: Partial<PortraitStance> = isMpfb
+        ? { arms: -18, armPitch: 2, elbowFlex: -50, forearms: 0 }
+        : { arms: -10, armPitch: 0, elbowFlex: 0, forearms: 0 };
+      if (this.options.onPortraitPatch) {
+        this.options.onPortraitPatch(patch);
+      } else {
+        for (const [k, v] of Object.entries(patch)) {
+          this.options.onPortraitAngle(k as PortraitAngleKey, v as number);
+        }
+      }
+      this.refreshPose();
+    });
+    const resetPortraitBtn = element('button', 'ghost-button', 'Reset');
+    resetPortraitBtn.type = 'button';
+    resetPortraitBtn.addEventListener('click', () => {
+      this.options.onPosePreset('portrait');
+      this.refreshPose();
+    });
+    pHead.append(straightBtn, resetPortraitBtn);
+    portraitPanel.append(pHead);
     for (const [key, label, min, max] of [
-      ['palmFacing', 'Palm angle from the thigh', -25, 90],
+      ['arms', 'Arm spread', -35, 45],
+      ['armPitch', 'Arm forward / back', -35, 35],
+      ['elbowFlex', 'Elbow flex / straighten', -60, 60],
+      ['forearms', 'Forearm spread', -25, 25],
+      ['palmFacing', 'Palm angle from thigh', -25, 90],
+      ['legs', 'Leg spread', -10, 15],
       ['toeOut', 'Toe turnout', -5, 35],
-      ['legs', 'Leg spread', -10, 10],
     ] as const) {
       const line = element('div', 'curl-heading'),
         name = element('label', '', label);

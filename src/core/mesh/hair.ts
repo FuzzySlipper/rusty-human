@@ -404,12 +404,12 @@ export function buildHair(anatomy: Anatomy, materials: HumanMaterials): Group {
 
   if (style === 'bob') {
     group.add(addSideCurtains(anatomy, materials, 'jaw'));
-  } else if (style === 'long') {
+  } else if (style === 'long' || style === 'half-up') {
     group.add(addLongBack(anatomy, materials));
     group.add(addSideCurtains(anatomy, materials, 'shoulder'));
-  } else if (style === 'ponytail') {
+  } else if (style === 'ponytail' || style === 'braid' || style === 'twin-braids') {
     group.add(addPonytail(anatomy, materials));
-  } else if (style === 'bun') {
+  } else if (style === 'bun' || style === 'topknot') {
     group.add(addBun(anatomy, materials));
   } else if (style === 'curly') {
     group.add(addCurly(anatomy, materials));

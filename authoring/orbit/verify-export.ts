@@ -1,8 +1,15 @@
 import { AnimationMixer, Color, LoopOnce, Mesh, SkinnedMesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { HumanModel } from '../../src/core';
+import { getSkinnedVertex8, type HumanModel } from '../../src/core';
 import { image } from './images';
 import { raster, snapshot, type Framing } from './surface';
+
+function meshVertexWorld(mesh: Mesh, index: number, target: Vector3): Vector3 {
+  if (mesh instanceof SkinnedMesh && mesh.geometry.getAttribute('JOINTS_1') && mesh.geometry.getAttribute('WEIGHTS_1')) {
+    return getSkinnedVertex8(mesh, index, target).applyMatrix4(mesh.matrixWorld);
+  }
+  return mesh.getVertexPosition(index, target).applyMatrix4(mesh.matrixWorld);
+}
 
 /** Check the portable GLB after a real loader has reconstructed its scene,
  * skin and animation channels. The pictured colours come from that file. */
@@ -30,8 +37,8 @@ export async function verifyExport(data: ArrayBuffer, original: HumanModel, fram
     const prior = body.get(source.name);
     if (!prior || (mesh.geometry.index?.count ?? 0) > (prior.geometry.index?.count ?? 0)) body.set(source.name, mesh);
     for (let i = 0; i < count; i += 7) {
-      source.getVertexPosition(i, a).applyMatrix4(source.matrixWorld);
-      mesh.getVertexPosition(i, b).applyMatrix4(mesh.matrixWorld);
+      meshVertexWorld(source, i, a);
+      meshVertexWorld(mesh, i, b);
       maxError = Math.max(maxError, a.distanceTo(b)); checked++;
     }
   }

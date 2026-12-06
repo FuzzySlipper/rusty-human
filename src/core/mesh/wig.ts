@@ -28,11 +28,14 @@ export function readWigSurface(value: unknown): WigSurface {
 
 export function buildWig(anatomy: Anatomy, wig: WigSurface, material: MeshStandardMaterial) {
   const { head, headBoneY } = anatomy,
+    originX = head.boneOrigin?.x ?? 0,
+    originY = head.boneOrigin?.y ?? headBoneY,
+    originZ = head.boneOrigin?.z ?? 0,
     positions = new Float32Array(wig.positions.length);
   for (let i = 0; i < positions.length; i += 3) {
-    positions[i] = head.center.x + wig.positions[i] * head.halfWidth;
-    positions[i + 1] = head.center.y - headBoneY + wig.positions[i + 1] * head.height;
-    positions[i + 2] = head.center.z + wig.positions[i + 2] * head.halfDepth;
+    positions[i] = head.center.x - originX + wig.positions[i] * head.halfWidth;
+    positions[i + 1] = head.center.y - originY + wig.positions[i + 1] * head.height;
+    positions[i + 2] = head.center.z - originZ + wig.positions[i + 2] * head.halfDepth;
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(positions, 3));

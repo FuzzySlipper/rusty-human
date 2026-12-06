@@ -17,14 +17,24 @@ export type HairStyle =
   | 'bob'
   | 'long'
   | 'ponytail'
+  | 'braid'
+  | 'twin-braids'
+  | 'half-up'
   | 'bun'
+  | 'topknot'
   | 'curly'
   | 'mohawk'
   | 'bald';
 
-export type TopStyle = 'tee' | 'longsleeve' | 'tank' | 'none';
-export type BottomStyle = 'jeans' | 'shorts' | 'none';
-export type ShoeStyle = 'sneakers' | 'boots' | 'barefoot';
+export type HairPart = 'center' | 'left' | 'right' | 'swept';
+export type HairBangs = 'none' | 'wispy' | 'curtain' | 'full';
+
+export type TopStyle = 'tee' | 'longsleeve' | 'tank' | 'tunic' | 'robe' | 'shirt' | 'jerkin' | 'none';
+export type CloakStyle = 'none' | 'short' | 'long' | 'tabard';
+export type ArmorStyle = 'none' | 'scout' | 'plate';
+export type BeltStyle = 'none' | 'cinched' | 'sash';
+export type BottomStyle = 'jeans' | 'shorts' | 'trousers' | 'breeches' | 'skirt' | 'none';
+export type ShoeStyle = 'sneakers' | 'boots' | 'riding-boots' | 'barefoot';
 export const NEUTRAL_BUST_VOLUME = 0.18;
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'beard';
 
@@ -69,14 +79,27 @@ export type LandmarkId =
   | 'toe.L'
   | 'toe.R';
 
+export type ArchetypeId =
+  | 'neutral'
+  | 'heroic-warrior'
+  | 'stout-innkeeper'
+  | 'soldier'
+  | 'heroic-dancer'
+  | 'heroic-fae'
+  | 'agile-rogue';
+
 export interface HumanParams {
-  'frame.basis': 'procedural' | 'hm08';
+  'frame.basis': 'mpfb' | 'hm08' | 'procedural';
   'frame.height': number;
   'frame.headSize': number;
   'frame.legLength': number;
   'frame.torsoLength': number;
   'frame.armLength': number;
 
+  'body.archetype': ArchetypeId;
+  'body.gender': number;
+  'body.age': number;
+  'body.proportions': number;
   'body.muscle': number;
   'body.heroicMuscle': number;
   'body.hourglass': number;
@@ -85,6 +108,7 @@ export interface HumanParams {
   'body.chestWidth': number;
   'body.chestDepth': number;
   'body.chestShape': number;
+  'body.nippleProjection': number;
   'body.waistWidth': number;
   'body.hipWidth': number;
   'body.belly': number;
@@ -110,16 +134,25 @@ export interface HumanParams {
   'head.mouthWidth': number;
   'head.lipThickness': number;
   'head.earSize': number;
+  'head.earPointed': number;
 
   'style.skinTone': string;
   'style.hairColor': string;
   'style.eyeColor': string;
   'style.hairStyle': HairStyle;
+  'style.hairPart': HairPart;
+  'style.hairBangs': HairBangs;
+  'style.hairLength': number;
   'style.hairVolume': number;
   'style.facialHair': FacialHair;
 
   'outfit.top': TopStyle;
   'outfit.topColor': string;
+  'outfit.belt': BeltStyle;
+  'outfit.cloak': CloakStyle;
+  'outfit.cloakColor': string;
+  'outfit.armor': ArmorStyle;
+  'outfit.armorColor': string;
   'outfit.bottom': BottomStyle;
   'outfit.bottomColor': string;
   'outfit.shoes': ShoeStyle;
@@ -129,6 +162,11 @@ export interface HumanParams {
   'outfit.shoeColor': string;
   'outfit.accentColor': string;
   'outfit.fit': number;
+  'outfit.fullness': number;
+  'outfit.hemLength': number;
+  'outfit.sleeveLength': number;
+  'outfit.neckDepth': number;
+  'outfit.hemFlare': number;
 }
 
 export type ParamId = keyof HumanParams;
@@ -213,9 +251,13 @@ const n = (
 export const PARAMS: readonly ParamDef[] = [
   {
     kind: 'enum', id: 'frame.basis', label: 'Anatomical basis', group: 'frame', section: 'Stature',
-    default: 'procedural', options: [{ value: 'procedural', label: 'Original blockout' }, { value: 'hm08', label: 'Measured HM08' }],
-    description: 'Rest landmarks and surface sections used to construct this figure.',
-    affects: 'Skeleton fitting, torso, head and limb contours.',
+    default: 'mpfb', options: [
+      { value: 'mpfb', label: 'MPFB Morph Kernel' },
+      { value: 'hm08', label: 'Measured HM08 (legacy)' },
+      { value: 'procedural', label: 'Original blockout (legacy)' },
+    ],
+    description: 'Mesh kernel used to construct this figure: MPFB2 13,380-vert morph kernel (123 bones) or legacy lofted bases.',
+    affects: 'Topology, canonical UVs, morph stack, and skeleton fitting.',
   },
   // ── Frame ──────────────────────────────────────────────────────────────────
   n('frame.height', 'Height', 'frame', 'Stature', 1.78, 1.45, 2.05, 0.005,
@@ -246,6 +288,32 @@ export const PARAMS: readonly ParamDef[] = [
     { display: 'percent' }),
 
   // ── Body ───────────────────────────────────────────────────────────────────
+  {
+    kind: 'enum', id: 'body.archetype', label: 'Archetype', group: 'body', section: 'Shape',
+    default: 'neutral', options: [
+      { value: 'neutral', label: 'Neutral' },
+      { value: 'heroic-warrior', label: 'Heroic warrior' },
+      { value: 'stout-innkeeper', label: 'Stout innkeeper' },
+      { value: 'soldier', label: 'Soldier' },
+      { value: 'heroic-dancer', label: 'Heroic dancer' },
+      { value: 'heroic-fae', label: 'Heroic fae' },
+      { value: 'agile-rogue', label: 'Agile rogue' },
+    ],
+    description: 'Optional shared-topology archetype delta calibrated from examples/bodies/ (MPFB kernel).',
+    affects: 'Extreme heroic and RPG body diversity while keeping canonical UVs and the 123-bone rig.',
+  },
+  n('body.gender', 'Gender expression', 'body', 'Shape', 0.5, 0, 1, 0.01,
+    'Convex MakeHuman macro blend from feminine (0%) to masculine (100%).',
+    'Bone structure, torso taper, pelvis, shoulders, facial planes and voice of macro targets.',
+    { display: 'percent' }),
+  n('body.age', 'Age', 'body', 'Shape', 0.5, 0.19, 1, 0.01,
+    'Convex MakeHuman macro age from youth (~10y at 19%) through adult (50%) to elder (100%).',
+    'Proportions, posture, soft tissue and facial maturity.',
+    { display: 'percent' }),
+  n('body.proportions', 'Ideal proportions', 'body', 'Shape', 0.5, 0, 1, 0.01,
+    'MakeHuman macro proportions: compact/uncommon (0%), average (50%), or heroic 8-head ideal (100%).',
+    'Head-to-body ratio, limb elegance and torso balance.',
+    { display: 'percent' }),
   n('body.muscle', 'Muscle', 'body', 'Shape', 0.42, 0, 1, 0.01,
     'Global muscle volume. Shapes the shoulders, arms, chest, glutes and calves.',
     'Deltoid caps, bicep and forearm swells, pectorals, lats, glutes and calves.',
@@ -264,6 +332,10 @@ export const PARAMS: readonly ParamDef[] = [
   n('body.chestShape', 'Bust volume', 'body', 'Shape', NEUTRAL_BUST_VOLUME, 0, 1, 0.01,
     'Adjusts breast fullness from a shallow chest through to a pronounced heroic profile.',
     'Paired breast volume, upper slope, lower curve and fitted clothing.',
+    { display: 'percent' }),
+  n('body.nippleProjection', 'Nipple projection', 'body', 'Shape', 0.5, 0, 1, 0.01,
+    'Controls bust apex smoothness and nipple projection: 0% smooths into a bra-ready dome, 50% is natural anatomy, 100% accentuates projection.',
+    'Bust apex geometry, low/medium/high LODs, and draped cloth clearance.',
     { display: 'percent' }),
   n('body.fat', 'Body fat', 'body', 'Shape', 0.3, 0, 1, 0.01,
     'Soft tissue volume layered over the muscle frame.',
@@ -412,6 +484,10 @@ export const PARAMS: readonly ParamDef[] = [
     'Scales the ear around its attachment to the scalp.',
     'Outer rim, inner folds, bowl and earlobe.',
     { display: 'percent' }),
+  n('head.earPointed', 'Pointed ears', 'head', 'Features', 0, 0, 1, 0.01,
+    'Elven / fae pointed ear tips (MPFB kernel).',
+    'Upper ear helix taper into a fantasy point.',
+    { display: 'percent' }),
 
   // ── Skin & hair ────────────────────────────────────────────────────────────
   {
@@ -438,23 +514,55 @@ export const PARAMS: readonly ParamDef[] = [
   {
     kind: 'enum', id: 'style.hairStyle', label: 'Hair style', group: 'style', section: 'Hair',
     default: 'crop',
-    description: 'Hair silhouette template. All styles are generated from the same skull cap.',
-    affects: 'Cap coverage, fringe, length, ponytail/bun volumes and the nape line.',
+    description: 'Hair silhouette template. Long, ponytail, braid, and half-up styles drape over clothes and armor.',
+    affects: 'Cap coverage, sculpted locks, draped strands, braids, ties and the nape line.',
     options: [
       { value: 'buzz', label: 'Buzz' },
       { value: 'crop', label: 'Crop' },
       { value: 'bob', label: 'Bob' },
       { value: 'long', label: 'Long' },
+      { value: 'half-up', label: 'Half-up' },
       { value: 'ponytail', label: 'Ponytail' },
+      { value: 'braid', label: 'Braid' },
+      { value: 'twin-braids', label: 'Twin braids' },
       { value: 'bun', label: 'Bun' },
+      { value: 'topknot', label: 'Topknot' },
       { value: 'curly', label: 'Curly' },
       { value: 'mohawk', label: 'Mohawk' },
       { value: 'bald', label: 'Bald' },
     ],
   },
+  {
+    kind: 'enum', id: 'style.hairPart', label: 'Parting', group: 'style', section: 'Hair',
+    default: 'left',
+    description: 'Controls the crown part direction on parted and draped styles.',
+    affects: 'Part line azimuth and front framing sweep on bob, long, half-up, twin-braids and crop.',
+    options: [
+      { value: 'left', label: 'Left part' },
+      { value: 'center', label: 'Center' },
+      { value: 'right', label: 'Right part' },
+      { value: 'swept', label: 'Swept back' },
+    ],
+  },
+  {
+    kind: 'enum', id: 'style.hairBangs', label: 'Bangs / fringe', group: 'style', section: 'Hair',
+    default: 'none',
+    description: 'Adds layered sculpted forehead bangs over any hairstyle.',
+    affects: 'Forehead framing locks conforming to brow ridge and skull curvature.',
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'wispy', label: 'Wispy' },
+      { value: 'curtain', label: 'Curtain' },
+      { value: 'full', label: 'Full fringe' },
+    ],
+  },
+  n('style.hairLength', 'Hair length', 'style', 'Hair', 1.0, 0.55, 1.40, 0.02,
+    'Scales strand and braid drop length from shoulder-grazing to waist-length.',
+    'Long, half-up, bob, ponytail, braid, twin-braids, curly and mohawk lengths.',
+    { display: 'percent' }),
   n('style.hairVolume', 'Hair volume', 'style', 'Hair', 0.5, 0, 1, 0.01,
     'Lift of the hair mass away from the skull.',
-    'Cap offset, fringe thickness, ponytail girth and bun size.',
+    'Cap offset, fringe thickness, ponytail girth, braid thickness and bun size.',
     { display: 'percent' }),
   {
     kind: 'enum', id: 'style.facialHair', label: 'Facial hair', group: 'style', section: 'Hair',
@@ -473,9 +581,13 @@ export const PARAMS: readonly ParamDef[] = [
   {
     kind: 'enum', id: 'outfit.top', label: 'Top', group: 'outfit', section: 'Top',
     default: 'tee',
-    description: 'Upper-body garment. Every garment is a shell generated around the body loft.',
-    affects: 'Torso shell, sleeves, neckline and cuff.',
+    description: 'Upper-body garment. Pattern Tunic, Robe, Shirt, and Jerkin drape from 2D sewing panels on the MPFB body.',
+    affects: 'Torso garment, sleeves, neckline, and hem drape.',
     options: [
+      { value: 'tunic', label: 'Pattern Tunic' },
+      { value: 'robe', label: 'Pattern Robe' },
+      { value: 'shirt', label: 'Pattern Shirt' },
+      { value: 'jerkin', label: 'Pattern Jerkin' },
       { value: 'tee', label: 'T-shirt' },
       { value: 'longsleeve', label: 'Long sleeve' },
       { value: 'tank', label: 'Tank' },
@@ -486,15 +598,66 @@ export const PARAMS: readonly ParamDef[] = [
     kind: 'color', id: 'outfit.topColor', label: 'Top color', group: 'outfit', section: 'Top',
     default: '#46566a',
     description: 'Main fabric color.',
-    affects: 'The shirt shell and sleeve tubes.',
+    affects: 'The shirt or draped tunic/robe panels.',
     swatches: ['#e8e1d2', '#c3c8cb', '#46566a', '#315a56', '#7a3630', '#c4923f', '#2c2b2e', '#6b5a7c'],
+  },
+  {
+    kind: 'enum', id: 'outfit.belt', label: 'Waist belt', group: 'outfit', section: 'Top',
+    default: 'cinched',
+    description: 'Gathers the draped torso layer at the waist and adds a tailored leather belt with buckle or wide cloth sash.',
+    affects: 'Waist gather, belt/sash band, and skirt flare on draped pattern garments.',
+    options: [
+      { value: 'cinched', label: 'Leather belt' },
+      { value: 'sash', label: 'Cloth sash' },
+      { value: 'none', label: 'Unbelted' },
+    ],
+  },
+  {
+    kind: 'enum', id: 'outfit.cloak', label: 'Outerwear', group: 'outfit', section: 'Outerwear',
+    default: 'none',
+    description: '2D-pattern cloak, short cape, or open-sided heraldic tabard layered cleanly over inner garments.',
+    affects: 'Shoulder collar drape, cloak folds, or open-sided surcoat panels.',
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'short', label: 'Short cape' },
+      { value: 'long', label: 'Long cloak' },
+      { value: 'tabard', label: 'Heraldic tabard' },
+    ],
+  },
+  {
+    kind: 'color', id: 'outfit.cloakColor', label: 'Outerwear color', group: 'outfit', section: 'Outerwear',
+    default: '#632929',
+    description: 'Main fabric color for the draped cloak or heraldic tabard.',
+    affects: 'Cloak or tabard cloth panels.',
+    swatches: ['#632929', '#2b3d34', '#2e384d', '#4b3b57', '#5a4534', '#26262a', '#c8beae'],
+  },
+  {
+    kind: 'enum', id: 'outfit.armor', label: 'Plate armor', group: 'outfit', section: 'Outerwear',
+    default: 'none',
+    description: 'Track 2 rigid plate armor seated via seatSolid over cloth layers and bound rigidly to the 123-bone rig.',
+    affects: 'Cuirass, layered pauldrons, tapered bracers, and shin greaves.',
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'scout', label: 'Scout (Pauldrons + Bracers)' },
+      { value: 'plate', label: 'Full Plate' },
+    ],
+  },
+  {
+    kind: 'color', id: 'outfit.armorColor', label: 'Armor metal', group: 'outfit', section: 'Outerwear',
+    default: '#9aa3af',
+    description: 'Forged metal tint for rigid plate armor pieces.',
+    affects: 'Cuirass, pauldrons, bracers, and greaves.',
+    swatches: ['#9aa3af', '#4a4f57', '#8d6c45', '#b99752', '#c8d1dc', '#5f463d'],
   },
   {
     kind: 'enum', id: 'outfit.bottom', label: 'Bottom', group: 'outfit', section: 'Bottom',
     default: 'jeans',
-    description: 'Lower-body garment. Jeans run to the ankle, shorts to the knee.',
-    affects: 'Pelvis shell, leg tubes, waistband and hem.',
+    description: 'Lower-body garment. Pattern Trousers, Breeches, and Skirt drape from 2D sewing panels on the MPFB body.',
+    affects: 'Pelvis shell, leg tubes, skirt flare, waistband and hem.',
     options: [
+      { value: 'trousers', label: 'Pattern Trousers' },
+      { value: 'breeches', label: 'Pattern Breeches' },
+      { value: 'skirt', label: 'Pattern Skirt' },
       { value: 'jeans', label: 'Jeans' },
       { value: 'shorts', label: 'Shorts' },
       { value: 'none', label: 'None' },
@@ -503,16 +666,17 @@ export const PARAMS: readonly ParamDef[] = [
   {
     kind: 'color', id: 'outfit.bottomColor', label: 'Bottom color', group: 'outfit', section: 'Bottom',
     default: '#33414f',
-    description: 'Main trouser fabric color.',
-    affects: 'Pelvis and leg shells, waistband shading.',
+    description: 'Main trouser or skirt fabric color.',
+    affects: 'Pelvis, leg tubes, or skirt panels.',
     swatches: ['#33414f', '#202a36', '#6b6558', '#3f4a33', '#72503b', '#2c2b2e', '#a99f8c'],
   },
   {
     kind: 'enum', id: 'outfit.shoes', label: 'Footwear', group: 'outfit', section: 'Footwear',
     default: 'sneakers',
-    description: 'Footwear silhouette. Barefoot shows the modeled toes.',
+    description: 'Footwear silhouette. Riding boots fit the MPFB legs and clear tucked trousers/breeches.',
     affects: 'Shoe upper, sole, cuff height and toe box.',
     options: [
+      { value: 'riding-boots', label: 'Riding boots' },
       { value: 'sneakers', label: 'Sneakers' },
       { value: 'boots', label: 'Boots' },
       { value: 'barefoot', label: 'Barefoot' },
@@ -533,14 +697,46 @@ export const PARAMS: readonly ParamDef[] = [
     swatches: ['#c08a4a', '#e8e1d2', '#2c2b2e', '#5d8a84', '#a94a3c'],
   },
   n('outfit.bootHeight', 'Boot shaft height', 'outfit', 'Footwear', 1, 0.55, 1.22, 0.01,
-    'Sets the height of a riding boot above the ankle.', 'Boot shaft and folded cuff.', { display: 'percent' }),
+    'Sets the height of a riding boot above the ankle.', 'Boot shaft and folded cuff.', {
+      display: 'percent',
+      handle: { landmark: 'ankle.L', axis: 'y', gain: 2.0 },
+    }),
   n('outfit.bootCuffHeight', 'Folded cuff height', 'outfit', 'Footwear', 0.18, 0, 0.38, 0.01,
     'Length of the turned-down leather band as a fraction of the shaft.', 'Boot cuff and lower folded edge.', { display: 'percent' }),
-  n('outfit.bootFlare', 'Boot cuff flare', 'outfit', 'Footwear', 0.20, 0, 0.55, 0.01,
-    'Extra radius at the hanging edge of the cuff.', 'Front and side boot profile.', { display: 'percent' }),
+  n('outfit.bootFlare', 'Boot cuff flare', 'outfit', 'Footwear', 0.20, 0, 1.25, 0.01,
+    'Extra radius at the hanging edge of the cuff, from snug riding boots to wide folded medieval cuffs.', 'Front and side boot profile.', {
+      display: 'percent',
+      handle: { landmark: 'calf.L', axis: 'x', gain: 3.2 },
+    }),
   n('outfit.fit', 'Garment fit', 'outfit', 'Top', 0.55, 0, 1, 0.01,
-    'Loose drape at zero, close fit at one.',
-    'Cloth offset from skin, sleeve and trouser girth.',
+    'Close torso tailoring at one, relaxed shoulder/chest ease at zero.',
+    'Cloth offset from skin and upper-torso tailoring.',
+    {
+      display: 'percent',
+      handle: { landmark: 'waist.L', axis: 'x', gain: -2.4 },
+    }),
+  n('outfit.fullness', 'Garment fullness', 'outfit', 'Top', 0.50, 0, 1.5, 0.01,
+    'Independent sleeve billow, tunic/skirt flare and trouser leg room without shrinking the body.',
+    'Sleeve width, tunic/robe/skirt hem flare, and breeches/trousers leg volume.',
+    {
+      display: 'percent',
+      handle: { landmark: 'hip.L', axis: 'x', gain: 3.0 },
+    }),
+  n('outfit.hemLength', 'Hem length', 'outfit', 'Top', 0, -0.22, 0.28, 0.005,
+    'Continuous vertical hem shift in metres: positive lengthens tunics, shirts, robes, skirts and tabards; negative shortens them.',
+    'Lower hem boundary of tops, robes, skirts and tabards.',
+    { unit: 'm', display: 'meters' }),
+  n('outfit.sleeveLength', 'Sleeve length', 'outfit', 'Top', 1, 0.2, 1.35, 0.01,
+    'Continuous sleeve reach: below 100% shortens sleeves, above 100% extends short/elbow sleeves toward the wrist.',
+    'Sleeve cuff boundary along the upper arm and forearm.',
+    { display: 'percent' }),
+  n('outfit.neckDepth', 'Neckline depth', 'outfit', 'Top', 0, -0.035, 0.11, 0.005,
+    'Adjusts front collar/neckline scoop depth in metres: negative raises toward a high collar, positive deepens the scoop.',
+    'Front neckline boundary on tops and tabards.',
+    { unit: 'm', display: 'meters' }),
+  n('outfit.hemFlare', 'Hem flare', 'outfit', 'Top', 0, -0.25, 0.65, 0.01,
+    'Independent A-line skirt and tunic hem flare without altering shoulder/chest tailoring or sleeve girth.',
+    'Lower hem sweep on tunics, robes, shirts, skirts and tabards.',
     { display: 'percent' }),
 ] as const;
 
@@ -600,7 +796,7 @@ export function clampParams(params: HumanParams): HumanParams {
 /** These colours are entirely material-driven. Skin and hair colours can also
  * drive baked vertex tints, so those edits go through surface construction. */
 export const MATERIAL_ONLY_PARAMS: ReadonlySet<ParamId> = new Set<ParamId>([
-  'style.eyeColor', 'outfit.topColor', 'outfit.bottomColor', 'outfit.shoeColor', 'outfit.accentColor',
+  'style.eyeColor', 'outfit.topColor', 'outfit.cloakColor', 'outfit.armorColor', 'outfit.bottomColor', 'outfit.shoeColor', 'outfit.accentColor',
 ]);
 
 /** Report bad document fields together so an imported preset cannot silently

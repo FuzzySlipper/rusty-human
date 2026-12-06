@@ -7,7 +7,7 @@ import { carveWig } from '../authoring/orbit/wig';
 
 describe('portrait correspondence', () => {
   test('the exported low-density portrait rig can bring its distal thumb into fist contact', () => {
-    const h = createHuman({ params: { 'frame.height': 1.72 }, quality: 'low', textures: false });
+    const h = createHuman({ params: { 'frame.basis': 'procedural', 'frame.height': 1.72 }, quality: 'low', textures: false });
     try {
       h.setPose('portrait');
       for (const side of ['L','R'] as const) {
@@ -51,7 +51,7 @@ describe('portrait correspondence', () => {
       quality: 'low',
       surfaceMode: 'styled',
       textures: false,
-      params: { 'outfit.shoes': 'boots' },
+      params: { 'frame.basis': 'procedural', 'outfit.shoes': 'boots' },
     });
     try {
       const get = () => {
@@ -98,7 +98,7 @@ describe('portrait correspondence', () => {
       positions: [0, 0.53, 0, -0.6, 0.3, 0.45, 0.6, 0.3, 0.45, 0, 0.3, -0.7],
       indices: [0, 1, 2, 0, 2, 3, 0, 3, 1, 1, 3, 2],
     };
-    const h = createHuman({ wig: readWigSurface(wig), quality: 'low', textures: false });
+    const h = createHuman({ params: { 'frame.basis': 'procedural' }, wig: readWigSurface(wig), quality: 'low', textures: false });
     try {
       const mesh = h.meshes.hair,
         bone = h.skeleton.bones.get('head')!,

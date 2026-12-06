@@ -291,7 +291,7 @@ export class HandCurlControl {
     return smoothstep(0.15, 0.98, sum / this.knuckleTracks.length);
   }
 
-  set(value: number) {
+  set(value: number, _spread?: number) {
     // A non-finite angle would write NaNs into all fifteen bone matrices.
     if (!Number.isFinite(value)) throw new Error('Hand curl must be a finite number between 0 and 1');
     this.amount = clamp(value, 0, 1);

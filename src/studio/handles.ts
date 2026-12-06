@@ -1,4 +1,4 @@
-import { Vector3, type PerspectiveCamera } from 'three';
+import { Vector3, type Camera } from 'three';
 import {
   PARAM_GROUPS,
   PARAMS,
@@ -10,7 +10,7 @@ import {
 
 export interface HandleOverlayOptions {
   getHuman: () => HumanModel;
-  getCamera: () => PerspectiveCamera;
+  getCamera: () => Camera;
   getSize: () => { width: number; height: number };
   onDragStart: () => void;
   onDrag: (id: ParamId, value: number) => void;

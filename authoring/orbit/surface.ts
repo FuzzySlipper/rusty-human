@@ -1,6 +1,6 @@
-import { Mesh, Vector3 } from 'three';
+import { DoubleSide, Mesh, SkinnedMesh, Vector3 } from 'three';
 import { studyParameters } from '../../src/core/rig/portrait';
-import { createHuman, PORTRAIT_STANCE, type CapturedOutfit, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type PortraitStance, type SurfaceMode, type WigSurface } from '../../src/core';
+import { createHuman, getSkinnedVertex8, PORTRAIT_STANCE, type CapturedOutfit, type HumanModel, type HumanParams, type HumanQuality, type PoseSpec, type PortraitStance, type SurfaceMode, type WigSurface } from '../../src/core';
 
 export interface BodyRecipe {
   params: Partial<HumanParams>;
@@ -60,8 +60,15 @@ export function snapshot(h: Pick<HumanModel, 'root'>, withNormals = true): Surfa
   const p = new Vector3();
   let corner = 0;
   for (const { mesh, start, count } of parts) {
-    for (let i = 0; i < count; i++) mesh.getVertexPosition(i, p).applyMatrix4(mesh.matrixWorld).toArray(points, (start + i) * 3);
-    const index = mesh.geometry.index, length = index?.count ?? count;
+    const g = mesh.geometry;
+    const useSkin8 = mesh instanceof SkinnedMesh && Boolean(g.getAttribute('JOINTS_1') && g.getAttribute('WEIGHTS_1'));
+    if (mesh instanceof SkinnedMesh && !useSkin8) mesh.skeleton.update();
+    for (let i = 0; i < count; i++) {
+      if (useSkin8) getSkinnedVertex8(mesh, i, p);
+      else mesh.getVertexPosition(i, p);
+      p.applyMatrix4(mesh.matrixWorld).toArray(points, (start + i) * 3);
+    }
+    const index = g.index, length = index?.count ?? count;
     for (let i = 0; i < length; i++) faces[corner++] = start + (index ? index.getX(i) : i);
   }
   if (withNormals) {
@@ -102,15 +109,86 @@ export function project(surface: Surface, f: Framing, yaw: number, size: number)
   return out;
 }
 
+export const PART_ID = {
+  body: 0,
+  handL: 1,
+  handR: 2,
+  shoeL: 3,
+  shoeR: 4,
+  hair: 5,
+  top: 6,
+  bottom: 7,
+  belt: 8,
+  outerwear: 9,
+  armor: 10,
+} as const;
+
+export type PartId = (typeof PART_ID)[keyof typeof PART_ID];
+
 export interface Raster { mask: Uint8Array; depth: Float32Array; shade: Uint8Array; rgb?: Uint8ClampedArray; ids?: Uint8Array }
-/** IDs used only for registered feature passes. Zero includes body and background. */
-function featureId(mesh: Mesh) {
-  if (mesh.name === 'body.hand.L') return 1;
-  if (mesh.name === 'body.hand.R') return 2;
-  if (/^outfit\.(shoe|sole)\.L$/.test(mesh.name)) return 3;
-  if (/^outfit\.(shoe|sole)\.R$/.test(mesh.name)) return 4;
-  if (mesh.name === 'wig' || /^(hair|bang|ponytail)/.test(mesh.name)) return 5;
-  return 0;
+
+/** Semantic part ID used by region scoring, garment-boundary reports, and fitting.
+ * Preserves legacy IDs 1..5 (hands, shoes, hair) and adds 6..10 for garments and armor. */
+export function featureId(mesh: Mesh): PartId {
+  const n = mesh.name;
+  if (n === 'body.hand.L') return PART_ID.handL;
+  if (n === 'body.hand.R') return PART_ID.handR;
+  if (/^outfit\.(shoe|sole)\.L$/.test(n)) return PART_ID.shoeL;
+  if (/^outfit\.(shoe|sole)\.R$/.test(n)) return PART_ID.shoeR;
+  if (n === 'wig' || /^(hair|bang|ponytail)/.test(n)) return PART_ID.hair;
+  if (/^garment\.(tunic|robe|shirt|longsleeve|tee|tank|jerkin|captured)$/.test(n) || /^outfit\.(top|sleeve)/.test(n)) {
+    return PART_ID.top;
+  }
+  if (/^garment\.(trousers|breeches|jeans|shorts|skirt)$/.test(n) || /^outfit\.(pant|pelvis)/.test(n)) {
+    return PART_ID.bottom;
+  }
+  if (n === 'garment.belt' || n === 'outfit.belt') return PART_ID.belt;
+  if (/^garment\.(cloak|tabard)$/.test(n)) return PART_ID.outerwear;
+  if (/^armor\./.test(n)) return PART_ID.armor;
+  if (n === 'garment.boots' || n === 'garment.sneakers') return PART_ID.shoeL;
+  return PART_ID.body;
+}
+
+const MPFB_HAND_L_RE = /^(hand_l|(?:index|middle|ring|pinky|thumb)_0[123]_l)$/;
+const MPFB_HAND_R_RE = /^(hand_r|(?:index|middle|ring|pinky|thumb)_0[123]_r)$/;
+
+function fillPartTags(tags: Uint8Array, part: Surface['parts'][number]): void {
+  const mesh = part.mesh;
+  const baseId = featureId(mesh);
+  if (mesh.name === 'garment.boots' || mesh.name === 'garment.sneakers') {
+    const pos = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < part.count; i++) {
+      tags[part.start + i] = pos.getX(i) >= 0 ? PART_ID.shoeL : PART_ID.shoeR;
+    }
+    return;
+  }
+  if (mesh.name === 'body.skin' && mesh instanceof SkinnedMesh && mesh.userData.kernel === 'mpfb-morph-v1') {
+    tags.fill(PART_ID.body, part.start, part.start + part.count);
+    const bones = mesh.skeleton.bones;
+    const handLBones = new Set<number>();
+    const handRBones = new Set<number>();
+    for (let b = 0; b < bones.length; b++) {
+      if (MPFB_HAND_L_RE.test(bones[b].name)) handLBones.add(b);
+      else if (MPFB_HAND_R_RE.test(bones[b].name)) handRBones.add(b);
+    }
+    const si = mesh.geometry.getAttribute('skinIndex');
+    const sw = mesh.geometry.getAttribute('skinWeight');
+    if (si && sw && (handLBones.size || handRBones.size)) {
+      for (let i = 0; i < part.count; i++) {
+        let wL = 0, wR = 0;
+        for (let k = 0; k < 4; k++) {
+          const idx = si.getComponent(i, k);
+          const w = sw.getComponent(i, k);
+          if (handLBones.has(idx)) wL += w;
+          else if (handRBones.has(idx)) wR += w;
+        }
+        if (wL >= 0.45) tags[part.start + i] = PART_ID.handL;
+        else if (wR >= 0.45) tags[part.start + i] = PART_ID.handR;
+      }
+    }
+    return;
+  }
+  tags.fill(baseId, part.start, part.start + part.count);
 }
 
 /** Orthographic, outward-facing triangle rasterizer shared by fitting, guide
@@ -120,7 +198,14 @@ export function raster(surface: Surface, f: Framing, yaw: number, size: number, 
   const mask = new Uint8Array(size * size), depth = new Float32Array(shaded || featurePass ? mask.length : 0).fill(-Infinity);
   const ids = featurePass ? new Uint8Array(mask.length) : undefined;
   const tags = featurePass ? new Uint8Array(screen.length/3) : undefined;
-  if (tags) for (const part of surface.parts) tags.fill(featureId(part.mesh),part.start,part.start+part.count);
+  if (tags) for (const part of surface.parts) fillPartTags(tags, part);
+  // Track which vertices belong to DoubleSide materials (thin cloth garments like cloaks, robes, skirts, hems).
+  const vertDoubleSide = new Uint8Array(screen.length / 3);
+  for (const part of surface.parts) {
+    const mat = part.mesh.material;
+    const isDouble = Array.isArray(mat) ? mat.some((m) => m.side === DoubleSide) : mat?.side === DoubleSide;
+    if (isDouble) vertDoubleSide.fill(1, part.start, part.start + part.count);
+  }
   const shade = new Uint8Array(shaded ? mask.length : 0);
   const rgb = vertexRgb ? new Uint8ClampedArray(size * size * 3) : undefined;
   const light = new Float32Array(shaded ? screen.length / 3 : 0);
@@ -129,7 +214,9 @@ export function raster(surface: Surface, f: Framing, yaw: number, size: number, 
     const dir = view.map((v, k) => 0.76 * v + 0.48 * up[k] - 0.43 * right[k]);
     for (let v = 0; v < light.length; v++) {
       const k = v * 3, n = surface.normals;
-      light[v] = 97 + 124 * Math.max(0, n[k] * dir[0] + n[k + 1] * dir[1] + n[k + 2] * dir[2]);
+      const dot = n[k] * dir[0] + n[k + 1] * dir[1] + n[k + 2] * dir[2];
+      const ndl = vertDoubleSide[v] ? Math.abs(dot) : Math.max(0, dot);
+      light[v] = 97 + 124 * ndl;
     }
   }
   for (let t = 0; t < ix.length; t += 3) {
@@ -137,7 +224,11 @@ export function raster(surface: Surface, f: Framing, yaw: number, size: number, 
     const ax = screen[a], ay = screen[a + 1], bx = screen[b], by = screen[b + 1], cx = screen[c], cy = screen[c + 1];
     const abx = bx - ax, aby = by - ay, acx = cx - ax, acy = cy - ay;
     const area = abx * acy - aby * acx;
-    if (area >= -1e-6) continue;
+    if (vertDoubleSide[ix[t]]) {
+      if (Math.abs(area) <= 1e-6) continue;
+    } else if (area >= -1e-6) {
+      continue;
+    }
     const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(size - 1, Math.floor(Math.max(ax, bx, cx) - 0.5));
     const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(size - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {

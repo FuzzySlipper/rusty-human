@@ -1,6 +1,6 @@
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { PNG } from 'pngjs';
-import type { BoneId, HumanModel } from '../../src/core';
+import { getSkinnedVertex8, type BoneId, type HumanModel } from '../../src/core';
 import { image, isSubject, overlap, sampleMask, type Pixels } from './images';
 import { portraitWindows, readRegions, type Window } from './regions';
 import { camera, raster, snapshot, type Framing } from './surface';
@@ -61,11 +61,23 @@ export function portraitAxes(h: HumanModel) {
     const heel = posed(foot.heel, `foot.${side}`),
       toe = posed(foot.toeTip, `toe.${side}`),
       axis = toe.clone().sub(heel);
-    const sole = h.meshes[`outfit.sole.${side}`] ?? h.meshes[`body.foot.${side}`],
+    const sole = h.meshes[`outfit.sole.${side}`] ?? h.meshes[`body.foot.${side}`] ?? h.meshes['garment.boots'] ?? h.meshes['body.skin'],
       p = new Vector3();
     let floor = Infinity;
-    for (let i = 0; i < sole.geometry.getAttribute('position').count; i++)
-      floor = Math.min(floor, sole.getVertexPosition(i, p).applyMatrix4(sole.matrixWorld).y);
+    if (sole) {
+      const useSkin8 = sole instanceof SkinnedMesh && Boolean(sole.geometry.getAttribute('JOINTS_1') && sole.geometry.getAttribute('WEIGHTS_1'));
+      if (sole instanceof SkinnedMesh && !useSkin8) sole.skeleton.update();
+      const count = sole.geometry.getAttribute('position').count;
+      for (let i = 0; i < count; i++) {
+        if (useSkin8) getSkinnedVertex8(sole, i, p);
+        else sole.getVertexPosition(i, p);
+        p.applyMatrix4(sole.matrixWorld);
+        if (sole.name === 'body.skin' || sole.name === 'garment.boots') {
+          if (s * p.x < -0.02) continue;
+        }
+        floor = Math.min(floor, p.y);
+      }
+    }
     return {
       side,
       palm,

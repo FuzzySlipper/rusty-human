@@ -27,6 +27,8 @@ export interface Palette {
   pupil: Color;
   stubbleTint: Color;
   top: Color;
+  cloak: Color;
+  armor: Color;
   bottom: Color;
   shoe: Color;
   accent: Color;
@@ -63,6 +65,8 @@ export function makePalette(params: HumanParams): Palette {
     pupil: new Color('#12100e'),
     stubbleTint: stubble,
     top: new Color(params['outfit.topColor']),
+    cloak: new Color(params['outfit.cloakColor']),
+    armor: new Color(params['outfit.armorColor']),
     bottom: new Color(params['outfit.bottomColor']),
     shoe: new Color(params['outfit.shoeColor']),
     accent: new Color(params['outfit.accentColor']),
@@ -159,6 +163,8 @@ export interface HumanMaterials {
   pupil: MeshStandardMaterial;
   brow: MeshStandardMaterial;
   top: MeshStandardMaterial;
+  cloak: MeshStandardMaterial;
+  armor: MeshStandardMaterial;
   bottom: MeshStandardMaterial;
   shoe: MeshStandardMaterial;
   sole: MeshStandardMaterial;
@@ -214,6 +220,12 @@ export function makeMaterials(
   const top = standard(palette.top, 0.88);
   if (textures) top.map = textures.cloth;
   top.side = DoubleSide;
+  const cloak = standard(palette.cloak, 0.90);
+  if (textures) cloak.map = textures.cloth;
+  cloak.side = DoubleSide;
+  const armor = standard(palette.armor, 0.34, 0.72);
+  armor.vertexColors = false;
+  armor.envMapIntensity = 0.9;
   const bottom = standard(palette.bottom, 0.9);
   if (textures) bottom.map = textures.cloth;
   bottom.side = DoubleSide;
@@ -224,9 +236,9 @@ export function makeMaterials(
   const facialHair = standard(palette.brows, 0.62);
   if (textures) facialHair.map = textures.hair;
 
-  const all = [skin, hair, lips, lipsDark, skinShadow, nails, sclera, iris, pupil, brow, top, bottom, shoe, sole, accent, facialHair];
+  const all = [skin, hair, lips, lipsDark, skinShadow, nails, sclera, iris, pupil, brow, top, cloak, armor, bottom, shoe, sole, accent, facialHair];
   return {
-    skin, hair, lips, lipsDark, skinShadow, nails, sclera, iris, pupil, brow, top, bottom, shoe, sole, accent, facialHair,
+    skin, hair, lips, lipsDark, skinShadow, nails, sclera, iris, pupil, brow, top, cloak, armor, bottom, shoe, sole, accent, facialHair,
     dispose: () => {
       all.forEach((material) => material.dispose());
       textures?.skin.dispose();

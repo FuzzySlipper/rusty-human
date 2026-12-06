@@ -10,6 +10,7 @@ import { buildWig, type WigSurface } from './mesh/wig';
 import { shapeEars } from './mesh/ears';
 import { roundJaw } from './mesh/jaw';
 import { buildNeck, buildTorso } from './mesh/torso';
+import { buildMannequinSurfaces } from './mesh/mannequin';
 import { connectRims, ringIndices, smoothSeam, type BodySeam } from './mesh/junctions';
 import type { MeshBuilder } from './mesh/geometry';
 import { fairSkin } from './mesh/skin-fairing';
@@ -21,7 +22,7 @@ export type HumanQuality = 'low' | 'medium' | 'high';
 /** Taubin sweeps over the joined trunk and neck (see `fairSkin`). The limb
  * tubes are coarse lofts without the ripple, and stay pinned at their rims. */
 const SKIN_FAIRING = 30;
-export type SurfaceMode = 'blockout' | 'styled';
+export type SurfaceMode = 'blockout' | 'styled' | 'mannequin' | 'stick';
 
 const QUALITY = {
   low: { torso: 28, limbs: 14, head: 36, hands: 12, feet: 16 },
@@ -63,6 +64,9 @@ export function buildSurfaces(
   settings: { textures: boolean; seed: number; castShadow: boolean; receiveShadow: boolean }, wig?: WigSurface,
   outfit?: CapturedOutfit,
 ): Surfaces {
+  if (mode === 'mannequin' || mode === 'stick') {
+    return buildMannequinSurfaces(anatomy, rig, quality, mode, settings);
+  }
   const blockout = mode === 'blockout';
   const profile = QUALITY[quality];
   const palette = makePalette(anatomy.params);

@@ -7,7 +7,11 @@ import {
 
 const owned: HumanModel[] = [];
 function build(options: HumanOptions = {}) {
-  const h = createHuman({ surfaceMode: 'blockout', ...options });
+  const h = createHuman({
+    surfaceMode: 'blockout',
+    ...options,
+    params: { 'frame.basis': 'procedural', ...options.params },
+  });
   owned.push(h);
   return h;
 }

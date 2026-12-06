@@ -12,3 +12,12 @@ TypeScript sampling, portrait diagnostics and head-local reconstruction.
 The hand construction draws on the img2threejs showcase as described in
 docs/measured-recipe.md. The MakeHuman HM08 reference has its own CC0 notice
 in authoring/references/CC0.md.
+
+The MPFB morph kernel packs MakeHuman / MPFB2 base mesh, canonical UVs,
+macro/detail targets, and low-poly system proxy topologies (`male1591` and
+`female1605` from `makehuman_system_assets_cc0`) under CC0-1.0
+(https://github.com/makehumancommunity/mpfb2, https://static.makehumancommunity.org),
+and adapts the 121-bone game skeleton, twist/helper bone rules, ContactPose
+knuckle proportions, garment weight transfer, XPBD cloth draping (`drape_core`),
+coverage auditing (`cover_core`), and 2D pattern tailoring from MeshTailor under
+MIT (https://github.com/khelevaster-ship-it/MeshTailor).

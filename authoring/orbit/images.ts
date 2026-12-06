@@ -26,13 +26,96 @@ export function cutout(im: Pixels) {
   return out;
 }
 
+/** Pad a non-square portrait image symmetrically with its corner backdrop color to a square canvas (preserving aspect ratio). */
+export function padToSquare(im: Pixels): Pixels {
+  if (im.width === im.height) return im;
+  const side = Math.max(im.width, im.height);
+  const bg = [im.data[0], im.data[1], im.data[2], im.data[3]];
+  const ox = Math.floor((side - im.width) / 2);
+  const oy = Math.floor((side - im.height) / 2);
+  const data = Buffer.alloc(side * side * 4);
+  for (let i = 0; i < side * side; i++) {
+    data[i * 4] = bg[0];
+    data[i * 4 + 1] = bg[1];
+    data[i * 4 + 2] = bg[2];
+    data[i * 4 + 3] = bg[3];
+  }
+  for (let y = 0; y < im.height; y++) {
+    const srcOff = y * im.width * 4;
+    const dstOff = ((y + oy) * side + ox) * 4;
+    im.data.copy(data, dstOff, srcOff, srcOff + im.width * 4);
+  }
+  return { width: side, height: side, data };
+}
+
 export function sampleMask(im: Pixels, size: number) {
   const mask = new Uint8Array(size * size);
+  const sampled = new Uint8Array(size * size * 3);
+  let fgCount = 0;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sx = Math.floor((x + 0.5) * im.width / size), sy = Math.floor((y + 0.5) * im.height / size);
-    mask[y * size + x] = Number(isSubject(im, sy * im.width + sx));
+    const idx = sy * im.width + sx;
+    const ok = Number(isSubject(im, idx));
+    mask[y * size + x] = ok;
+    fgCount += ok;
+    const o = (y * size + x) * 3;
+    sampled[o] = im.data[idx * 4];
+    sampled[o + 1] = im.data[idx * 4 + 1];
+    sampled[o + 2] = im.data[idx * 4 + 2];
   }
-  return mask;
+  // If alpha or green-screen already isolated the figure (< 94% foreground), keep exact legacy behavior.
+  if (fgCount < size * size * 0.94) return mask;
+
+  // Opaque solid-backdrop painting fallback: flood-fill background from border pixels using 4-corner RGB prototypes.
+  const corners: Array<[number, number, number]> = [
+    [0, 0],
+    [size - 1, 0],
+    [0, size - 1],
+    [size - 1, size - 1],
+  ].map(([cx, cy]) => {
+    const o = (cy * size + cx) * 3;
+    return [sampled[o], sampled[o + 1], sampled[o + 2]] as [number, number, number];
+  });
+  const bgDistSq = 22 * 22;
+  const isBgColor = (i: number): boolean => {
+    const o = i * 3;
+    const r = sampled[o], g = sampled[o + 1], b = sampled[o + 2];
+    for (const [cr, cg, cb] of corners) {
+      const dr = r - cr, dg = g - cg, db = b - cb;
+      if (dr * dr + dg * dg + db * db <= bgDistSq) return true;
+    }
+    return false;
+  };
+  const bg = new Uint8Array(size * size);
+  const queue = new Int32Array(size * size);
+  let qHead = 0, qTail = 0;
+  const push = (i: number) => {
+    if (bg[i] || !isBgColor(i)) return;
+    bg[i] = 1;
+    queue[qTail++] = i;
+  };
+  for (let x = 0; x < size; x++) {
+    push(x);
+    push((size - 1) * size + x);
+  }
+  for (let y = 1; y < size - 1; y++) {
+    push(y * size);
+    push(y * size + size - 1);
+  }
+  while (qHead < qTail) {
+    const cur = queue[qHead++];
+    const cx = cur % size, cy = (cur - cx) / size;
+    if (cx > 0) push(cur - 1);
+    if (cx + 1 < size) push(cur + 1);
+    if (cy > 0) push(cur - size);
+    if (cy + 1 < size) push(cur + size);
+  }
+  let floodFg = 0;
+  for (let i = 0; i < size * size; i++) {
+    mask[i] = bg[i] ? 0 : 1;
+    floodFg += mask[i];
+  }
+  return floodFg > 0 ? mask : new Uint8Array(size * size).fill(1);
 }
 export function bounds(mask: Uint8Array, width: number) {
   let left = width, right = -1, top = mask.length / width, bottom = -1, count = 0;

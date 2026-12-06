@@ -42,7 +42,22 @@ export interface CapturedOutfit {
   toes: boolean;
   /** Least distance the rebuilt cloth keeps from the skin, metres. */
   ease: number;
-  parts: Partial<Record<CapturePart, CapturedPart>>;
+  parts: Partial<Record<CapturePart | 'body.skin', CapturedPart>>;
+  /** Basis the outfit was carved or captured on (`'mpfb'` or `'legacy'`). */
+  basis?: 'mpfb' | 'legacy';
+  /**
+   * Per-garment carved cloth residuals keyed by mesh name (e.g. `'garment.cloak'`,
+   * `'garment.robe'`, `'garment.tunic'`, `'garment.boots'`, `'body.skin'`).
+   * `heights[v]` is the residual outward displacement in metres along the vertex normal
+   * and `cover[v]` is a smooth blend weight in `[0, 1]`.
+   */
+  garmentResiduals?: Record<string, CapturedPart>;
+  /** Unmodeled hanging silhouette volume detected during orbit cloth carving (capes, robes, skirts). */
+  hangingDetected?: {
+    cape: boolean;
+    robeSkirt: boolean;
+    residualShare: number;
+  };
 }
 
 export interface RegistrationReport {
@@ -577,9 +592,20 @@ export function readCapturedOutfit(value: unknown): CapturedOutfit {
     throw new Error('A captured outfit needs schema parahuman-outfit/1, a quality, toes, an ease and its measured parts.');
   }
   for (const [name, part] of Object.entries(o.parts)) {
-    if (!(CAPTURE_PARTS as readonly string[]).includes(name) || !part || !Number.isInteger(part.vertices)
+    if ((!(CAPTURE_PARTS as readonly string[]).includes(name) && name !== 'body.skin') || !part || !Number.isInteger(part.vertices)
       || part.heights?.length !== part.vertices || part.cover?.length !== part.vertices) {
       throw new Error(`Captured part ${name} needs one height and one cover value per skin vertex.`);
+    }
+  }
+  if (o.garmentResiduals !== undefined) {
+    if (!o.garmentResiduals || typeof o.garmentResiduals !== 'object') {
+      throw new Error('Captured outfit garmentResiduals must be an object keyed by garment mesh name.');
+    }
+    for (const [name, part] of Object.entries(o.garmentResiduals)) {
+      if (!part || !Number.isInteger(part.vertices)
+        || part.heights?.length !== part.vertices || part.cover?.length !== part.vertices) {
+        throw new Error(`Captured garment residual ${name} needs one height and one cover value per vertex.`);
+      }
     }
   }
   return o as CapturedOutfit;

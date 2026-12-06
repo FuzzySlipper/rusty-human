@@ -15,7 +15,7 @@ export async function studioRecipe(url: string | null) {
     params: studyParameters(doc.params, doc.stance),
     seed: doc.seed,
     quality: ['low', 'medium', 'high'].includes(doc.quality) ? doc.quality : undefined,
-    surfaceMode: ['styled', 'blockout'].includes(doc.surfaceMode) ? doc.surfaceMode : undefined,
+    surfaceMode: ['styled', 'blockout', 'mannequin', 'stick'].includes(doc.surfaceMode) ? doc.surfaceMode : undefined,
   };
   let warning: string | undefined;
   if (doc.wig)
