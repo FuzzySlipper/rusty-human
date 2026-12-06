@@ -101,9 +101,22 @@ Run `pnpm docs:handles` (or `node --import tsx cli/phm.ts parameters`) for the f
 - `style.facialHair`: `'none'` | `'stubble'` | `'moustache'` | `'beard'`
 - External MakeHuman wigs: `parseMhcloHair(mhcloText, objText)` + `fitMhcloHair(parsed, morph, skinTris)` in `src/core/kernel/hair-external.ts`.
 
-### MPFB Presets
+### Default Bodies (`src/core/default-bodies.json`)
+All default bodies are MPFB2-only (legacy `procedural` and `hm08` presets have been removed from the catalog) and stored in `src/core/default-bodies.json` with `category` (`bare` | `clothed` | `armored`) and searchable `tags`:
 - **Bare anatomy (fast, unclothed):** `mpfb-neutral`, `mpfb-warrior`, `mpfb-innkeeper`, `mpfb-soldier`, `mpfb-dancer`, `mpfb-fae`, `mpfb-rogue`, `mpfb-elder`
-- **Dressed / armored RPG cast:** `mpfb-paladin`, `mpfb-mage`, `mpfb-crusader`, `mpfb-wayfarer`, `mpfb-dancer-clad`, `mpfb-knight`, `mpfb-valkyrie`, `mpfb-merc`
+- **Clothed RPG cast:** `mpfb-paladin`, `mpfb-mage`, `mpfb-crusader`, `mpfb-wayfarer`, `mpfb-dancer-clad`
+- **Armored RPG cast:** `mpfb-knight`, `mpfb-valkyrie`, `mpfb-merc`
+
+Agents can list, inspect, add, edit, or delete default bodies via CLI (`pnpm presets`), and humans can filter, import, save, edit, or delete them directly in the Browser Studio (`pnpm dev` writes straight back to `src/core/default-bodies.json`):
+
+```sh
+pnpm presets list --json                                         # Browse curated default bodies with category, height, gender & tags
+pnpm presets list --category clothed --tag female --json         # Filter by category / tag
+pnpm presets show mpfb-wayfarer --json                           # Inspect a body's stored & resolved params
+pnpm presets save mpfb-archer --params fitted.json --name "Archer" --tagline "Slim bowman in tunic & boots"
+pnpm presets save mpfb-wayfarer --set outfit.bootFlare=0.30      # Edit an existing default body in place
+pnpm presets delete mpfb-archer                                  # Remove a default body
+```
 
 ## 6. CLI & Studio URL Parameters
 
@@ -111,7 +124,8 @@ Run `pnpm docs:handles` (or `node --import tsx cli/phm.ts parameters`) for the f
 ```sh
 pnpm typecheck                                          # Strict TypeScript check
 pnpm test                                               # Full Vitest suite
-pnpm validate                                           # Numerical pose & clip diagnostics
+pnpm validate                                           # Validate all curated MPFB default bodies across poses
+pnpm presets list --json                                # List default bodies in src/core/default-bodies.json
 pnpm inspect --preset mpfb-paladin --pose portrait --surface mannequin
 pnpm boundaries --preset mpfb-wayfarer --front source.png --part-id-out part_id.png --json
 pnpm fit --preset mpfb-wayfarer --front source.png --orbit-view 45:v045.png --check-view 90:v090.png --out fitted.json --report fit_report.json

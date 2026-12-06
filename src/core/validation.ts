@@ -9,6 +9,58 @@ import { SIDES } from './rig/bones';
 
 export const BLOCKOUT_PRESETS = ['heavy', 'willow', 'measured-hm08', 'heroic-masculine', 'heroic-feminine'] as const;
 export const BLOCKOUT_POSES = ['a-pose', 'wave', 'sit'] as const;
+export const MPFB_VALIDATE_POSES = ['a-pose', 'portrait', 'wave', 'sit'] as const;
+
+export function validateMpfbHuman(options: HumanOptions = {}) {
+  const human = createHuman({ surfaceMode: 'styled', textures: false, ...options });
+  const h = human.anatomy.height;
+  const issues: Diagnostic[] = [];
+  try {
+    const poses = MPFB_VALIDATE_POSES.map((pose) => {
+      human.setPose(pose);
+      const report = inspectHuman(human);
+      issues.push(...report.issues.map((issue) => ({ ...issue, part: `${pose}/${issue.part}` })));
+      const soleParts = report.parts.filter(
+        (p) => p.name.startsWith('outfit.shoe.') || p.name.startsWith('outfit.sole.'),
+      );
+      const floorParts = soleParts.length
+        ? soleParts
+        : report.parts.filter((p) => p.name === 'body.skin');
+      const soleMinY = floorParts.length
+        ? Math.min(...floorParts.map((p) => p.bounds.min[1]))
+        : report.bounds.min[1];
+      if (Math.abs(soleMinY) > 0.008) {
+        issues.push({
+          check: 'pose',
+          part: `${pose}/soles`,
+          message: `sole height at ${(soleMinY * 1000).toFixed(1)} mm (expected within ±8 mm of floor)`,
+        });
+      }
+      const totalVerts = report.parts.reduce((acc, p) => acc + p.vertices, 0);
+      const totalTris = report.parts.reduce((acc, p) => acc + p.triangles, 0);
+      return {
+        pose,
+        bounds: report.bounds,
+        soleMinY,
+        parts: report.parts.length,
+        vertices: totalVerts,
+        triangles: totalTris,
+      };
+    });
+    human.resetPose();
+    return {
+      rigProfile: human.rigProfile,
+      basis: 'mpfb' as const,
+      archetype: human.params['body.archetype'],
+      heightMetres: h,
+      bones: human.skeleton.skeleton.bones.length,
+      poses,
+      issues,
+    };
+  } finally {
+    human.dispose();
+  }
+}
 
 export function elbowTestClip(): AnimationClip {
   const end = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);

@@ -1,8 +1,33 @@
 import { createHuman, type HumanOptions } from './human';
 import { measureDancerSilhouette, measureWarriorSilhouette, type HeroicSubject, type TrunkFrame } from './heroic-profile';
-import { presetParams } from './presets';
+import type { HumanParams } from './params';
 import { heroicReferences } from './recipes/heroic';
 import { surfaceFromMeshes } from './mesh/sections';
+
+const HEROIC_BASELINE: Record<HeroicSubject, Partial<HumanParams>> = {
+  warrior: {
+    'frame.basis': 'hm08',
+    'frame.height': 1.86,
+    'body.heroicMuscle': 1,
+    'body.muscle': 0.82,
+    'body.fat': 0.2,
+    'body.waistWidth': 1.16,
+    'body.shoulderWidth': 0.99,
+    'body.neckGirth': 1.1,
+    'head.jawWidth': 1.06,
+    'style.hairStyle': 'bald',
+    'style.facialHair': 'none',
+  },
+  dancer: {
+    'frame.basis': 'hm08',
+    'frame.height': 1.75,
+    'body.hourglass': 1,
+    'body.chestShape': 0.75,
+    'body.muscle': 0.35,
+    'style.hairStyle': 'bald',
+    'style.facialHair': 'none',
+  },
+};
 
 const labels: Readonly<Record<string, string>> = {
   shoulderPerSupport: 'Shoulder breadth / shoulder height', waistPerSupport: 'Waist / shoulder height',
@@ -19,8 +44,8 @@ function readings(target: Record<string, number>, generated: Record<string, numb
  * figure's pose, animation mixer, clothing, or camera. */
 export function compareHeroicBuild(subject: HeroicSubject, options: Pick<HumanOptions, 'params' | 'recipe'> = {},
   references: typeof heroicReferences = heroicReferences) {
-  const reference = references[subject], preset = subject === 'warrior' ? 'heroic-masculine' : 'heroic-feminine';
-  const human = createHuman({ recipe: options.recipe, params: { ...presetParams(preset), ...options.params },
+  const reference = references[subject];
+  const human = createHuman({ recipe: options.recipe, params: { ...HEROIC_BASELINE[subject], ...options.params },
     quality: 'high', surfaceMode: 'blockout', textures: false });
   try {
     const a = human.anatomy, arm = a.arms.L;

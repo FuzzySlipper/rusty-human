@@ -20,9 +20,13 @@ import {
   inspectHuman,
   loadMpfbMesh,
   parseObjMesh,
+  PORTRAIT_STANCE,
+  poseToSpec,
   presetParams,
   type HumanModel,
 } from '../src/core';
+import { overlap } from '../authoring/orbit/images';
+import { raster, snapshot, stancePose, type Framing } from '../authoring/orbit/surface';
 
 const owned: HumanModel[] = [];
 function build(options: Parameters<typeof createHuman>[0] = {}) {
@@ -395,6 +399,64 @@ describe('Track 1 parametric 2D pattern wardrobe & studio integration', () => {
     for (let i = 0; i < sash.positions.length; i += 3) sashMaxX = Math.max(sashMaxX, Math.abs(sash.positions[i]));
     expect(sashMaxX).toBeLessThan(0.185);
   });
+
+  test('draped garments respond continuously across body.chestDepth=1.0 and body.belly without cache aliasing or cloak jumps', () => {
+    const framing: Framing = { size: 360, frames: 1, orthoScale: 1.9, target: [0, 0.83, 0], pitch: 0 };
+    const stance = { ...PORTRAIT_STANCE, arms: -14, legs: -5, profile: 'portrait' as const };
+    const renderSide = (params: Record<string, unknown>) => {
+      const h = build({ params: params as any, quality: 'low', surfaceMode: 'styled' });
+      h.setPose(poseToSpec(stancePose(stance)));
+      const surf = snapshot(h, true);
+      let minZ = Infinity;
+      for (let i = 2; i < surf.points.length; i += 3) if (surf.points[i] < minZ) minZ = surf.points[i];
+      const r = raster(surf, framing, -103, 360, false);
+      return { mask: r.mask, minZ, verts: surf.points.length / 3 };
+    };
+
+    // Wayfarer jerkin + short cloak: sub-pixel continuous (>= 0.999 IoU) at ±0.001, invariant vertex count, strictly monotonic
+    const wayfarerBase = { ...presetParams('mpfb-wayfarer'), 'frame.height': 1.66 };
+    const w0930 = renderSide({ ...wayfarerBase, 'body.chestDepth': 0.93 });
+    const w0999 = renderSide({ ...wayfarerBase, 'body.chestDepth': 0.999 });
+    const w1000 = renderSide({ ...wayfarerBase, 'body.chestDepth': 1.0 });
+    const w1001 = renderSide({ ...wayfarerBase, 'body.chestDepth': 1.001 });
+    const w1010 = renderSide({ ...wayfarerBase, 'body.chestDepth': 1.01 });
+    const w1035 = renderSide({ ...wayfarerBase, 'body.chestDepth': 1.035 });
+    const w1105 = renderSide({ ...wayfarerBase, 'body.chestDepth': 1.105 });
+
+    // Constant topology across all chestDepth edits
+    for (const s of [w0930, w0999, w1001, w1010, w1035, w1105]) {
+      expect(s.verts).toBe(w1000.verts);
+    }
+
+    const iou0930 = overlap(w1000.mask, w0930.mask);
+    const iou0999 = overlap(w1000.mask, w0999.mask);
+    const iou1001 = overlap(w1000.mask, w1001.mask);
+    const iou1010 = overlap(w1000.mask, w1010.mask);
+    const iou1035 = overlap(w1000.mask, w1035.mask);
+    const iou1105 = overlap(w1000.mask, w1105.mask);
+
+    expect(iou0999).toBeGreaterThanOrEqual(0.999);
+    expect(iou1001).toBeGreaterThanOrEqual(0.999);
+    expect(Math.abs(w1001.minZ - w1000.minZ)).toBeLessThan(0.002);
+    expect(iou0930).toBeLessThan(iou0999);
+    expect(iou1001).toBeGreaterThan(iou1010);
+    expect(iou1010).toBeGreaterThan(iou1035);
+    expect(iou1035).toBeGreaterThan(iou1105);
+
+    // Tunic belly sweep: monotonic, constant vertex count, no cache aliasing
+    const tunicBase = { ...wayfarerBase, 'outfit.top': 'tunic', 'outfit.cloak': 'none' };
+    const b020 = renderSide({ ...tunicBase, 'body.belly': 0.20 });
+    const b026 = renderSide({ ...tunicBase, 'body.belly': 0.26 });
+    const b032 = renderSide({ ...tunicBase, 'body.belly': 0.32 });
+    const b038 = renderSide({ ...tunicBase, 'body.belly': 0.38 });
+    expect(b026.verts).toBe(b020.verts);
+    const i26 = overlap(b020.mask, b026.mask);
+    const i32 = overlap(b020.mask, b032.mask);
+    const i38 = overlap(b020.mask, b038.mask);
+    expect(i26).toBeLessThan(1.0);
+    expect(i26).toBeGreaterThan(i32);
+    expect(i32).toBeGreaterThan(i38);
+  }, 60000);
 });
 
 describe('Track 2 external mesh fitting & rigid plate armor', () => {

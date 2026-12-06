@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { Vector3 } from 'three';
-import { createHuman, inspectBodyBuild, presetParams, readMeasuredRecipe } from '../src/core';
+import { createHuman, inspectBodyBuild, readMeasuredRecipe } from '../src/core';
 import { hm08 } from '../src/core/recipes/hm08';
+import { legacyFixture } from './helpers/legacy-fixtures';
 
 describe('jaw and ear surfaces', () => {
   test.each([['heroic-feminine', 'high'], ['heavy', 'low']] as const)(
     '%s spreads the turn across the jaw even when the head tilts and rotates', (preset, quality) => {
-      const h = createHuman({ params: presetParams(preset), quality, surfaceMode: 'blockout' });
+      const h = createHuman({ params: legacyFixture(preset), quality, surfaceMode: 'blockout' });
       try {
         const seam = h.seams.find(s => s.targetPart === 'body.head')!;
         for (const pose of ['rest', 'turned']) {
@@ -24,8 +25,8 @@ describe('jaw and ear surfaces', () => {
       } finally { h.dispose(); }
     });
 
-  test.each(['heroic-feminine', 'everyday'])('%s keeps the folded ear attached throughout the size range', preset => {
-    const h = createHuman({ params: presetParams(preset), quality: 'medium', surfaceMode: 'blockout' });
+  test.each(['heroic-feminine', 'everyday'] as const)('%s keeps the folded ear attached throughout the size range', preset => {
+    const h = createHuman({ params: legacyFixture(preset), quality: 'medium', surfaceMode: 'blockout' });
     try {
       const skull = h.skeleton.bones.get('head');
       const topology = h.meshes['body.head'].geometry.index!.array;

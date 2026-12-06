@@ -24,8 +24,32 @@ export type {
   HumanParams, ParamId, ParamValue, ParamDef, ParamGroupId, RangeParam, ColorParam, EnumParam,
   HairStyle, HairPart, HairBangs, TopStyle, CloakStyle, ArmorStyle, BeltStyle, BottomStyle, ShoeStyle, FacialHair, LandmarkId, HandleSpec,
 } from './params';
-export { PRESETS, PRESET_BY_ID, presetParams, randomParams, diffFromDefaults } from './presets';
-export type { HumanPreset, RandomizedHuman } from './presets';
+export {
+  PRESETS,
+  PRESET_BY_ID,
+  PRESET_CATEGORIES,
+  PRESET_CATALOG_SCHEMA,
+  presetParams,
+  randomParams,
+  diffFromDefaults,
+  normalizePresetId,
+  inferPresetCategory,
+  inferPresetTags,
+  summarizePresetNotes,
+  compactPresetParams,
+  validatePresetDraft,
+  upsertPresetInCatalog,
+  deletePresetFromCatalog,
+  serializePresetCatalog,
+} from './presets';
+export type {
+  HumanPreset,
+  PresetCategory,
+  PresetCatalogDocument,
+  PresetDraft,
+  PresetValidationResult,
+  RandomizedHuman,
+} from './presets';
 export { POSE_PRESETS, POSE_BY_ID, applyPose, poseToSpec, resetPose, capturePose } from './pose';
 export { PORTRAIT_STANCE, type PortraitStance } from './rig/portrait';
 export { readWigSurface, type WigSurface } from './mesh/wig';
@@ -65,4 +89,11 @@ export { inspectBodyBuild } from './build-inspection';
 export { inspectAnkle } from './ankle-inspection';
 export { inspectFistSilhouette } from './hand-silhouette';
 export type { Diagnostic } from './inspection';
-export { validateBlockout, elbowTestClip, BLOCKOUT_PRESETS, BLOCKOUT_POSES } from './validation';
+export {
+  validateBlockout,
+  validateMpfbHuman,
+  elbowTestClip,
+  BLOCKOUT_PRESETS,
+  BLOCKOUT_POSES,
+  MPFB_VALIDATE_POSES,
+} from './validation';

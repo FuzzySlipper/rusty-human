@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { AnimationMixer, Object3D, Vector3 } from 'three';
 import {
-  BLOCKOUT_PRESETS, createHuman, elbowTestClip, inspectHuman, parameterIssues, presetParams, validateBlockout,
+  BLOCKOUT_PRESETS, createHuman, elbowTestClip, inspectHuman, parameterIssues, validateBlockout,
   type HumanModel, type HumanOptions,
 } from '../src/core';
+import { legacyFixture } from './helpers/legacy-fixtures';
 
 const owned: HumanModel[] = [];
 function build(options: HumanOptions = {}) {
@@ -19,7 +20,7 @@ afterEach(() => { owned.splice(0).forEach(h => h.dispose()); });
 
 describe('blockout factory', () => {
   test.each(BLOCKOUT_PRESETS)('%s deforms the same measured rims and grounds the seated soles', preset => {
-    const result = validateBlockout({ params: presetParams(preset) });
+    const result = validateBlockout({ params: legacyFixture(preset) });
     expect(result.issues).toEqual([]);
     expect(result.poses.map(p => p.pose)).toEqual(['a-pose', 'wave', 'sit']);
     for (const pose of result.poses) {
@@ -66,7 +67,7 @@ describe('blockout factory', () => {
   });
 
   test('blockout has a uniform surface policy and records the same rig and topology across builds', () => {
-    const a = build({ params: presetParams('heavy') }), b = build({ params: presetParams('willow') });
+    const a = build({ params: legacyFixture('heavy') }), b = build({ params: legacyFixture('willow') });
     expect([...a.skeleton.bones.keys()]).toEqual([...b.skeleton.bones.keys()]);
     expect(a.rigProfile).toBe(b.rigProfile);
     expect(a.root.getObjectByName('hair')).toBeUndefined();
@@ -75,7 +76,7 @@ describe('blockout factory', () => {
     for (const name of Object.keys(a.meshes)) {
       expect(a.meshes[name].geometry.index!.array).toEqual(b.meshes[name].geometry.index!.array);
     }
-    const again = build({ params: presetParams('heavy') });
+    const again = build({ params: legacyFixture('heavy') });
     expect(again.meshes['body.head'].geometry.getAttribute('position').array)
       .toEqual(a.meshes['body.head'].geometry.getAttribute('position').array);
     expect(again.skeleton.rootBone).not.toBe(a.skeleton.rootBone);
@@ -98,7 +99,7 @@ describe('blockout factory', () => {
   });
 
   test('keeps the seated human on the floor after a change of leg length', () => {
-    const h = build({ params: presetParams('heavy') });
+    const h = build({ params: legacyFixture('heavy') });
     h.setPose('sit');
     const knee = h.getBoneRotation('shin.L');
     h.update({ 'frame.height': 2.02, 'frame.legLength': 1.11 });

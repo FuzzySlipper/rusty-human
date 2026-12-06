@@ -17,6 +17,7 @@
     "docs:handles": "node --import tsx cli/phm.ts parameters",
     "shot": "node scripts/shot.mjs",
     "inspect": "node --import tsx cli/phm.ts inspect",
+    "presets": "node --import tsx cli/phm.ts preset",
     "boundaries": "node --import tsx cli/phm.ts boundaries",
     "fit": "node --import tsx cli/phm.ts fit",
     "match:hair": "node --import tsx cli/phm.ts match-hair",

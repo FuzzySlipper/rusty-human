@@ -24,7 +24,7 @@ describe('MPFB Mesh Density LODs (low / medium / high)', () => {
     expect(mpfb.quality).toBe('medium');
     expect((mpfb.meshes['body.skin'] as SkinnedMesh).geometry.index!.count).toBe(26756 * 3);
 
-    const legacy = build({ params: presetParams('everyday') });
+    const legacy = build({ params: { 'frame.basis': 'procedural' } });
     expect(legacy.quality).toBe('high');
   });
 

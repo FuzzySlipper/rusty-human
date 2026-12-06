@@ -5,13 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { studyParameters } from '../src/core/rig/portrait';
 import { parseArgs } from 'node:util';
 import {
-  BLOCKOUT_PRESETS, BLOCKOUT_RIG_PROFILE, MPFB_RIG_PROFILE, createHuman, exportVdtmProfile, inspectHuman, inspectBodyBuild, inspectHand, inspectAnkle, inspectFistSilhouette, parameterIssues, readCapturedOutfit, readMeasuredRecipe, SIDES,
-  POSE_BY_ID, PRESET_BY_ID, PARAMS, MATERIAL_ONLY_PARAMS, presetParams, readWigSurface, validateBlockout,
-  type HumanOptions, type HumanParams, type PoseName, type PoseSpec, type VdtmSourceBuild,
+  BLOCKOUT_RIG_PROFILE, MPFB_RIG_PROFILE, PARAM_BY_ID, createHuman, exportVdtmProfile, inspectHuman, inspectBodyBuild, inspectHand, inspectAnkle, inspectFistSilhouette, normalizePresetId, parameterIssues, readCapturedOutfit, readMeasuredRecipe, SIDES,
+  POSE_BY_ID, PRESET_BY_ID, PRESETS, PARAMS, MATERIAL_ONLY_PARAMS, presetParams, readWigSurface, validateBlockout, validateMpfbHuman,
+  type HumanOptions, type HumanParams, type ParamId, type PoseName, type PoseSpec, type PresetCategory, type VdtmSourceBuild,
 } from '../src/core';
 import { runBoundariesCli, runCarveClothCli, runFitCli, runMatchHairCli } from '../authoring/orbit/cli-fit';
+import { deletePresetFromDisk, readPresetCatalog, savePresetToDisk } from './preset-store';
 
 const usage = `phm inspect|validate [--preset NAME] [--params FILE] [--wig FILE] [--outfit FILE] [--recipe FILE] [--step 0..5] [--quality low|medium|high] [--surface blockout|styled] [--json]
+phm preset list [--category bare|clothed|armored] [--tag TAG] [--json]
+phm preset show <id> [--json]
+phm preset save <id> [--params FILE] [--from PRESET] [--set key=val ...] [--name NAME] [--category bare|clothed|armored] [--tagline TEXT] [--notes TEXT] [--tags a,b,c] [--json]
+phm preset delete <id> [--json]
 phm boundaries --front PNG [--preset NAME] [--params FILE] [--framing FILE] [--yaw DEG] [--size PX] [--part-id-out PNG] [--json]
 phm fit --front PNG [--preset NAME] [--params FILE] [--orbit-view YAW:PNG ...] [--check-view YAW:PNG ...] [--framing FILE] [--phase front|orbit|both] [--out FILE] [--report FILE] [--part-id-out PNG] [--json]
 phm match-hair --front PNG [--preset NAME] [--params FILE] [--orbit-view YAW:PNG ...] [--framing FILE] [--carve-wig auto|always|never] [--out FILE] [--wig-out FILE] [--hair-mask-out PNG] [--json]
@@ -19,8 +24,8 @@ phm carve-cloth --front PNG [--preset NAME] [--params FILE] [--orbit-view YAW:PN
 phm export --profile vdtm --out proxy.glb [--meta parametric_parts.json] [--preset NAME] [--params FILE] [--wig FILE] [--outfit FILE] [--pose NAME] [--quality low|medium|high] [--mitten-hands] [--no-cull-skin] [--no-close-openings] [--json]
 phm export-hand --side L|R --out hand.glb accepts the same subject and pose options as inspect.
 phm parameters prints the parameter schema and each parameter's update path as JSON.
-inspect accepts --pose NAME, --step 0..5 (MPFB Edit Line cutoff), --left-curl 0..1 and --right-curl 0..1. validate also checks open, half and fist on each hand.
-With no input, validate builds Heavy, Willow and Measured HM08. Hand measurements are in millimetres, body distances in metres.`;
+inspect accepts --pose NAME, --step 0..5 (MPFB Edit Line cutoff), --left-curl 0..1 and --right-curl 0..1.
+With no input, validate checks all curated MPFB default bodies in src/core/default-bodies.json. Hand measurements are in millimetres, body distances in metres.`;
 
 function quality(value: unknown): HumanOptions['quality'] {
   if (value === undefined || value === 'low' || value === 'medium' || value === 'high') return value;
@@ -101,10 +106,133 @@ async function main() {
     'auto-hanging': { type: 'boolean' }, 'config-out': { type: 'string' },
     'no-extents': { type: 'boolean' }, 'no-elbow-flex': { type: 'boolean' },
     'no-cull-skin': { type: 'boolean' }, 'no-close-openings': { type: 'boolean' }, 'mitten-hands': { type: 'boolean' },
+    category: { type: 'string' }, tag: { type: 'string' }, from: { type: 'string' },
+    name: { type: 'string' }, tagline: { type: 'string' }, notes: { type: 'string' }, tags: { type: 'string' },
+    set: { type: 'string', multiple: true },
     quality: { type: 'string' }, surface: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean' },
   } });
   if (values.help) { console.log(usage); return; }
-  const [command] = positionals;
+  const [command, subcommand, targetArg] = positionals;
+  if (command === 'preset' || command === 'presets') {
+    const action = subcommand ?? 'list';
+    if (action === 'list') {
+      const catalog = await readPresetCatalog();
+      const filtered = catalog.filter((item) => {
+        if (values.category && item.category !== values.category) return false;
+        if (values.tag && !item.tags.includes(values.tag.toLowerCase())) return false;
+        return true;
+      });
+      if (values.json) {
+        console.log(JSON.stringify(filtered.map((item) => {
+          const full = presetParams(item.id, catalog);
+          return {
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            heightM: Number(full['frame.height'].toFixed(2)),
+            gender: Number(full['body.gender'].toFixed(2)),
+            archetype: full['body.archetype'],
+            tagline: item.tagline,
+            notes: item.notes,
+            tags: item.tags,
+          };
+        }), null, 2));
+      } else {
+        for (const item of filtered) {
+          console.log(`${item.id.padEnd(18)} [${item.category.padEnd(7)}] ${item.name.padEnd(20)} ${item.notes}`);
+        }
+        console.log(`\n${filtered.length} default ${filtered.length === 1 ? 'body' : 'bodies'} (src/core/default-bodies.json)`);
+      }
+      return;
+    }
+    if (action === 'show') {
+      const id = targetArg ?? values.preset;
+      if (!id) throw new Error('preset show requires <id>');
+      const catalog = await readPresetCatalog();
+      const found = catalog.find((item) => item.id === id);
+      if (!found) throw new Error('Unknown preset: ' + id);
+      if (values.json) {
+        console.log(JSON.stringify({ ...found, fullParams: presetParams(found.id, catalog) }, null, 2));
+      } else {
+        console.log(`${found.id} — ${found.name} [${found.category}]`);
+        console.log(`  ${found.tagline}`);
+        console.log(`  ${found.notes}`);
+        if (found.tags.length) console.log(`  tags: ${found.tags.join(', ')}`);
+        console.log(`  params: ${JSON.stringify(found.params, null, 2)}`);
+      }
+      return;
+    }
+    if (action === 'save') {
+      const rawId = targetArg ?? values.preset;
+      if (!rawId) throw new Error('preset save requires <id>');
+      const id = normalizePresetId(rawId);
+      const catalog = await readPresetCatalog();
+      const existing = catalog.find((item) => item.id === id);
+      const fromPreset = values.from
+        ? catalog.find((item) => item.id === values.from)
+        : undefined;
+      if (values.from && !fromPreset) throw new Error('Unknown --from preset: ' + values.from);
+
+      let merged: Partial<HumanParams> = {
+        ...(existing?.params ?? {}),
+        ...(fromPreset?.params ?? {}),
+      };
+      if (values.params) {
+        const loaded = await readInput(values.params);
+        merged = { ...merged, ...loaded.options.params };
+      }
+      if (values.set) {
+        for (const assignment of values.set) {
+          const eq = assignment.indexOf('=');
+          if (eq <= 0) throw new Error(`Invalid --set "${assignment}" (expected key=value)`);
+          const key = assignment.slice(0, eq).trim() as ParamId;
+          const rawVal = assignment.slice(eq + 1).trim();
+          const def = PARAM_BY_ID.get(key);
+          if (!def) throw new Error(`Unknown parameter in --set: ${key}`);
+          if (def.kind === 'range') {
+            const num = Number(rawVal);
+            if (!Number.isFinite(num)) throw new Error(`Expected number for ${key}, got "${rawVal}"`);
+            (merged as Record<string, unknown>)[key] = num;
+          } else {
+            (merged as Record<string, unknown>)[key] = rawVal;
+          }
+        }
+      }
+      if (!Object.keys(merged).length) {
+        throw new Error('preset save requires --params <file>, --from <preset>, --set key=val, or an existing preset id');
+      }
+      const tags = values.tags !== undefined
+        ? values.tags.split(',').map((t) => t.trim()).filter(Boolean)
+        : existing?.tags;
+      const saved = await savePresetToDisk({
+        id,
+        name: values.name ?? existing?.name,
+        category: (values.category as PresetCategory | undefined) ?? existing?.category,
+        tagline: values.tagline ?? existing?.tagline,
+        notes: values.notes ?? existing?.notes,
+        tags,
+        params: merged,
+      });
+      if (values.json) {
+        console.log(JSON.stringify({ created: saved.created, preset: saved.preset, total: saved.presets.length }, null, 2));
+      } else {
+        console.log(`${saved.created ? 'Added' : 'Updated'} default body "${saved.preset.id}" (${saved.preset.name} · ${saved.preset.notes})`);
+      }
+      return;
+    }
+    if (action === 'delete' || action === 'rm' || action === 'remove') {
+      const id = targetArg ?? values.preset;
+      if (!id) throw new Error('preset delete requires <id>');
+      const res = await deletePresetFromDisk(id);
+      if (values.json) {
+        console.log(JSON.stringify({ deleted: id, remaining: res.presets.length }, null, 2));
+      } else {
+        console.log(`Deleted default body "${id}" (${res.presets.length} remaining)`);
+      }
+      return;
+    }
+    throw new Error(`Unknown preset subcommand "${action}". Use: list, show, save, delete`);
+  }
   if (command === 'parameters' && positionals.length === 1) {
     console.log(JSON.stringify(PARAMS.map(p => ({ ...p, update: MATERIAL_ONLY_PARAMS.has(p.id) ? 'material' : 'surface' })), null, 2));
     return;
@@ -311,21 +439,49 @@ async function main() {
     } finally { human.dispose(); }
     return;
   }
-  const presets = values.preset || values.params || values.recipe ? [values.preset ?? 'everyday'] : BLOCKOUT_PRESETS;
-  const reports = presets.map(preset => {
+  const validatePresets = values.preset || values.params || values.recipe
+    ? [values.preset ?? 'mpfb-neutral']
+    : PRESETS.map((p) => p.id);
+  const reports = validatePresets.map(preset => {
     const config = subject(preset);
+    const basis = options.recipe ? 'hm08' : (config.params?.['frame.basis'] ?? 'mpfb');
+    if (basis === 'mpfb') {
+      const mpfbConfig: HumanOptions = {
+        ...config,
+        quality: config.quality ?? (values.preset || values.params ? 'medium' : 'low'),
+        surfaceMode: values.surface ? config.surfaceMode : 'styled',
+      };
+      const report = validateMpfbHuman(mpfbConfig);
+      if (input.pose === undefined) return { preset, mode: 'mpfb' as const, ...report };
+      const human = createHuman(mpfbConfig);
+      try {
+        human.setPose(input.pose);
+        const { bounds, seams, issues } = inspectHuman(human);
+        report.issues.push(...issues.map(issue => ({ ...issue, part: 'saved-pose/' + issue.part })));
+        return { preset, mode: 'mpfb' as const, ...report, savedPose: { bounds, seams } };
+      } finally { human.dispose(); }
+    }
     const report = validateBlockout(config);
-    if (input.pose === undefined) return { preset, ...report };
+    if (input.pose === undefined) return { preset, mode: 'blockout' as const, ...report };
     const human = createHuman(config);
     try {
       human.setPose(input.pose);
       const { bounds, seams, issues } = inspectHuman(human);
       report.issues.push(...issues.map(issue => ({ ...issue, part: 'saved-pose/' + issue.part })));
-      return { preset, ...report, savedPose: { bounds, seams } };
+      return { preset, mode: 'blockout' as const, ...report, savedPose: { bounds, seams } };
     } finally { human.dispose(); }
   });
   if (values.json) console.log(JSON.stringify(reports, null, 2));
   else for (const report of reports) {
+    if (report.mode === 'mpfb') {
+      console.log(`${report.preset} (${report.heightMetres.toFixed(2)} m · ${report.archetype}) · ${report.rigProfile} · ${report.bones} bones`);
+      for (const p of report.poses) {
+        console.log(`  ${p.pose.padEnd(8)} sole ${(p.soleMinY * 1000).toFixed(2)} mm · ${p.parts} parts · ${p.triangles.toLocaleString()} tris`);
+      }
+      console.log(`  ${report.issues.length} structural issues`);
+      for (const issue of report.issues) console.log(`  ${issue.check} / ${issue.part}: ${issue.message}`);
+      continue;
+    }
     console.log(`${report.preset} (${report.heightMetres} m) · ${report.rigProfile}`);
     for (const p of report.poses) {
       const gaps = p.seams.flatMap(s => s.maxGapMetres === null ? [] : [s.maxGapMetres]);

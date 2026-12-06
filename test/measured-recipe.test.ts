@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { Vector3 } from 'three';
-import { createHuman, inspectHuman, presetParams, readMeasuredRecipe, validateBlockout } from '../src/core';
+import { createHuman, inspectHuman, readMeasuredRecipe, validateBlockout } from '../src/core';
+import { legacyFixture } from './helpers/legacy-fixtures';
 import { hm08 } from '../src/core/recipes/hm08';
 import { readReferenceObj } from '../authoring/reference-mesh';
 import { measureHm08 } from '../authoring/measure-hm08';
@@ -65,7 +66,7 @@ describe('reference-to-recipe', () => {
   });
 
   test('the normal preset and pose suite work at all three mesh densities', () => {
-    const params = presetParams('measured-hm08');
+    const params = legacyFixture('measured-hm08');
     expect(params['frame.basis']).toBe('hm08');
     for (const quality of ['low','medium','high'] as const) {
       const result = validateBlockout({ params, quality });
@@ -75,7 +76,7 @@ describe('reference-to-recipe', () => {
   });
 
   test('a face patch cannot project a chin row across the throat', () => {
-    const human = createHuman({ params: presetParams('measured-hm08'), surfaceMode: 'blockout' });
+    const human = createHuman({ params: legacyFixture('measured-hm08'), surfaceMode: 'blockout' });
     try {
       let largest = 0;
       const head = human.anatomy.head;

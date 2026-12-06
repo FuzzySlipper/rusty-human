@@ -371,14 +371,26 @@ export function lattice(poly: readonly Pt2[], h: number, seed: number): Pt2[] {
     if (p[0] < lx) lx = p[0]; if (p[0] > hx) hx = p[0];
     if (p[1] < ly) ly = p[1]; if (p[1] > hy) hy = p[1];
   }
-  let s = (seed >>> 0) || 1;
-  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  // Anchor the hex grid in pattern coordinates with per-(r,c) hashing so small outline edits
+  // never shift or scramble the interior triangulation across rows.
+  const hash01 = (r: number, c: number, s: number): number => {
+    let v = (Math.imul(r, 374761393) + Math.imul(c, 668265263) + Math.imul(s, 1442695041)) | 0;
+    v = Math.imul(v ^ (v >>> 13), 1274126177);
+    return ((v ^ (v >>> 16)) >>> 0) / 4294967296;
+  };
   const out: Pt2[] = [];
   const dy = (h * Math.sqrt(3)) / 2;
-  for (let r = 0, y = ly; y <= hy; r++, y += dy) {
-    for (let x = lx + (r & 1 ? h / 2 : 0); x <= hx; x += h) {
-      const px = x + (rnd() - 0.5) * 0.25 * h;
-      const py = y + (rnd() - 0.5) * 0.25 * h;
+  const r0 = Math.floor(ly / dy);
+  const r1 = Math.ceil(hy / dy);
+  const c0 = Math.floor(lx / h) - 1;
+  const c1 = Math.ceil(hx / h) + 1;
+  for (let r = r0; r <= r1; r++) {
+    const y = r * dy;
+    const xOff = (r & 1) !== 0 ? h / 2 : 0;
+    for (let c = c0; c <= c1; c++) {
+      const x = c * h + xOff;
+      const px = x + (hash01(r, c, seed) - 0.5) * 0.25 * h;
+      const py = y + (hash01(r, c, seed ^ 0x9e3779b9) - 0.5) * 0.25 * h;
       if (inPoly(px, py, poly) && polyDist(px, py, poly) > 0.55 * h) out.push([px, py]);
     }
   }
@@ -555,10 +567,11 @@ export function sectionAt(
   const x0 = lo[0], z0 = lo[2];
   const nx = Math.max(1, Math.floor((field.nx * field.cs) / gridStep));
   const nz = Math.max(1, Math.floor((field.nz * field.cs) / gridStep));
+  const iso = -0.45 * gridStep;
   const inside = new Uint8Array(nx * nz);
   for (let i = 0; i < nx; i++) {
     for (let k = 0; k < nz; k++) {
-      if (field.sample(x0 + i * gridStep, y, z0 + k * gridStep, s) && s[0] < 0) inside[i * nz + k] = 1;
+      if (field.sample(x0 + i * gridStep, y, z0 + k * gridStep, s) && s[0] < iso) inside[i * nz + k] = 1;
     }
   }
   const lab = new Int32Array(nx * nz).fill(-1);
@@ -611,7 +624,27 @@ export function sectionAt(
   }
   const pts: Pt2[] = [];
   for (const p of keep) {
-    for (const a of p.cells) pts.push([x0 + ((a / nz) | 0) * gridStep, z0 + (a % nz) * gridStep]);
+    for (const a of p.cells) {
+      const i = (a / nz) | 0;
+      const k = a % nz;
+      const gx = x0 + i * gridStep;
+      const gz = z0 + k * gridStep;
+      // Project boundary cells continuously onto the exact s[0] = iso contour along the XZ gradient
+      // (matching the unbiased mean radius of the discrete grid while removing gridStep staircase jumps).
+      const isBorder =
+        i === 0 || i + 1 >= nx || k === 0 || k + 1 >= nz ||
+        !inside[(i - 1) * nz + k] || !inside[(i + 1) * nz + k] ||
+        !inside[i * nz + k - 1] || !inside[i * nz + k + 1];
+      if (isBorder && field.sample(gx, y, gz, s) && s[0] < iso) {
+        const gLen = Math.hypot(s[1], s[3]);
+        if (gLen > 0.2) {
+          const push = Math.min(gridStep, (iso - s[0]) / gLen);
+          pts.push([gx + (s[1] / gLen) * push, gz + (s[3] / gLen) * push]);
+          continue;
+        }
+      }
+      pts.push([gx, gz]);
+    }
   }
   if (pts.length < 3) return null;
   return { hull: hull2(pts), parts: keep.length, ranges: keep.map((p) => [p.lx, p.hx]) };
@@ -842,11 +875,14 @@ export function placeTunic(
     }
     const sd = mesh.side[i];
     if (sd === 0 && (mesh.kind[i] === 'side' || mesh.kind[i] === 'underarm')) continue;
-    let X = P[i * 3], Y = P[i * 3 + 1], Z = P[i * 3 + 2], k = 0;
-    for (; k < 160 && opts.field.sample(X, Y, Z, sm) && sm[0] < opts.clear; k++) {
-      if (sd > 0) Z += step; else if (sd < 0) Z -= step; else Y += step;
+    let X = P[i * 3], Y = P[i * 3 + 1], Z = P[i * 3 + 2], pushed = 0;
+    for (let k = 0; k < 160 && opts.field.sample(X, Y, Z, sm) && sm[0] < opts.clear; k++) {
+      const rem = opts.clear - sm[0];
+      const d = Math.min(step, Math.max(0.0005, rem));
+      if (sd > 0) Z += d; else if (sd < 0) Z -= d; else Y += d;
+      pushed += d;
     }
-    need[i] = k * step;
+    need[i] = pushed;
   }
   const nb: number[][] = Array.from({ length: n }, () => []);
   for (let t = 0; t < mesh.T.length; t += 3) {
@@ -1364,16 +1400,47 @@ export function detectBodyLandmarks(field: BodyField, morph: MorphEvaluation): D
     }
   }
 
-  // Waist = narrowest trunk section between hip and chest
+  // Waist = narrowest trunk section between hip and chest.
+  // Use continuous MPFB torso skin vertices when available so waistY never jumps on voxel grid steps.
+  const mpfb = loadMpfbMesh();
+  const hasTorsoRegions = mpfb.regions.length === P.length / 3;
+  const skinTrunkHalfAt = (y: number): number => {
+    let lo = Infinity, hi = -Infinity;
+    for (let v = 0; v < mpfb.regions.length; v++) {
+      if (mpfb.regions[v] !== 0) continue;
+      if (Math.abs(P[v * 3 + 1] - y) <= 0.015) {
+        const x = P[v * 3];
+        if (x < lo) lo = x;
+        if (x > hi) hi = x;
+      }
+    }
+    return hi > lo ? (hi - lo) * 0.5 : halfAt(y);
+  };
   let waistY = crotchY + (armpitY - crotchY) * 0.52;
   let minWaistW = Infinity;
-  for (let y = crotchY + 0.12 * H; y <= armpitY - 0.07 * H; y += 0.012) {
-    const w = halfAt(y);
+  const wStep = hasTorsoRegions ? 0.004 : 0.012;
+  for (let y = crotchY + 0.12 * H; y <= armpitY - 0.07 * H; y += wStep) {
+    const w = hasTorsoRegions ? skinTrunkHalfAt(y) : halfAt(y);
     if (w < minWaistW) { minWaistW = w; waistY = y; }
   }
 
   const chestY = armpitY - 0.035 * H;
   const hipY = crotchY + 0.055 * H;
+
+  // Compute trunkMidChest directly from continuous skin vertices near chestY so ridgeZ / neckCz
+  // never jumps when a binary voxel cell flips across chestDepth/belly morph edits.
+  let chestSx = 0, chestSz = 0, chestCnt = 0;
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2];
+    if (Math.abs(y - chestY) <= 0.035 && Math.abs(x) <= halfAt(chestY) * 0.95) {
+      chestSx += x;
+      chestSz += z;
+      chestCnt++;
+    }
+  }
+  const trunkMidChest: [number, number] = chestCnt >= 8
+    ? [chestSx / chestCnt, chestSz / chestCnt]
+    : midAt(chestY);
 
   return {
     ly,
@@ -1388,7 +1455,7 @@ export function detectBodyLandmarks(field: BodyField, morph: MorphEvaluation): D
     neckY,
     neckHalf: Math.max(0.030 * H, neckHalf),
     trunkHalfArmpit: halfAt(armpitY - 0.02 * H),
-    trunkMidChest: midAt(chestY),
+    trunkMidChest,
   };
 }
 
@@ -1618,12 +1685,12 @@ export function drapePatternTunic(
       ? Math.max(baseHipHalf * 1.05, baseChestHalf * 0.96)
       : Math.max(baseHipHalf * (1.14 - 0.05 * fit), baseChestHalf * 1.02);
 
-  const chestFullMul = 1 + 0.08 * Math.max(0, fullDelta);
+  const chestFullMul = 1 + 0.12 * Math.max(0, fullDelta);
   const waistFullMul = belted
-    ? Math.max(0.92, 1 + 0.14 * fullDelta)
-    : Math.max(0.92, 1 + 0.12 * fullDelta);
-  const hipFullMul = Math.max(0.88, 1 + (fullDelta > 0 ? 0.27 : 0.24) * fullDelta);
-  const hemFullMul = Math.max(0.86, 1 + (fullDelta > 0 ? 0.36 : 0.32) * fullDelta);
+    ? Math.max(0.92, 1 + (fullDelta > 0 ? 0.18 : 0.14) * fullDelta)
+    : Math.max(0.92, 1 + (fullDelta > 0 ? 0.16 : 0.12) * fullDelta);
+  const hipFullMul = Math.max(0.88, 1 + (fullDelta > 0 ? 0.36 : 0.24) * fullDelta);
+  const hemFullMul = Math.max(0.86, 1 + (fullDelta > 0 ? 0.46 : 0.32) * fullDelta);
   const sleeveFullMul = Math.max(0.80, 1 + 0.34 * fullDelta);
 
   const chestHalf = baseChestHalf * chestFullMul;
@@ -1795,7 +1862,7 @@ export function drapePatternTunic(
       bend: 0.55,
       gap: 0.006,
       friction: 0.44,
-      damping: 0.026,
+      damping: 0.16,
       iters: 4,
       selfRing: 1,
       selfTri: true,
@@ -1861,6 +1928,11 @@ export function drapePatternTunic(
         selfHit: t > 0.25 && s === substeps - 1,
       });
       keepOffLegs(cloth, legs, 0.006);
+    }
+    // Suppress initial placement constraint-projection impulse so garments relax smoothly
+    // to static equilibrium rather than launching and buckling differently on sub-mm morph edits.
+    if (f < 8) {
+      for (let i = 0; i < cloth.v.length; i++) cloth.v[i] *= 0.25;
     }
   }
 
@@ -1964,7 +2036,7 @@ export function drapePatternCloak(
       field.sample(px, py, pz, fBuf, field.F);
       const need = Math.max(0.012, fBuf[0] + 0.010);
       if (sBuf[0] >= need) break;
-      const push = Math.max(0.004, need - sBuf[0]);
+      const push = Math.max(0.0004, need - sBuf[0]);
       px += sBuf[1] * push * 0.55;
       if (py < maxCollarY) py = Math.min(maxCollarY, py + Math.max(0.0, sBuf[2]) * push * 0.35);
       pz += Math.min(-0.45, sBuf[3]) * push;
@@ -1996,10 +2068,13 @@ export function drapePatternCloak(
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   };
 
-  // 2. Build a 2D circular-sector flat pattern outline and triangulate with equilateral Delaunay lattice
-  const nCollarSegs = Math.max(10, Math.round(collarArcLen / edgeTarget));
+  // 2. Build a 2D circular-sector flat pattern outline and triangulate with equilateral Delaunay lattice.
+  // Derive segment counts from nominal height H so small body morph edits never flip collar/hem topology.
+  const nomCollarArc = (isLong ? 0.30 : 0.27) * H;
+  const nomR0 = Math.max(0.06 * H, nomCollarArc / (2 * halfArc));
+  const nCollarSegs = Math.max(10, Math.round(nomCollarArc / edgeTarget));
   const nSideSegs = Math.max(8, Math.round(cloakLen / edgeTarget));
-  const nHemSegs = Math.max(18, Math.round((2 * halfArc * r1Flat) / edgeTarget));
+  const nHemSegs = Math.max(18, Math.round((2 * halfArc * (nomR0 + cloakLen)) / edgeTarget));
 
   const boundary: Pt2[] = [];
   const collarVertCount = nCollarSegs + 1;
@@ -2079,10 +2154,14 @@ export function drapePatternCloak(
       continue;
     }
 
-    // Exact isometric cone displacement from the pinned collar point along azimuth phi
+    // Exact isometric cone displacement from the pinned collar point along azimuth phi,
+    // with a gentle deterministic 3-pleat radial bias so the hanging hem settles into one
+    // canonical fold basin instead of pitchfork-flipping between crest/trough on sub-mm morph edits.
     const dr = r - r0Flat;
     const phi = (theta / halfArc) * halfArc3D;
-    const rOut = dr * sinAlpha;
+    const hemFrac = Math.max(0, Math.min(1, dr / Math.max(1e-6, cloakLen)));
+    const pleatBias = Math.cos(3 * phi) * (isLong ? 0.018 : 0.014) * hemFrac * hemFrac;
+    const rOut = Math.max(0, dr * sinAlpha + pleatBias);
     let px = cp[0] + Math.sin(phi) * rOut;
     let py = cp[1] - dr * cosAlpha;
     let pz = cp[2] - Math.cos(phi) * rOut;
@@ -2093,7 +2172,7 @@ export function drapePatternCloak(
       field.sample(px, py, pz, fBuf, field.F);
       const need = Math.max(0.014, fBuf[0] + 0.010);
       if (sBuf[0] >= need) break;
-      const push = Math.max(0.004, need - sBuf[0]);
+      const push = Math.max(0.0004, need - sBuf[0]);
       px += sBuf[1] * push;
       py += Math.max(0, sBuf[2]) * push * 0.4;
       pz += Math.min(-0.3, sBuf[3]) * push;
@@ -2113,7 +2192,7 @@ export function drapePatternCloak(
       bend: 0.45,
       gap: 0.006,
       friction: 0.48,
-      damping: 0.032,
+      damping: 0.22,
       iters: 4,
       selfRing: 1,
       selfTri: true,
@@ -2138,6 +2217,9 @@ export function drapePatternCloak(
         steps: 1,
         selfHit: t > 0.2 && s === substeps - 1,
       });
+    }
+    if (f < 8) {
+      for (let i = 0; i < cloth.v.length; i++) cloth.v[i] *= 0.25;
     }
   }
 

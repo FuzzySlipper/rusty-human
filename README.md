@@ -46,17 +46,21 @@ Use Node 22 and the pnpm lockfile. Run these commands from the project directory
 pnpm install
 pnpm dev
 pnpm validate
+pnpm presets list
+pnpm presets save my-hero --params fitted.json --name "My Hero"
 pnpm inspect --preset mpfb-paladin --pose portrait --surface mannequin
 pnpm boundaries --preset mpfb-wayfarer --front source.png --json
 pnpm fit --preset mpfb-wayfarer --front source.png --out fitted.json --report fit.json
 pnpm match:hair --preset mpfb-wayfarer --front source.png --carve-wig auto --out fitted.json --wig-out wig.json
-pnpm carve:cloth --params fitted.json --framing manifest.json --front f00.png --orbit-view 90:f18.png --out outfit.json
+pnpm carve:cloth --params fitted.json --framing manifest.json --front f00.png --orbit-view=-90:f18.png --out outfit.json
 pnpm export:vdtm --preset mpfb-paladin --quality medium --out proxy.glb --meta parametric_parts.json
 pnpm docs:handles
 pnpm typecheck
 pnpm test
 pnpm build:lib && pnpm build
 ```
+
+Default bodies live in [src/core/default-bodies.json](src/core/default-bodies.json) (curated MPFB bodies only — bare, clothed, and armored). Use **+ Save body**, **Edit**, and **Import** in the Browser Studio (`pnpm dev` writes straight to `src/core/default-bodies.json`) or `pnpm presets list|show|save|delete` from the CLI.
 
 The studio runs on port 5180. **Frame → Head** keeps the face centered while switching between **Front**, **Side** and **3/4**. **Pose → Check current pose** measures the visible model without moving it. The measured rims join the shoulders, hips, wrists, ankles and both ends of the neck. **Sit** places both soles on the floor and shows a seat guide at the measured underside of the pelvis. The **Floor** control also hides the guide for an unobstructed inspection.
 

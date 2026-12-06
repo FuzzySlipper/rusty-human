@@ -1,8 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
 import { AnimationClip, AnimationMixer, Group, LoopOnce, Matrix4, Quaternion, QuaternionKeyframeTrack, SkinnedMesh, Vector3, type BufferGeometry } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { createHuman, handBones, inspectAnkle, inspectFistSilhouette, inspectHand, inspectHuman, presetParams, readMeasuredRecipe, SIDES, type Side } from '../src/core';
+import { createHuman, handBones, inspectAnkle, inspectFistSilhouette, inspectHand, inspectHuman, readMeasuredRecipe, SIDES, type Side } from '../src/core';
 import { hm08 } from '../src/core/recipes/hm08';
+import { legacyFixture } from './helpers/legacy-fixtures';
 
 /** A palm or sole with five capped branches is a disk with one open limb
  * rim. Isolated digit tubes can pass bounds, skin-weight and seam-distance
@@ -33,7 +34,7 @@ function expectDisk(geometry: BufferGeometry, rim: number[]) {
     .toEqual({ incorrect: 0, missingEdges: 0, connected: count, euler: 1 });
 }
 
-const options = { surfaceMode: 'blockout' as const, params: presetParams('measured-hm08'), textures: false };
+const options = { surfaceMode: 'blockout' as const, params: legacyFixture('measured-hm08'), textures: false };
 
 describe('hands and feet', () => {
   test('each digit shares the palm or forefoot all the way to its single stitched limb rim', () => {
@@ -196,7 +197,7 @@ describe('hands and feet', () => {
   test.each([
     ['measured-hm08', 'high'], ['willow', 'medium'], ['heavy', 'low'],
   ] as const)('%s keeps the proximal thumb shaft supported at %s density', (preset, quality) => {
-    const h = createHuman({ ...options, params: presetParams(preset), quality });
+    const h = createHuman({ ...options, params: legacyFixture(preset), quality });
     try {
       h.setPose('wave');
       for (const side of SIDES) {

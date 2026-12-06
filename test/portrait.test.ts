@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { createHuman, inspectHand, presetParams, readWigSurface, type WigSurface } from '../src/core';
+import { createHuman, inspectHand, readWigSurface, type WigSurface } from '../src/core';
+import { legacyFixture } from './helpers/legacy-fixtures';
 import { portraitAxes } from '../authoring/orbit/portrait-review';
 import { readRegions } from '../authoring/orbit/regions';
 import { carveWig } from '../authoring/orbit/wig';
@@ -19,9 +20,9 @@ describe('portrait correspondence', () => {
       }
     } finally { h.dispose(); }
   });
-  test.each(['everyday', 'measured-hm08'])('%s faces the palms medially and plants both turned-out soles', (preset) => {
+  test.each(['everyday', 'measured-hm08'] as const)('%s faces the palms medially and plants both turned-out soles', (preset) => {
     const h = createHuman({
-      params: { ...presetParams(preset), 'outfit.shoes': 'boots' },
+      params: { ...legacyFixture(preset), 'outfit.shoes': 'boots' },
       surfaceMode: 'styled',
       quality: 'low',
       textures: false,

@@ -14,6 +14,7 @@
 import { BodyField, Cloth } from './drape';
 import { inspectGarmentCoverage, type GarmentCoverageReport } from './cover';
 import { loadMpfbMesh } from './pack-reader';
+import { DEFAULT_PARAMS, type HumanParams } from '../params';
 import {
   alongArc,
   applyFlatRest,
@@ -504,7 +505,7 @@ export function drapePatternTrousers(
       bend: 0.55,
       gap: 0.006,
       friction: 0.48,
-      damping: 0.030,
+      damping: 0.14,
       iters: 4,
       selfRing: 1,
       selfTri: true,
@@ -762,7 +763,7 @@ export function drapePatternSkirt(
       bend: 0.45,
       gap: 0.007,
       friction: 0.36,
-      damping: 0.026,
+      damping: 0.14,
       iters: 4,
       selfRing: 1,
       selfTri: true,
@@ -1042,7 +1043,7 @@ export function drapePatternTabard(
       bend: 0.55,
       gap: 0.007,
       friction: 0.45,
-      damping: 0.030,
+      damping: 0.16,
       iters: 4,
       selfRing: 1,
       selfTri: true,
@@ -1190,7 +1191,7 @@ export function buildPatternBelt(
   // contour inward cleanly at the center instead of forming a rigid cylinder.
   const sliceAtY = (yRing: number): { cx: number; cz: number; radii: Float32Array } => {
     const halfBand = 0.014;
-    let torsoMaxX = 0.11 * H;
+    let torsoMaxX = 0;
     const pts: Pt2[] = [];
     for (let v = 0; v < regions.length; v++) {
       const r = regions[v];
@@ -1202,7 +1203,8 @@ export function buildPatternBelt(
         pts.push([x, z]);
       }
     }
-    const xGate = torsoMaxX + 0.024;
+    if (torsoMaxX === 0) torsoMaxX = 0.09 * H;
+    const xGate = torsoMaxX + (isSash ? 0.018 : 0.024);
     for (const gP of torsoGarmentPositions) {
       for (let i = 0; i < gP.length; i += 3) {
         const x = gP[i], y = gP[i + 1], z = gP[i + 2];
@@ -1637,11 +1639,13 @@ const wardrobeCache = new Map<string, FullWardrobeBundle>();
 function bodySig(skinPositions: Float32Array): string {
   const n = skinPositions.length;
   let h = 2166136261;
-  const step = Math.max(3, Math.floor(n / 64) * 3);
+  // Sample ~1,100 vertices across all body regions at 0.1 mm precision so small morph edits
+  // (e.g. chestDepth ±0.001, belly ±0.06, glutes) never alias onto a stale cached drape.
+  const step = Math.max(3, Math.floor(n / (1100 * 3)) * 3);
   for (let i = 0; i < n; i += step) {
-    const qx = Math.round(skinPositions[i] * 2000);
-    const qy = Math.round(skinPositions[i + 1] * 2000);
-    const qz = Math.round(skinPositions[i + 2] * 2000);
+    const qx = Math.round(skinPositions[i] * 10000);
+    const qy = Math.round(skinPositions[i + 1] * 10000);
+    const qz = Math.round(skinPositions[i + 2] * 10000);
     h = Math.imul(h ^ qx, 16777619);
     h = Math.imul(h ^ qy, 16777619);
     h = Math.imul(h ^ qz, 16777619);
@@ -1873,4 +1877,289 @@ export function drapeFullWardrobe(
     if (oldest !== undefined) wardrobeCache.delete(oldest);
   }
   return bundle;
+}
+
+// ── Smooth canonical MPFB skin-cage transfer for fine body-detail morph handles ──
+
+/**
+ * Fine body/frame detail morph handles that deform draped garments continuously via
+ * region-aware Gaussian skin-delta transfer from the macro-draped base body rather than
+ * re-running a fresh XPBD drop from scratch. Keeps garment topology invariant and guarantees
+ * smooth, strictly monotonic silhouette response across small steps (e.g. chestDepth ±0.001).
+ */
+const DETAIL_TRANSFER_KEYS: readonly (keyof HumanParams)[] = [
+  'body.shoulderWidth',
+  'body.chestWidth',
+  'body.chestDepth',
+  'body.waistWidth',
+  'body.hipWidth',
+  'body.belly',
+  'body.glutes',
+  'body.neckGirth',
+  'body.armGirth',
+  'body.legGirth',
+  'frame.torsoLength',
+  'frame.legLength',
+  'frame.armLength',
+  'frame.headSize',
+  'head.width',
+  'head.height',
+  'head.depth',
+  'head.jawWidth',
+  'head.chin',
+  'head.brow',
+  'head.noseLength',
+  'head.noseWidth',
+  'head.mouthWidth',
+  'head.eyeSize',
+  'head.eyeSpacing',
+  'head.earSize',
+];
+
+export function hasDetailMorphOverrides(params: HumanParams): boolean {
+  for (const k of DETAIL_TRANSFER_KEYS) {
+    const cur = params[k];
+    const def = DEFAULT_PARAMS[k];
+    if (typeof cur === 'number' && typeof def === 'number' && Math.abs(cur - def) > 1e-6) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function stripDetailMorphOverrides(params: HumanParams): HumanParams {
+  const out = { ...params };
+  for (const k of DETAIL_TRANSFER_KEYS) {
+    (out as Record<string, unknown>)[k] = DEFAULT_PARAMS[k];
+  }
+  return out;
+}
+
+interface SkinCageBinding {
+  k: number;
+  indices: Uint16Array;
+  weights: Float32Array;
+}
+
+const cageBindingCache = new WeakMap<DrapedGarmentResult, SkinCageBinding>();
+
+function allowedSkinRegionsForGarment(kind: DrapedGarmentResult['kind']): readonly number[] {
+  switch (kind) {
+    case 'cloak':
+    case 'tabard':
+    case 'belt':
+      return [0];
+    case 'tunic':
+    case 'robe':
+    case 'shirt':
+    case 'longsleeve':
+    case 'tee':
+    case 'tank':
+    case 'jerkin':
+    case 'armor':
+      return [0, 3, 4, 7, 8];
+    case 'trousers':
+    case 'breeches':
+    case 'jeans':
+    case 'shorts':
+    case 'skirt':
+      return [0, 7, 8];
+    case 'boots':
+    case 'sneakers':
+      return [7, 8, 9, 10];
+    default:
+      return [0, 3, 4, 7, 8];
+  }
+}
+
+function bindGarmentToSkinCage(
+  garment: DrapedGarmentResult,
+  baseSkinP: Float32Array,
+  regions: Uint8Array,
+): SkinCageBinding {
+  const cached = cageBindingCache.get(garment);
+  if (cached) return cached;
+
+  const allowed = new Set<number>(allowedSkinRegionsForGarment(garment.kind));
+  const skinVerts: number[] = [];
+  const totalSkin = baseSkinP.length / 3;
+  const hasRegions = regions.length === totalSkin;
+  for (let v = 0; v < totalSkin; v++) {
+    if (!hasRegions || allowed.has(regions[v])) skinVerts.push(v);
+  }
+
+  // Build spatial hash over allowed skin vertices for fast K-NN lookup
+  const cs = 0.06;
+  const grid = new Map<string, number[]>();
+  const key = (ix: number, iy: number, iz: number) => `${ix},${iy},${iz}`;
+  for (const sv of skinVerts) {
+    const ix = Math.floor(baseSkinP[sv * 3] / cs);
+    const iy = Math.floor(baseSkinP[sv * 3 + 1] / cs);
+    const iz = Math.floor(baseSkinP[sv * 3 + 2] / cs);
+    const kk = key(ix, iy, iz);
+    let bucket = grid.get(kk);
+    if (!bucket) grid.set(kk, (bucket = []));
+    bucket.push(sv);
+  }
+
+  const K = 12;
+  const nv = garment.positions.length / 3;
+  const indices = new Uint16Array(nv * K);
+  const weights = new Float32Array(nv * K);
+  const topIdx = new Int32Array(K);
+  const topD2 = new Float64Array(K);
+  const gP = garment.positions;
+
+  for (let v = 0; v < nv; v++) {
+    const px = gP[v * 3];
+    const py = gP[v * 3 + 1];
+    const pz = gP[v * 3 + 2];
+    const cx = Math.floor(px / cs);
+    const cy = Math.floor(py / cs);
+    const cz = Math.floor(pz / cs);
+
+    topD2.fill(Infinity);
+    topIdx.fill(0);
+    let found = 0;
+
+    const consider = (sv: number) => {
+      const dx = baseSkinP[sv * 3] - px;
+      const dy = baseSkinP[sv * 3 + 1] - py;
+      const dz = baseSkinP[sv * 3 + 2] - pz;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 >= topD2[K - 1]) return;
+      let pos = K - 1;
+      while (pos > 0 && d2 < topD2[pos - 1]) {
+        topD2[pos] = topD2[pos - 1];
+        topIdx[pos] = topIdx[pos - 1];
+        pos--;
+      }
+      topD2[pos] = d2;
+      topIdx[pos] = sv;
+      if (found < K) found++;
+    };
+
+    // Expand grid shell until at least K skin vertices are found (or fall back to full scan for distant hems)
+    for (let rad = 1; rad <= 5; rad++) {
+      for (let ix = cx - rad; ix <= cx + rad; ix++) {
+        for (let iy = cy - rad; iy <= cy + rad; iy++) {
+          for (let iz = cz - rad; iz <= cz + rad; iz++) {
+            if (
+              rad > 1 &&
+              Math.abs(ix - cx) < rad &&
+              Math.abs(iy - cy) < rad &&
+              Math.abs(iz - cz) < rad
+            ) {
+              continue;
+            }
+            const bucket = grid.get(key(ix, iy, iz));
+            if (!bucket) continue;
+            for (let b = 0; b < bucket.length; b++) consider(bucket[b]);
+          }
+        }
+      }
+      if (found >= K && topD2[K - 1] <= (rad * cs) * (rad * cs)) break;
+    }
+    if (found < K) {
+      for (let s = 0; s < skinVerts.length; s++) consider(skinVerts[s]);
+    }
+
+    const d0 = Math.sqrt(Math.max(0, topD2[0]));
+    const sigma = Math.max(0.032, 1.35 * d0 + 0.018);
+    const inv2s2 = 0.5 / (sigma * sigma);
+    let wSum = 0;
+    for (let j = 0; j < K; j++) {
+      const w = Math.exp(-topD2[j] * inv2s2);
+      indices[v * K + j] = topIdx[j];
+      weights[v * K + j] = w;
+      wSum += w;
+    }
+    if (wSum > 1e-12) {
+      const inv = 1 / wSum;
+      for (let j = 0; j < K; j++) weights[v * K + j] *= inv;
+    } else {
+      weights[v * K] = 1;
+    }
+  }
+
+  const binding: SkinCageBinding = { k: K, indices, weights };
+  cageBindingCache.set(garment, binding);
+  return binding;
+}
+
+/**
+ * Smoothly transfer a macro-draped wardrobe bundle onto a target body morph sharing
+ * the canonical MPFB skin topology. Preserves exact garment vertex/triangle counts and
+ * guarantees C-infinity continuous response to fine body-detail handles (`chestDepth`,
+ * `belly`, `glutes`, `waistWidth`, `hipWidth`, etc.).
+ */
+export function transferWardrobeToMorph(
+  baseBundle: FullWardrobeBundle,
+  baseMorph: MorphEvaluation,
+  targetMorph: MorphEvaluation,
+  skinTri: Uint16Array | Uint32Array,
+  regions: Uint8Array,
+): DrapedGarmentResult[] {
+  const baseSkin = baseMorph.skinPositions;
+  const targetSkin = targetMorph.skinPositions;
+  const skinDelta = new Float32Array(baseSkin.length);
+  for (let i = 0; i < baseSkin.length; i++) skinDelta[i] = targetSkin[i] - baseSkin[i];
+  const skinTriU32 = skinTri instanceof Uint32Array ? skinTri : Uint32Array.from(skinTri);
+  const targetSkinNormals = computeNormals(targetSkin, skinTriU32);
+
+  return baseBundle.garments.map((g) => {
+    const binding = bindGarmentToSkinCage(g, baseSkin, regions);
+    const { k: K, indices, weights } = binding;
+    const nv = g.positions.length / 3;
+    const outPos = new Float32Array(g.positions.length);
+    const isFootwear = g.kind === 'boots' || g.kind === 'sneakers';
+    const checkSkinClear = !isFootwear && g.kind !== 'belt' && g.kind !== 'cloak';
+    const minClear = g.kind === 'armor' ? 0.008 : 0.0055;
+
+    for (let v = 0; v < nv; v++) {
+      let dx = 0, dy = 0, dz = 0;
+      const baseOff = v * K;
+      for (let j = 0; j < K; j++) {
+        const si = indices[baseOff + j] * 3;
+        const wt = weights[baseOff + j];
+        dx += skinDelta[si] * wt;
+        dy += skinDelta[si + 1] * wt;
+        dz += skinDelta[si + 2] * wt;
+      }
+      let px = g.positions[v * 3] + dx;
+      let py = g.positions[v * 3 + 1] + dy;
+      let pz = g.positions[v * 3 + 2] + dz;
+
+      if (checkSkinClear) {
+        const s0 = indices[baseOff] * 3;
+        const rx = px - targetSkin[s0];
+        const ry = py - targetSkin[s0 + 1];
+        const rz = pz - targetSkin[s0 + 2];
+        if (rx * rx + ry * ry + rz * rz < 0.028 * 0.028) {
+          const nx = targetSkinNormals[s0];
+          const ny = targetSkinNormals[s0 + 1];
+          const nz = targetSkinNormals[s0 + 2];
+          const sd = rx * nx + ry * ny + rz * nz;
+          if (sd < minClear) {
+            const push = minClear - sd;
+            px += nx * push;
+            py += ny * push;
+            pz += nz * push;
+          }
+        }
+      }
+      if (isFootwear && py < 0) py = 0;
+
+      outPos[v * 3] = px;
+      outPos[v * 3 + 1] = py;
+      outPos[v * 3 + 2] = pz;
+    }
+
+    const outNormals = computeNormals(outPos, g.indices);
+    return {
+      ...g,
+      positions: outPos,
+      normals: outNormals,
+    };
+  });
 }

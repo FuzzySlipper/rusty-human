@@ -3,17 +3,19 @@ import * as THREE from 'three';
 import {
   createHuman,
   mergeParams,
+  parameterIssues,
   readCapturedOutfit,
   readWigSurface,
   seatedSupport,
-  PRESETS,
   presetParams,
   randomParams,
   type BoneId,
   type HumanModel,
   type HumanParams,
+  type HumanPreset,
   type PoseName,
   type PoseSpec,
+  type PresetCategory,
   type SurfaceMode,
 } from '../core';
 import { StudioScene, type CameraView } from './scene';
@@ -22,6 +24,7 @@ import { Inspector, type InspectorTab } from './inspector';
 import { RigOverlay } from './rig-overlay';
 import { ReferenceGhostOverlay, type ReferenceLayer } from './ref-overlay';
 import { studioRecipe } from './recipe';
+import { PresetEditorModal, PresetStoreClient } from './preset-manager';
 
 type PresetSelection = string | 'custom' | 'random';
 
@@ -38,7 +41,9 @@ const puppetApiUrl =
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = '';
 
-const portraitSvg = (preset: (typeof PRESETS)[number]): string => {
+const presetStore = new PresetStoreClient();
+
+const portraitSvg = (preset: HumanPreset): string => {
   const skin = preset.params['style.skinTone'] ?? '#c58e67';
   const hair = preset.params['style.hairColor'] ?? '#3a2a22';
   const top = preset.params['outfit.topColor'] ?? '#46566a';
@@ -103,10 +108,26 @@ leftRail.innerHTML = `
       <div class="eyebrow">CAST</div>
       <div class="rail-title">Start from a body</div>
     </div>
-    <span class="count-pill">${PRESETS.length}</span>
+    <span class="count-pill" id="preset-count">${presetStore.all.length}</span>
+  </div>
+  <div class="preset-toolbar">
+    <div class="preset-filter-pills" role="tablist" aria-label="Body category">
+      <button type="button" class="ref-mini-btn is-active" data-preset-cat="all">All</button>
+      <button type="button" class="ref-mini-btn" data-preset-cat="bare">Bare</button>
+      <button type="button" class="ref-mini-btn" data-preset-cat="clothed">Clothed</button>
+      <button type="button" class="ref-mini-btn" data-preset-cat="armored">Armored</button>
+    </div>
+    <input type="search" class="preset-search" id="preset-search" placeholder="Filter bodies or tags…" aria-label="Filter default bodies">
   </div>
   <div class="preset-list"></div>
-  <div class="preset-caption" id="preset-caption">Everyday · the neutral baseline</div>
+  <div class="preset-caption" id="preset-caption">Neutral · 1.76 m · bare · neutral</div>
+  <div class="preset-manage-row">
+    <button type="button" class="preset-manage-btn is-primary" data-action="save-body" title="Save the current body as a new default body or update an existing one">+ Save body</button>
+    <button type="button" class="preset-manage-btn" data-action="edit-body" id="edit-body-btn" title="Edit or delete the currently selected default body">Edit</button>
+    <label class="preset-manage-btn" title="Import a body or character JSON config">
+      Import<input type="file" id="preset-import-input" accept="application/json,.json" hidden>
+    </label>
+  </div>
   <button class="random-card" data-action="randomize">
     <span class="dice" aria-hidden="true">✦</span>
     <span><strong>Randomize</strong><em>seeded human variation</em></span>
@@ -199,7 +220,7 @@ leftRail.innerHTML = `
   </div>
   <div class="rail-divider"></div>
   <div class="stats-card">
-    <div class="stats-line"><span id="stat-preset">Everyday</span><span id="stat-height">1.78 m</span></div>
+    <div class="stats-line"><span id="stat-preset">Neutral</span><span id="stat-height">1.76 m</span></div>
     <div class="stats-grid">
       <div><b id="stat-verts">—</b><span>verts</span></div>
       <div><b id="stat-tris">—</b><span>tris</span></div>
@@ -298,12 +319,12 @@ const initialSurface: SurfaceMode = query.has('surface')
 
 const initialPresetId =
   query.get('preset') ??
-  (puppetConfig?.preset && PRESETS.some((p) => p.id === puppetConfig!.preset) ? puppetConfig.preset : undefined) ??
+  (puppetConfig?.preset && presetStore.getById(puppetConfig.preset) ? puppetConfig.preset : undefined) ??
   (puppetEmbed ? 'mpfb-paladin' : 'mpfb-neutral');
 
 const initialParams: Partial<HumanParams> = puppetConfig?.params
-  ? mergeParams(presetParams(initialPresetId), puppetConfig.params)
-  : saved?.options.params ?? presetParams(initialPresetId);
+  ? mergeParams(presetParams(initialPresetId, presetStore.all), puppetConfig.params)
+  : saved?.options.params ?? presetParams(initialPresetId, presetStore.all);
 
 let human: HumanModel = createHuman({
   ...saved?.options,
@@ -416,7 +437,7 @@ function updateStats(): void {
     ? `Random · #${currentSeed}`
     : currentPreset === 'custom'
       ? 'Custom body'
-      : PRESETS.find((preset) => preset.id === currentPreset)?.name ?? 'Everyday';
+      : presetStore.getById(currentPreset)?.name ?? 'Neutral';
   const el = (id: string): HTMLElement | null => document.getElementById(id);
   if (el('stat-preset')) el('stat-preset')!.textContent = presetLabel;
   if (el('stat-height')) el('stat-height')!.textContent = `${human.params['frame.height'].toFixed(2)} m`;
@@ -426,14 +447,14 @@ function updateStats(): void {
   if (el('stat-seed')) el('stat-seed')!.textContent = currentSeed ? `seed ${currentSeed}` : 'baseline';
   if (el('stat-quality')) el('stat-quality')!.textContent = `${human.quality} quality`;
   const caption = el('preset-caption');
+  const activePreset = currentPreset !== 'custom' && currentPreset !== 'random' ? presetStore.getById(currentPreset) : undefined;
   if (caption) {
     if (currentPreset === 'custom') caption.textContent = 'Custom body · handles adjusted';
     else if (currentPreset === 'random') caption.textContent = `Seeded variation · #${currentSeed}`;
-    else {
-      const active = PRESETS.find((preset) => preset.id === currentPreset);
-      caption.textContent = active ? `${active.name} · ${active.notes}` : 'Everyday · the neutral baseline';
-    }
+    else caption.textContent = activePreset ? `${activePreset.name} · ${activePreset.notes}` : 'Neutral · 1.76 m';
   }
+  const editBtn = el('edit-body-btn') as HTMLButtonElement | null;
+  if (editBtn) editBtn.disabled = !activePreset;
   document.querySelectorAll<HTMLButtonElement>('.preset-card').forEach((card) => {
     card.classList.toggle('is-active', card.dataset.preset === currentPreset);
   });
@@ -506,8 +527,8 @@ function replaceHuman(params: HumanParams, nextPreset: PresetSelection, seed = 0
 }
 
 function loadPreset(id: string): void {
-  replaceHuman(presetParams(id), id, 0);
-  showToast(`${PRESETS.find((preset) => preset.id === id)?.name ?? 'Preset'} loaded`);
+  replaceHuman(presetParams(id, presetStore.all), id, 0);
+  showToast(`${presetStore.getById(id)?.name ?? 'Preset'} loaded`);
 }
 
 function randomize(): void {
@@ -849,6 +870,55 @@ async function saveToPuppetStudio(): Promise<void> {
   }
 }
 
+const presetModal = new PresetEditorModal({
+  store: presetStore,
+  getCurrentParams: () => human.serialize(),
+  getActivePresetId: () => (currentPreset !== 'custom' && currentPreset !== 'random' ? currentPreset : null),
+  onSaved: (result) => {
+    currentPreset = result.preset.id;
+    renderPresetList();
+    updateStats();
+    const where = result.persistedToRepo ? 'to default-bodies.json' : 'locally (download JSON to commit)';
+    showToast(`${result.created ? 'Saved' : 'Updated'} "${result.preset.name}" ${where}`);
+  },
+  onDeleted: (result) => {
+    if (currentPreset === result.id) {
+      const fallback = presetStore.all[0];
+      if (fallback) replaceHuman(presetParams(fallback.id, presetStore.all), fallback.id, 0);
+      else currentPreset = 'custom';
+    }
+    renderPresetList();
+    updateStats();
+    showToast(`Deleted "${result.id}"${result.persistedToRepo ? ' from default-bodies.json' : ' locally'}`);
+  },
+  onDownloadJson: (preset) => {
+    downloadBlob(JSON.stringify(preset, null, 2) + '\n', `${preset.id}.json`, 'application/json');
+    showToast(`Downloaded ${preset.id}.json`);
+  },
+});
+
+const presetImportInput = leftRail.querySelector<HTMLInputElement>('#preset-import-input')!;
+presetImportInput.addEventListener('change', async () => {
+  const file = presetImportInput.files?.[0];
+  presetImportInput.value = '';
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text()) as Record<string, unknown>;
+    const patch = raw && typeof raw === 'object' && 'params' in raw ? raw.params : raw;
+    const issues = parameterIssues(patch);
+    if (issues.length) throw new Error(issues.join(' · '));
+    const nextParams = mergeParams(presetParams('mpfb-neutral', presetStore.all), {
+      ...(patch as Partial<HumanParams>),
+      'frame.basis': 'mpfb',
+    });
+    const matchedId = typeof raw.id === 'string' && presetStore.getById(raw.id) ? raw.id : 'custom';
+    replaceHuman(nextParams, matchedId, 0);
+    showToast(`Imported ${file.name} — click "+ Save body" to keep it`);
+  } catch (error) {
+    showToast('Import failed: ' + (error as Error).message);
+  }
+});
+
 document.querySelectorAll<HTMLElement>('[data-action]').forEach((element) => {
   element.addEventListener('click', () => {
     const action = element.dataset.action;
@@ -856,6 +926,8 @@ document.querySelectorAll<HTMLElement>('[data-action]').forEach((element) => {
     if (action === 'export') void exportCurrent();
     if (action === 'copy') copyConfig();
     if (action === 'save-puppet') void saveToPuppetStudio();
+    if (action === 'save-body') presetModal.open('save');
+    if (action === 'edit-body') presetModal.open('edit');
   });
 });
 
@@ -869,18 +941,68 @@ if (puppetEmbed && puppetApiUrl) {
 }
 
 const presetList = leftRail.querySelector<HTMLElement>('.preset-list')!;
-for (const preset of PRESETS) {
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'preset-card';
-  card.dataset.preset = preset.id;
-  card.innerHTML = `<span class="preset-avatar">${portraitSvg(preset)}</span>
-    <span class="preset-copy"><strong>${preset.name}</strong><em>${preset.notes}</em></span>
-    <span class="preset-arrow">↗</span>`;
-  card.title = `${preset.name} — ${preset.tagline}\n${preset.notes}`;
-  card.addEventListener('click', () => loadPreset(preset.id));
-  presetList.appendChild(card);
+const presetCountEl = leftRail.querySelector<HTMLElement>('#preset-count')!;
+const presetSearchInput = leftRail.querySelector<HTMLInputElement>('#preset-search')!;
+let activePresetCategory: 'all' | PresetCategory = 'all';
+let presetFilterQuery = '';
+
+function renderPresetList(): void {
+  const q = presetFilterQuery.trim().toLowerCase();
+  const filtered = presetStore.all.filter((preset) => {
+    if (activePresetCategory !== 'all' && preset.category !== activePresetCategory) return false;
+    if (!q) return true;
+    const hay = `${preset.id} ${preset.name} ${preset.category} ${preset.tagline} ${preset.notes} ${preset.tags.join(' ')}`.toLowerCase();
+    return hay.includes(q);
+  });
+  presetCountEl.textContent =
+    filtered.length === presetStore.all.length
+      ? String(presetStore.all.length)
+      : `${filtered.length}/${presetStore.all.length}`;
+  presetList.innerHTML = '';
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'preset-empty';
+    empty.textContent = 'No matching bodies';
+    presetList.appendChild(empty);
+    return;
+  }
+  for (const preset of filtered) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'preset-card';
+    card.dataset.preset = preset.id;
+    card.dataset.category = preset.category;
+    card.classList.toggle('is-active', preset.id === currentPreset);
+    card.innerHTML = `<span class="preset-avatar">${portraitSvg(preset)}</span>
+      <span class="preset-copy"><strong>${preset.name}</strong><em>${preset.notes}</em></span>
+      <span class="preset-arrow">↗</span>`;
+    card.title = `${preset.name} [${preset.category}] — ${preset.tagline}\n${preset.notes}`;
+    card.addEventListener('click', () => loadPreset(preset.id));
+    presetList.appendChild(card);
+  }
 }
+
+leftRail.querySelectorAll<HTMLButtonElement>('[data-preset-cat]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activePresetCategory = (btn.dataset.presetCat as 'all' | PresetCategory) ?? 'all';
+    leftRail.querySelectorAll<HTMLButtonElement>('[data-preset-cat]').forEach((item) => {
+      item.classList.toggle('is-active', item === btn);
+    });
+    renderPresetList();
+  });
+});
+
+presetSearchInput.addEventListener('input', () => {
+  presetFilterQuery = presetSearchInput.value;
+  renderPresetList();
+});
+
+presetStore.onChange(() => {
+  renderPresetList();
+  updateStats();
+});
+renderPresetList();
+void presetStore.syncFromDevServer();
 
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => {
   button.addEventListener('click', () => {

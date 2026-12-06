@@ -1,10 +1,11 @@
 import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { createHuman, inspectBodyBuild, inspectHuman, presetParams } from '../src/core';
+import { createHuman, inspectBodyBuild, inspectHuman } from '../src/core';
+import { legacyFixture } from './helpers/legacy-fixtures';
 
 describe('continuous RPG builds', () => {
-  test.each(['everyday', 'measured-hm08'])('%s interpolates shoulder, chest, waist, hip and upper-arm measurements', preset => {
-    const human = createHuman({ params: presetParams(preset), quality: 'medium', surfaceMode: 'blockout' });
+  test.each(['everyday', 'measured-hm08'] as const)('%s interpolates shoulder, chest, waist, hip and upper-arm measurements', preset => {
+    const human = createHuman({ params: legacyFixture(preset), quality: 'medium', surfaceMode: 'blockout' });
     try {
       const base = inspectBodyBuild(human).rest;
       expect(human.params['body.heroicMuscle']).toBe(0);
@@ -37,8 +38,8 @@ describe('continuous RPG builds', () => {
     } finally { human.dispose(); }
   });
 
-  test.each(['everyday', 'measured-hm08'])('%s keeps the jaw and shoulder skin continuous with the width and build controls stacked', preset => {
-    const human = createHuman({ quality: 'low', surfaceMode: 'blockout', params: { ...presetParams(preset),
+  test.each(['everyday', 'measured-hm08'] as const)('%s keeps the jaw and shoulder skin continuous with the width and build controls stacked', preset => {
+    const human = createHuman({ quality: 'low', surfaceMode: 'blockout', params: { ...legacyFixture(preset),
       'body.heroicMuscle': 1, 'body.hourglass': 1, 'body.muscle': 1, 'body.armGirth': 1.15, 'body.shoulderWidth': 1.18 } });
     try {
       for (const pose of ['a-pose', 'wave'] as const) {
@@ -53,7 +54,7 @@ describe('continuous RPG builds', () => {
 
   test('the shirt, sleeve and trousers share their fitted edges when the joints move', () => {
     const human = createHuman({ quality: 'medium', surfaceMode: 'styled', textures: false,
-      params: { ...presetParams('heroic-feminine'), 'body.heroicMuscle': 0.75 } });
+      params: { ...legacyFixture('heroic-feminine'), 'body.heroicMuscle': 0.75 } });
     try {
       for (const [bodyPart, limbPart, pose] of [['top', 'sleeve.R', 'wave'], ['bottom', 'pant.L', 'sit']] as const) {
         const body = human.meshes['outfit.' + bodyPart], limb = human.meshes['outfit.' + limbPart];

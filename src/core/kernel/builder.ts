@@ -28,11 +28,16 @@ import { buildMannequinSurfaces } from '../mesh/mannequin';
 import { loadMpfbMesh } from './pack-reader';
 import { buildMpfbLodSkinGeometry } from './lod';
 import { buildMpfbHair, buildSkullSampler, type HairMeshData, type SkullSampler } from './hair';
-import type { BodyField } from './drape';
+import { BodyField } from './drape';
 import { evaluateMpfbMorph } from './morph';
 import { transferGarmentWeights } from './garments';
 import type { DrapedGarmentResult, PatternBootStyle, PatternBottomStyle, PatternTunicStyle } from './pattern-garments';
-import { drapeFullWardrobe } from './wardrobe-patterns';
+import {
+  drapeFullWardrobe,
+  hasDetailMorphOverrides,
+  stripDetailMorphOverrides,
+  transferWardrobeToMorph,
+} from './wardrobe-patterns';
 import {
   BONE_ID_TO_MPFB,
   applyTwistAndHelperSolve,
@@ -1152,6 +1157,7 @@ function resolveDrapedGarments(
   params: HumanParams,
   quality: HumanQuality = 'medium',
   maxStep?: number,
+  needsField = false,
 ): { garments: DrapedGarmentResult[]; field?: BodyField } {
   if (maxStep !== undefined && maxStep < 7) return { garments: [] };
   const top = params['outfit.top'];
@@ -1185,7 +1191,7 @@ function resolveDrapedGarments(
     return { garments: [] };
   }
   const mesh = loadMpfbMesh();
-  const bundle = drapeFullWardrobe(morph, mesh.skinTri, {
+  const wardrobeReq = {
     bottomStyle,
     topStyle,
     cloakStyle,
@@ -1203,12 +1209,26 @@ function resolveDrapedGarments(
     bootFlare: params['outfit.bootFlare'],
     quality,
     runCoverage: quality !== 'low',
-  });
+  };
+
+  let garments: DrapedGarmentResult[];
+  let field: BodyField | undefined;
+  if (hasDetailMorphOverrides(params)) {
+    const baseMorph = evaluateMpfbMorph(stripDetailMorphOverrides(params), { maxStep });
+    const baseBundle = drapeFullWardrobe(baseMorph, mesh.skinTri, wardrobeReq);
+    garments = transferWardrobeToMorph(baseBundle, baseMorph, morph, mesh.skinTri, mesh.regions);
+    field = needsField ? new BodyField(morph.skinPositions, mesh.skinTri, 0.018, 0.14) : undefined;
+  } else {
+    const bundle = drapeFullWardrobe(morph, mesh.skinTri, wardrobeReq);
+    garments = bundle.garments;
+    field = bundle.field;
+  }
+
   if (maxStep !== undefined) {
     const keep = Math.max(0, maxStep - 6);
-    if (keep < bundle.garments.length) return { garments: bundle.garments.slice(0, keep), field: bundle.field };
+    if (keep < garments.length) return { garments: garments.slice(0, keep), field };
   }
-  return { garments: bundle.garments, field: bundle.field };
+  return { garments, field };
 }
 
 function buildMpfbEditLine(
@@ -1281,7 +1301,7 @@ export function buildMpfbHuman(
   const isGuide = mode === 'mannequin' || mode === 'stick';
   const { garments: drapedGarments, field: drapedField } = isGuide
     ? { garments: [] as DrapedGarmentResult[], field: undefined }
-    : resolveDrapedGarments(morph, params, quality, options.maxStep);
+    : resolveDrapedGarments(morph, params, quality, options.maxStep, Boolean(options.outfit));
   const surfaces = isGuide
     ? buildMannequinSurfaces(anatomy, skeleton, quality, mode, settings, { morph, enableSkin8: enable8WeightSkinning })
     : buildMpfbSurfaces(morph, fitted, liveRig, params, mode, settings, anatomy, options.wig, drapedGarments, quality, drapedField, options.outfit);
@@ -1323,7 +1343,7 @@ export function rebuildMpfbHuman(
   const isGuide = mode === 'mannequin' || mode === 'stick';
   const { garments: drapedGarments, field: drapedField } = isGuide
     ? { garments: [] as DrapedGarmentResult[], field: undefined }
-    : resolveDrapedGarments(morph, params, quality, options.maxStep);
+    : resolveDrapedGarments(morph, params, quality, options.maxStep, Boolean(options.outfit));
   const surfaces = isGuide
     ? buildMannequinSurfaces(anatomy, existingSkeleton, quality, mode, settings, { morph, enableSkin8: enable8WeightSkinning })
     : buildMpfbSurfaces(morph, fitted, liveRig, params, mode, settings, anatomy, options.wig, drapedGarments, quality, drapedField, options.outfit);

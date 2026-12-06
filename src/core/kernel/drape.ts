@@ -837,7 +837,13 @@ export class BodyField {
   constructor(P: Float32Array, T: Uint32Array | Uint16Array, cell: number, pad: number) {
     const b = meshBounds(P);
     const cs = cell;
-    const lo: [number, number, number] = [b.lo[0] - pad, b.lo[1] - pad, b.lo[2] - pad];
+    // Lock the voxel lattice to world-space multiples of `cs` so small body morph edits
+    // (chestDepth, belly, glutes) never shift the entire 3D SDF grid origin by a fractional cell.
+    const lo: [number, number, number] = [
+      Math.floor((b.lo[0] - pad) / cs) * cs,
+      Math.floor((b.lo[1] - pad) / cs) * cs,
+      Math.floor((b.lo[2] - pad) / cs) * cs,
+    ];
     const nx = Math.ceil((b.hi[0] + pad - lo[0]) / cs) + 1;
     const ny = Math.ceil((b.hi[1] + pad - lo[1]) / cs) + 1;
     const nz = Math.ceil((b.hi[2] + pad - lo[2]) / cs) + 1;

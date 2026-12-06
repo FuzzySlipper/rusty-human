@@ -1,12 +1,13 @@
 import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { createHuman, inspectBodyBuild, inspectHuman, presetParams } from '../src/core';
+import { createHuman, inspectBodyBuild, inspectHuman } from '../src/core';
 import { surfaceTurns } from '../src/core/surface-turns';
+import { legacyFixture } from './helpers/legacy-fixtures';
 
 describe('bust volume on the fitted torso', () => {
   test.each(['hm08', 'procedural'] as const)('%s grows continuously with a neutral waist and hips', basis => {
     const human = createHuman({ quality: 'medium', surfaceMode: 'blockout', params: {
-      ...presetParams('heroic-feminine'), 'frame.basis': basis, 'body.hourglass': 0, 'body.chestShape': 0,
+      ...legacyFixture('heroic-feminine'), 'frame.basis': basis, 'body.hourglass': 0, 'body.chestShape': 0,
     } });
     try {
       const original = inspectBodyBuild(human).rest;
@@ -38,7 +39,7 @@ describe('bust volume on the fitted torso', () => {
 
   for (const basis of ['hm08', 'procedural'] as const) {
     test.each(['low', 'high'] as const)(basis + ' poses the maximum chest, muscle and hourglass at %s density', quality => {
-      const h = createHuman({ quality, surfaceMode: 'blockout', params: { ...presetParams('heroic-feminine'),
+      const h = createHuman({ quality, surfaceMode: 'blockout', params: { ...legacyFixture('heroic-feminine'),
         'frame.basis': basis, 'body.chestShape': 1, 'body.heroicMuscle': 1, 'body.muscle': 1,
         'body.chestWidth': 1.15, 'body.chestDepth': 1.15, 'body.fat': 1 } });
       try {
@@ -58,7 +59,7 @@ describe('bust volume on the fitted torso', () => {
 
   test.each(['tee', 'tank'] as const)('the fitted %s covers the projected bust in a wave', top => {
     const h = createHuman({ quality: 'medium', surfaceMode: 'styled', textures: false,
-      params: { ...presetParams('heroic-feminine'), 'outfit.top': top, 'body.chestShape': 1 } });
+      params: { ...legacyFixture('heroic-feminine'), 'outfit.top': top, 'body.chestShape': 1 } });
     try {
       h.setPose('wave');
       const { hipY, shoulderY } = h.anatomy, span = shoulderY - hipY;

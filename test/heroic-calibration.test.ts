@@ -1,6 +1,7 @@
 import { BoxGeometry, Mesh, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { compareHeroicBuild, createHuman, inspectBodyBuild, inspectHuman, presetParams } from '../src/core';
+import { compareHeroicBuild, createHuman, inspectBodyBuild, inspectHuman } from '../src/core';
+import { legacyFixture } from './helpers/legacy-fixtures';
 import { measureWarriorRelief } from '../authoring/warrior-relief';
 import { footFrame } from '../authoring/heroic-calibration';
 import { surfaceFromMeshes, type SurfaceMesh } from '../src/core/mesh/sections';
@@ -63,7 +64,7 @@ describe('reference-calibrated heroic controls', () => {
   });
 
   test.each(['low', 'medium'] as const)('the calibrated warrior keeps the inner shoulder open at %s density', quality => {
-    const human = createHuman({ params: presetParams('heroic-masculine'), quality, surfaceMode: 'blockout' });
+    const human = createHuman({ params: legacyFixture('heroic-masculine'), quality, surfaceMode: 'blockout' });
     try {
       for (const pose of ['a-pose', 'wave'] as const) {
         human.setPose(pose);
@@ -73,7 +74,7 @@ describe('reference-calibrated heroic controls', () => {
   });
 
   test('the refined front is welded, and both high controls can be posed together', () => {
-    const h = createHuman({ params: { ...presetParams('heroic-masculine'), 'body.hourglass': 1 }, quality: 'medium', surfaceMode: 'blockout' });
+    const h = createHuman({ params: { ...legacyFixture('heroic-masculine'), 'body.hourglass': 1 }, quality: 'medium', surfaceMode: 'blockout' });
     try {
       const skin = h.meshes['body.torso'].geometry, faces = skin.index!, n = skin.getAttribute('position').count;
       const incidences = new Map<number, number>(), expectedBoundary = new Set<number>();
